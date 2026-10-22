@@ -1,30 +1,51 @@
 export const CONFIG = {
     CANVAS_WIDTH: 1280,
     CANVAS_HEIGHT: 720,
-    GROUND_Y: 620, // Posisi tanah (100px dari bawah layar)
+    GROUND_Y: 620,
     
     PLAYER: {
         START_X: 150,
         WIDTH: 50,
         NORMAL_HEIGHT: 90,
         CROUCH_HEIGHT: 45,
-        JUMP_FORCE: -750,       // Kekuatan lompat (piksel/detik)
-        GRAVITY: 2000,          // Gravitasi (piksel/detik^2)
-        MAX_JUMPS: 2,           // Double jump
-        COLOR: '#00d2d3',       // Cyan (Normal)
-        CROUCH_COLOR: '#01a3a4' // Cyan gelap (Menunduk)
+        JUMP_FORCE: -750,
+        GRAVITY: 2000,
+        MAX_JUMPS: 2,
+        INVULNERABLE_TIME: 1.0, // Kebal 1 detik habis nabrak
+        COLOR: '#00d2d3',
+        CROUCH_COLOR: '#01a3a4'
     },
 
-    OBSTACLE: {
-        BASE_SPEED: 450,        // Kecepatan awal (piksel/detik)
-        MAX_SPEED: 950,         // Batas kecepatan maksimal (agar Desil 10 tetap playable)
-        SPAWN_MIN_TIME: 1.0,    // Jeda spawn minimal (detik)
-        SPAWN_MAX_TIME: 2.3     // Jeda spawn maksimal (detik)
+    STATUS: {
+        MAX_HP: 100,
+        MAX_MENTAL: 100,
+        START_RUPIAH: 0
+    },
+
+    // TABEL KONFIGURASI DESIL 1 - 10
+    DESIL_TABLE: [
+        null, // Index 0 dikosongkan agar Desil 1 = Index 1
+        { desil: 1,  minRupiah: 0,        coinValue: 100000,  monthlySalary: 500000,  hpDamage: 10, mentalDamage: 10, obsSpeed: 450, spawnMin: 1.2, spawnMax: 2.3 },
+        { desil: 2,  minRupiah: 2000000,  coinValue: 150000,  monthlySalary: 750000,  hpDamage: 13, mentalDamage: 12, obsSpeed: 500, spawnMin: 1.1, spawnMax: 2.1 },
+        { desil: 3,  minRupiah: 4000000,  coinValue: 200000,  monthlySalary: 1000000, hpDamage: 16, mentalDamage: 15, obsSpeed: 550, spawnMin: 1.0, spawnMax: 2.0 },
+        { desil: 4,  minRupiah: 6000000,  coinValue: 250000,  monthlySalary: 1500000, hpDamage: 20, mentalDamage: 18, obsSpeed: 600, spawnMin: 0.9, spawnMax: 1.8 },
+        { desil: 5,  minRupiah: 8000000,  coinValue: 350000,  monthlySalary: 2000000, hpDamage: 24, mentalDamage: 22, obsSpeed: 650, spawnMin: 0.85, spawnMax: 1.7 },
+        { desil: 6,  minRupiah: 10000000, coinValue: 450000,  monthlySalary: 2500000, hpDamage: 28, mentalDamage: 26, obsSpeed: 700, spawnMin: 0.8, spawnMax: 1.6 },
+        { desil: 7,  minRupiah: 12000000, coinValue: 600000,  monthlySalary: 3500000, hpDamage: 32, mentalDamage: 30, obsSpeed: 750, spawnMin: 0.75, spawnMax: 1.5 },
+        { desil: 8,  minRupiah: 14000000, coinValue: 800000,  monthlySalary: 5000000, hpDamage: 36, mentalDamage: 35, obsSpeed: 800, spawnMin: 0.7, spawnMax: 1.4 },
+        { desil: 9,  minRupiah: 16000000, coinValue: 1000000, monthlySalary: 7000000, hpDamage: 40, mentalDamage: 40, obsSpeed: 850, spawnMin: 0.65, spawnMax: 1.3 },
+        { desil: 10, minRupiah: 18000000, coinValue: 1500000, monthlySalary: 10000000,hpDamage: 45, mentalDamage: 45, obsSpeed: 900, spawnMin: 0.6, spawnMax: 1.2 }
+    ],
+
+    COIN: {
+        SIZE: 32,
+        SPAWN_MIN_TIME: 0.8,
+        SPAWN_MAX_TIME: 1.8
     },
 
     DATE: {
         START_YEAR: 2024,
-        START_MONTH: 9, // Index bulan di JS dimulai dari 0 (9 = Oktober)
+        START_MONTH: 9, // 9 = Oktober
         START_DAY: 20
     }
 };

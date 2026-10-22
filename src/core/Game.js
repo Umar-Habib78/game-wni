@@ -1,24 +1,30 @@
 import { CONFIG } from '../Config.js';
+import { initAssets, playSound } from '../Assets.js';
 import { InputHandler } from './InputHandler.js';
 import { ScoreManager } from './ScoreManager.js';
+import { StatusManager } from './StatusManager.js';
 import { Player } from '../entities/Player.js';
 import { ObstacleSpawner } from '../entities/ObstacleSpawner.js';
+import { CoinSpawner } from '../entities/CoinSpawner.js';
 
 export class Game {
     constructor(canvas) {
         this.canvas = canvas;
         this.ctx = canvas.getContext('2d');
         
+        initAssets();
+
         this.input = new InputHandler();
         this.scoreManager = new ScoreManager();
+        this.status = new StatusManager();
         this.player = new Player();
         this.spawner = new ObstacleSpawner();
+        this.coinSpawner = new CoinSpawner();
 
         this.lastTime = 0;
         this.isGameOver = false;
-        this.currentDesil = 1; // Default Tahap 1: Desil 1
+        this.deathReason = '';
 
-        // Tombol R atau Start di Controller untuk Restart saat Game Over
         window.addEventListener('keydown', (e) => {
             if (this.isGameOver && e.code === 'KeyR') {
                 this.restart();
@@ -31,11 +37,8 @@ export class Game {
     }
 
     gameLoop(timestamp) {
-        // Hitung Delta Time (dt) dalam satuan detik
         let dt = (timestamp - this.lastTime) / 1000;
         this.lastTime = timestamp;
-
-        // Batasi dt maksimal 0.1 detik agar tidak glitch saat pindah tab browser
         if (dt > 0.1) dt = 0.1;
 
         this.update(dt);
@@ -48,100 +51,171 @@ export class Game {
         this.input.update();
 
         if (this.isGameOver) {
-            // Cek jika tombol lompat/A di controller ditekan saat Game Over untuk restart
             if (this.input.consumeJump()) {
                 this.restart();
             }
             return;
         }
 
-        this.player.update(dt, this.input);
-        this.spawner.update(dt);
-        this.scoreManager.update(dt, this.currentDesil);
+        const desilCfg = this.status.getDesilConfig();
 
-        this.checkCollisions();
+        this.player.update(dt, this.input);
+        this.spawner.update(dt, desilCfg);
+        this.coinSpawner.update(dt, desilCfg.obsSpeed);
+        this.status.update(dt);
+
+        this.scoreManager.update(dt, this.status.currentDesil, () => {
+            this.status.triggerMonthlyPayday();
+        });
+
+        this.checkCollisions(desilCfg);
     }
 
-    checkCollisions() {
+    isColliding(boxA, boxB) {
+        return (
+            boxA.x < boxB.x + boxB.width &&
+            boxA.x + boxA.width > boxB.x &&
+            boxA.y < boxB.y + boxB.height &&
+            boxA.y + boxA.height > boxB.y
+        );
+    }
+
+    checkCollisions(desilCfg) {
         const pBox = this.player.getHitbox();
 
-        for (const obs of this.spawner.obstacles) {
-            const oBox = obs.getHitbox();
+        for (const coin of this.coinSpawner.coins) {
+            if (!coin.markedForDeletion && this.isColliding(pBox, coin.getHitbox())) {
+                coin.markedForDeletion = true;
+                this.status.addRupiah(desilCfg.coinValue);
+                playSound('SFX_COIN');
+            }
+        }
 
-            if (
-                pBox.x < oBox.x + oBox.width &&
-                pBox.x + pBox.width > oBox.x &&
-                pBox.y < oBox.y + oBox.height &&
-                pBox.y + pBox.height > oBox.y
-            ) {
-                // Di Tahap 1, tabrakan langsung memicu Game Over sementara
-                // (Di Tahap 2 nanti akan mengurangi HP / Mental Health)
-                this.isGameOver = true;
+        if (!this.player.isInvulnerable()) {
+            for (const obs of this.spawner.obstacles) {
+                if (this.isColliding(pBox, obs.getHitbox())) {
+                    this.status.takeDamage(obs.type);
+                    this.player.triggerInvulnerability();
+
+                    if (this.status.isDead()) {
+                        this.isGameOver = true;
+                        this.deathReason = this.status.hp <= 0 
+                            ? 'FISIK TUMBANG (HP Habis)' 
+                            : 'KENA MENTAL (Mental Health Habis)';
+                        playSound('SFX_GAMEOVER');
+                    }
+                    break;
+                }
             }
         }
     }
 
     draw() {
-        // 1. Bersihkan layar
         this.ctx.clearRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
 
-        // 2. Gambar Tanah
         this.ctx.fillStyle = '#485460';
         this.ctx.fillRect(0, CONFIG.GROUND_Y, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT - CONFIG.GROUND_Y);
-        
-        // Garis permukaan tanah
         this.ctx.fillStyle = '#d2dae2';
         this.ctx.fillRect(0, CONFIG.GROUND_Y, CONFIG.CANVAS_WIDTH, 4);
 
-        // 3. Gambar Player & Obstacle
+        this.coinSpawner.draw(this.ctx);
         this.player.draw(this.ctx);
         this.spawner.draw(this.ctx);
 
-        // 4. Gambar HUD Dasar (Tahap 1)
         this.drawHUD();
 
-        // 5. Layar Game Over
         if (this.isGameOver) {
             this.drawGameOver();
         }
     }
 
+    drawStatusBar(x, y, icon, label, value, maxValue, barColor) {
+        const barWidth = 220;
+        const barHeight = 22;
+
+        this.ctx.font = 'bold 18px Courier New';
+        this.ctx.fillStyle = '#ffffff';
+        this.ctx.textAlign = 'left';
+        this.ctx.fillText(`${icon} ${label}`, x, y - 8);
+
+        this.ctx.fillStyle = '#2f3640';
+        this.ctx.fillRect(x, y, barWidth, barHeight);
+
+        const fillWidth = Math.max(0, (value / maxValue) * barWidth);
+        this.ctx.fillStyle = barColor;
+        this.ctx.fillRect(x, y, fillWidth, barHeight);
+
+        this.ctx.strokeStyle = '#dcdde1';
+        this.ctx.lineWidth = 2;
+        this.ctx.strokeRect(x, y, barWidth, barHeight);
+
+        this.ctx.fillStyle = '#ffffff';
+        this.ctx.font = 'bold 14px Courier New';
+        this.ctx.textAlign = 'center';
+        this.ctx.fillText(`${value} / ${maxValue}`, x + barWidth / 2, y + 16);
+    }
+
     drawHUD() {
+        this.drawStatusBar(30, 45, '❤️', 'HP Fisik', this.status.hp, CONFIG.STATUS.MAX_HP, '#ff5252');
+        this.drawStatusBar(280, 45, '🧠', 'Mental Health', this.status.mentalHealth, CONFIG.STATUS.MAX_MENTAL, '#706fd3');
+
+        this.ctx.textAlign = 'right';
         this.ctx.fillStyle = '#ffffff';
         this.ctx.font = 'bold 26px Courier New';
-        this.ctx.textAlign = 'left';
-        this.ctx.fillText(`Tanggal: ${this.scoreManager.getFormattedDate()}`, 30, 45);
-        
-        this.ctx.font = '18px Courier New';
-        this.ctx.fillStyle = '#feca57';
-        this.ctx.fillText(`Hari Bertahan: ${this.scoreManager.daysPassed} Hari | Desil Saat Ini: ${this.currentDesil}`, 30, 75);
+        this.ctx.fillText(`📅 ${this.scoreManager.getFormattedDate()}`, CONFIG.CANVAS_WIDTH - 30, 45);
 
-        // Info Kontrol
+        this.ctx.fillStyle = '#2ed573';
+        this.ctx.font = 'bold 24px Courier New';
+        this.ctx.fillText(`💵 ${this.status.formatRupiah(this.status.rupiah)}`, CONFIG.CANVAS_WIDTH - 30, 80);
+
+        const nextDesil = this.status.currentDesil < 10 ? CONFIG.DESIL_TABLE[this.status.currentDesil + 1].minRupiah : null;
+        const targetInfo = nextDesil ? `(Target Desil ${this.status.currentDesil + 1}: ${this.status.formatRupiah(nextDesil)})` : '(DESIL MAKSIMAL!)';
+        
+        this.ctx.fillStyle = '#feca57';
+        this.ctx.font = 'bold 18px Courier New';
+        this.ctx.fillText(`📊 Status Ekonomi: DESIL ${this.status.currentDesil} ${targetInfo}`, CONFIG.CANVAS_WIDTH - 30, 110);
+
+        if (this.status.notificationTimer > 0) {
+            this.ctx.textAlign = 'center';
+            this.ctx.fillStyle = '#feca57';
+            this.ctx.font = 'bold 26px Courier New';
+            this.ctx.fillText(this.status.notificationText, CONFIG.CANVAS_WIDTH / 2, 150);
+        }
+
+        this.ctx.textAlign = 'left';
         this.ctx.fillStyle = '#808e9b';
         this.ctx.font = '15px Courier New';
-        const padStatus = this.input.gamepadConnected ? '🎮 Controller Aktif' : '⌨️ Keyboard (Colok Controller untuk Gamepad)';
-        this.ctx.fillText(`[W/Space/A-Button]: Double Jump | [S/Down/B-Button]: Menunduk | ${padStatus}`, 30, 700);
+        this.ctx.fillText(`Hari Bertahan: ${this.scoreManager.daysPassed} Hari | Gaji Bulanan (Tgl 1): ${this.status.formatRupiah(this.status.getDesilConfig().monthlySalary)}`, 30, 700);
     }
 
     drawGameOver() {
-        this.ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+        this.ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
         this.ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
 
-        this.ctx.fillStyle = '#ff5252';
-        this.ctx.font = 'bold 54px Courier New';
         this.ctx.textAlign = 'center';
-        this.ctx.fillText('GAGAL BERTAHAN HIDUP!', CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 - 30);
+        this.ctx.fillStyle = '#ff5252';
+        this.ctx.font = 'bold 50px Courier New';
+        this.ctx.fillText('GAGAL BERTAHAN HIDUP!', CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 - 60);
+
+        this.ctx.fillStyle = '#feca57';
+        this.ctx.font = 'bold 26px Courier New';
+        this.ctx.fillText(`Penyebab: ${this.deathReason}`, CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 - 10);
 
         this.ctx.fillStyle = '#ffffff';
-        this.ctx.font = '24px Courier New';
-        this.ctx.fillText(`Tumbang pada: ${this.scoreManager.getFormattedDate()}`, CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 + 20);
-        this.ctx.fillText('Tekan [R] atau [Tombol Lompat Controller] untuk Coba Lagi', CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 + 65);
+        this.ctx.font = '22px Courier New';
+        this.ctx.fillText(`Tumbang pada: ${this.scoreManager.getFormattedDate()} (Desil ${this.status.currentDesil})`, CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 + 35);
+        this.ctx.fillText(`Saldo Akhir: ${this.status.formatRupiah(this.status.rupiah)}`, CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 + 70);
+        
+        this.ctx.fillStyle = '#00d2d3';
+        this.ctx.fillText('Tekan [R] atau [Tombol Lompat Controller] untuk Coba Lagi', CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 + 120);
     }
 
     restart() {
         this.player = new Player();
         this.spawner.reset();
+        this.coinSpawner.reset();
         this.scoreManager = new ScoreManager();
+        this.status = new StatusManager();
         this.isGameOver = false;
     }
 }

@@ -11,32 +11,36 @@ export class ScoreManager {
         this.daysPassed = 0;
     }
 
-    // Rumus durasi 1 hari (dalam detik) sesuai Desil
     getSecondsPerDay(desil = 1) {
         let seconds = 1; // Desil 1: 1 hari = 1 detik
         for (let d = 2; d <= desil; d++) {
             if (d <= 7) {
-                seconds *= 3;  // Desil 2-7 melambat 3x lipat tiap naik tingkat
+                seconds *= 3;  // Desil 2-7 melambat 3x lipat tiap naik desil
             } else {
-                seconds *= 10; // Desil 8-10 melambat 10x lipat tiap naik tingkat
+                seconds *= 10; // Desil 8-10 melambat 10x lipat tiap naik desil
             }
         }
         return seconds;
     }
 
-    update(dt, currentDesil = 1) {
+    update(dt, currentDesil = 1, onNewMonthCallback = null) {
         const secondsPerDay = this.getSecondsPerDay(currentDesil);
         this.timeAccumulator += dt;
 
         while (this.timeAccumulator >= secondsPerDay) {
             this.timeAccumulator -= secondsPerDay;
-            this.addOneDay();
+            this.addOneDay(onNewMonthCallback);
         }
     }
 
-    addOneDay() {
+    addOneDay(onNewMonthCallback) {
+        const prevMonth = this.currentDate.getMonth();
         this.currentDate.setDate(this.currentDate.getDate() + 1);
         this.daysPassed++;
+
+        if (this.currentDate.getMonth() !== prevMonth && onNewMonthCallback) {
+            onNewMonthCallback();
+        }
     }
 
     getFormattedDate() {
