@@ -25,8 +25,48 @@ export class StatusManager {
         this.rupiah = Math.max(0, this.rupiah - amount);
     }
 
+    healHP(amount) {
+        this.hp = Math.min(CONFIG.STATUS.MAX_HP, this.hp + amount);
+    }
+
     healMental(amount) {
         this.mentalHealth = Math.min(CONFIG.STATUS.MAX_MENTAL, this.mentalHealth + amount);
+    }
+
+    // Logika Power-Up Tahap 4
+    applyPowerUp(typeConfig) {
+        if (typeConfig.id === 'BANSOS') {
+            playSound('SFX_BANSOS');
+            if (this.currentDesil < 10) {
+                const targetDesil = this.currentDesil + 1;
+                const requiredMoney = CONFIG.DESIL_TABLE[targetDesil].minRupiah;
+                // Pastikan uang bertambah minimal 2 juta DAN cukup untuk mengunci Desil baru
+                const bonusCash = Math.max(2000000, requiredMoney - this.rupiah);
+                this.rupiah += bonusCash;
+                this.currentDesil = targetDesil;
+                this.showNotification(`📦 DAPAT BANSOS! +${this.formatRupiah(bonusCash)} & LANGSUNG NAIK DESIL ${this.currentDesil}!`, 3.5);
+                return `BANSOS! +DESIL ${this.currentDesil}`;
+            } else {
+                // Jika sudah Desil 10, dapat bonus tunai 3 juta
+                const bonusCash = 3000000;
+                this.rupiah += bonusCash;
+                this.showNotification(`📦 BANSOS CAIR: +${this.formatRupiah(bonusCash)}!`, 2.5);
+                return `+${this.formatRupiah(bonusCash)}`;
+            }
+        }
+
+        playSound('SFX_POWERUP');
+        if (typeConfig.hp > 0) {
+            this.healHP(typeConfig.hp);
+            this.showNotification(`${typeConfig.label}: HP Fisik +${typeConfig.hp}!`, 2.0);
+            return `+${typeConfig.hp} ❤️ HP`;
+        }
+        if (typeConfig.mental > 0) {
+            this.healMental(typeConfig.mental);
+            this.showNotification(`${typeConfig.label}: Mental Health +${typeConfig.mental}!`, 2.0);
+            return `+${typeConfig.mental} 🧠 Mental`;
+        }
+        return '';
     }
 
     checkDesilUpgrade() {
@@ -55,7 +95,6 @@ export class StatusManager {
         if (multiplier === 1) {
             this.showNotification(`🧾 PATUH PAJAK: -${this.formatRupiah(totalTax)}`, 2.0);
         } else {
-            // Ketangkep Dirjen Pajak setelah ngemplang!
             this.showNotification(`🚨 KETANGKEP DIRJEN PAJAK! DENDA ${multiplier}X: -${this.formatRupiah(totalTax)}`, 3.5);
             this.mentalHealth = Math.max(0, this.mentalHealth - 10);
         }
@@ -65,11 +104,9 @@ export class StatusManager {
         const cfg = this.getDesilConfig();
         
         if (obstacleType === 'GROUND') {
-            // Ground: HP berkurang penuh + Mental berkurang dikit (30%)
             this.hp = Math.max(0, this.hp - cfg.hpDamage);
             this.mentalHealth = Math.max(0, this.mentalHealth - Math.ceil(cfg.mentalDamage * 0.3));
         } else if (obstacleType === 'VERBAL') {
-            // Air/Verbal: HP Fisik 100% AMAN, hanya Mental Health yang terkuras
             this.mentalHealth = Math.max(0, this.mentalHealth - cfg.mentalDamage);
         }
         playSound('SFX_HIT');

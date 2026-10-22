@@ -2,9 +2,15 @@ export const CONFIG = {
     CANVAS_WIDTH: 1280,
     CANVAS_HEIGHT: 720,
     GROUND_Y: 620,
+
+    // Identitas sesuai format template dosen (Silakan ubah Nama & NIM kamu di sini)
+    CREDITS: {
+        TITLE: 'WNI: FAR FROM SEJAHTERA',
+        AUTHOR: 'Created by Septian Eko Prasetyo, S.Pd., M.Eng. | Modified by [Nama Kamu - NIM]'
+    },
     
     PLAYER: {
-        START_X: 220, // Agak maju sedikit agar ada ruang untuk kejaran Dirjen Pajak di kiri
+        START_X: 220,
         WIDTH: 50,
         NORMAL_HEIGHT: 90,
         CROUCH_HEIGHT: 45,
@@ -14,16 +20,16 @@ export const CONFIG = {
         INVULNERABLE_TIME: 1.0,
         COLOR: '#00d2d3',
         CROUCH_COLOR: '#01a3a4',
-        PARRY_DURATION: 0.25,      // Durasi aktif tangkisan (0.25 detik)
-        PARRY_FAIL_COOLDOWN: 1.0,  // Cooldown 1 detik jika gagal parry (whiff)
-        PARRY_MENTAL_REWARD: 5     // Bonus pulih mental saat sukses parry
+        PARRY_DURATION: 0.25,
+        PARRY_FAIL_COOLDOWN: 1.0,
+        PARRY_MENTAL_REWARD: 5
     },
 
     TAX_CHASER: {
-        START_DISTANCE: 65,        // Jarak awal kejaran di belakang player (piksel)
-        SAFE_ESCAPE_DISTANCE: 210, // Jika player lari mulus sampai jarak ini, Dirjen Pajak nyerah
-        RETREAT_SPEED: 22,         // Kecepatan player menjauh saat lari mulus tanpa nabrak (px/detik)
-        HIT_PENALTY_GAIN: 60       // Jarak Dirjen Pajak mendekat tiap kali player nabrak obstacle!
+        START_DISTANCE: 65,
+        SAFE_ESCAPE_DISTANCE: 210,
+        RETREAT_SPEED: 22,
+        HIT_PENALTY_GAIN: 60
     },
 
     VERBAL_TEXTS: [
@@ -35,13 +41,26 @@ export const CONFIG = {
         '"Masih ngontrak ya?"'
     ],
 
+    // KONFIGURASI POWER-UP TAHAP 4
+    POWERUPS: {
+        SIZE: 42,
+        SPAWN_MIN_TIME: 5.5, // Muncul setiap 5.5 - 9.5 detik
+        SPAWN_MAX_TIME: 9.5,
+        TYPES: {
+            NASI:    { id: 'NASI',    label: '🍱 Nasi Padang', hp: 25, mental: 0,  color: '#ff6b6b', asset: 'PU_NASI',    weight: 28 },
+            KOPI:    { id: 'KOPI',    label: '☕ Kopi Sachet', hp: 15, mental: 0,  color: '#cd6133', asset: 'PU_KOPI',    weight: 30 },
+            HEALING: { id: 'HEALING', label: '🏖️ Healing',     hp: 0,  mental: 20, color: '#48dbfb', asset: 'PU_HEALING', weight: 20 },
+            CUTI:    { id: 'CUTI',    label: '🛌 Cuti ACC',    hp: 0,  mental: 35, color: '#1dd1a1', asset: 'PU_CUTI',    weight: 14 },
+            BANSOS:  { id: 'BANSOS',  label: '📦 BANSOS!',     hp: 0,  mental: 0,  color: '#feca57', asset: 'PU_BANSOS',  weight: 8  }
+        }
+    },
+
     STATUS: {
         MAX_HP: 100,
         MAX_MENTAL: 100,
         START_RUPIAH: 0
     },
 
-    // TABEL KONFIGURASI DESIL 1 - 10 (Ditambah taxBase untuk potongan pajak per Desil)
     DESIL_TABLE: [
         null,
         { desil: 1,  minRupiah: 0,        coinValue: 100000,  monthlySalary: 500000,   taxBase: 150000,  hpDamage: 10, mentalDamage: 10, obsSpeed: 450, spawnMin: 1.2, spawnMax: 2.3 },

@@ -7,9 +7,12 @@ export const ASSET_LIST = {
         OBS_VERBAL:    { useImage: false, src: './assets/img/obs_verbal.png', imgObj: null },
         OBS_TAX:       { useImage: false, src: './assets/img/obs_tax.png', imgObj: null },
         COIN_RUPIAH:   { useImage: false, src: './assets/img/coin_rupiah.png', imgObj: null },
-        ICON_HP:       { useImage: false, src: './assets/img/icon_hp.png', imgObj: null },
-        ICON_MENTAL:   { useImage: false, src: './assets/img/icon_mental.png', imgObj: null },
-        ICON_RUPIAH:   { useImage: false, src: './assets/img/icon_rupiah.png', imgObj: null }
+        // Aset Gambar Power-Up Tahap 4
+        PU_NASI:       { useImage: false, src: './assets/img/pu_nasi.png', imgObj: null },
+        PU_KOPI:       { useImage: false, src: './assets/img/pu_kopi.png', imgObj: null },
+        PU_HEALING:    { useImage: false, src: './assets/img/pu_healing.png', imgObj: null },
+        PU_CUTI:       { useImage: false, src: './assets/img/pu_cuti.png', imgObj: null },
+        PU_BANSOS:     { useImage: false, src: './assets/img/pu_bansos.png', imgObj: null }
     },
     AUDIO: {
         BGM_MAIN:      { useAudio: false, src: './assets/audio/bgm_main.mp3', audioObj: null, loop: true },
@@ -18,6 +21,8 @@ export const ASSET_LIST = {
         SFX_PARRY_MISS:{ useAudio: false, src: './assets/audio/sfx_parry_miss.wav', audioObj: null },
         SFX_TAX_SIREN: { useAudio: false, src: './assets/audio/sfx_tax_siren.wav', audioObj: null },
         SFX_COIN:      { useAudio: false, src: './assets/audio/sfx_coin.wav', audioObj: null },
+        SFX_POWERUP:   { useAudio: false, src: './assets/audio/sfx_powerup.wav', audioObj: null },
+        SFX_BANSOS:    { useAudio: false, src: './assets/audio/sfx_bansos.wav', audioObj: null },
         SFX_PAYDAY:    { useAudio: false, src: './assets/audio/sfx_payday.wav', audioObj: null },
         SFX_HIT:       { useAudio: false, src: './assets/audio/sfx_hit.wav', audioObj: null },
         SFX_LEVELUP:   { useAudio: false, src: './assets/audio/sfx_desil_up.wav', audioObj: null },
