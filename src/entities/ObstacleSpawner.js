@@ -1,4 +1,4 @@
-import { CONFIG } from './Config.js';
+import { CONFIG } from '../Config.js';
 import { Obstacle } from './Obstacle.js';
 
 export class ObstacleSpawner {

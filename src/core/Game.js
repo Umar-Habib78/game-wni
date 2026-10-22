@@ -1,4 +1,4 @@
-import { CONFIG } from './Config.js';
+import { CONFIG } from '../Config.js';
 import { InputHandler } from './InputHandler.js';
 import { ScoreManager } from './ScoreManager.js';
 import { Player } from '../entities/Player.js';

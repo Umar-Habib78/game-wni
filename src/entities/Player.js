@@ -1,4 +1,4 @@
-import { CONFIG } from './Config.js';
+import { CONFIG } from '../Config.js';
 
 export class Player {
     constructor() {
