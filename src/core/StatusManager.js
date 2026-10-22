@@ -103,7 +103,7 @@ export class StatusManager {
     takeDamage(obstacleType) {
         const cfg = this.getDesilConfig();
         
-        if (obstacleType === 'GROUND' || obstacleType === 'WATER_TRUCK' || obstacleType === 'WATER_JET') {
+        if (obstacleType === 'GROUND' || obstacleType === 'WATER_TRUCK' || obstacleType === 'WATER_JET' || obstacleType === 'LOW_PORTAL') {
          this.hp = Math.max(0, this.hp - cfg.hpDamage);
          this.mentalHealth = Math.max(0, this.mentalHealth - Math.ceil(cfg.mentalDamage * 0.3));
      } else if (obstacleType === 'TEAR_GAS') {

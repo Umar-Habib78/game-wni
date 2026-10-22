@@ -35,15 +35,15 @@ export class Obstacle {
             this.y = CONFIG.GROUND_Y - this.height;
             this.color = '#eab543';
             this.label = 'DIRJEN PAJAK';
-        }  else if (this.type === 'WATER_TRUCK') {
-            // Truk Water Cannon (Harus di-Double Jump)
-            this.width = 110;
-            this.height = 85;
-            this.y = CONFIG.GROUND_Y - this.height;
-            this.color = '#2f3542';
-            this.label = '🚓 WATER CANNON';
-            this.hasFiredWater = false;
-        } else if (this.type === 'WATER_JET') {
+       } else if (this.type === 'WATER_TRUCK') {
+          this.width = 110;
+          this.height = 85;
+          this.y = CONFIG.GROUND_Y - this.height;
+          this.color = '#2f3542';
+          this.label = '🚓 WATER CANNON';
+          this.shotsFired = 0;      // Menghitung jumlah semprotan air (maks 3x)
+          this.shotCooldown = 0.2;  // Jeda antar semprotan air
+      } else if (this.type === 'WATER_JET') {
             // Semprotan Air dari Truk (Meluncur cepat & BISA DI-PARRY!)
             this.width = 95;
             this.height = 28;
@@ -51,14 +51,21 @@ export class Obstacle {
             this.color = '#00a8ff';
             this.label = '💦 SEMPROTAN AIR';
         } else if (this.type === 'TEAR_GAS') {
-            // Gas Air Mata: Ditembakkan melambung dari udara lalu menyebar di bawah
-            this.width = 70;
-            this.height = 70;
-            this.y = CONFIG.GROUND_Y - 260; // Muncul dari udara
-            this.vy = -180;                 // Melambung sedikit lalu jatuh karena gravitasi
-            this.color = 'rgba(200, 214, 229, 0.75)';
-            this.label = '💨 GAS AIR MATA';
-        }
+          // PERBAIKAN POIN 5: Gas Air Mata menyapu jalur bawah-tengah (pasti kena kalau diam!)
+          this.width = 85;
+          this.height = 75;
+          this.y = CONFIG.GROUND_Y - 125;
+          this.floatTimer = 0;
+          this.color = 'rgba(200, 214, 229, 0.85)';
+          this.label = '💨 GAS AIR MATA';
+      } else if (this.type === 'LOW_PORTAL') {
+          // PERBAIKAN POIN 7: Kabel Semrawut / Portal Rendah (Tak bisa dilompati & tak bisa di-Parry -> WAJIB NUNDUK!)
+          this.width = 75;
+          this.height = 420;
+          this.y = CONFIG.GROUND_Y - 58 - this.height; // Celah bawah 58px (Player berdiri 90px, nunduk 45px)
+          this.color = '#e15f41';
+          this.label = '⚡ KABEL SEMRAWUT [WAJIB NUNDUK!]';
+      }
     }
 
     // Efek mental terpental saat di-Parry
@@ -70,8 +77,27 @@ export class Obstacle {
 
     update(dt) {
         if (this.isParried) {
-            const moveSpeed = this.type === 'WATER_JET' ? this.speed * 1.45 : this.speed;
-        this.x -= moveSpeed * dt;
+            // Truk melambat drastis di kanan layar saat sedang menembakkan 3 semprotan air!
+      let moveSpeed = this.speed;
+      if (this.type === 'WATER_TRUCK' && this.x < 1080 && this.shotsFired < 3) {
+          moveSpeed = this.speed * 0.18; // Truk menahan jarak di kanan supaya kamu bisa Parry 3x dulu!
+      } else if (this.type === 'WATER_JET') {
+          moveSpeed = this.speed * 1.45; // Air meluncur cepat dari truk
+      }
+
+      this.x -= moveSpeed * dt;
+
+      // Gas Air Mata mengayun naik-turun di area badan/kepala Player (Pasti kena kalau tidak menghindar!)
+      if (this.type === 'TEAR_GAS') {
+          this.floatTimer += dt * 5;
+          this.y = (CONFIG.GROUND_Y - 100) + Math.sin(this.floatTimer) * 30;
+      }
+
+      if (this.x + this.width < -50) {
+          this.markedForDeletion = true;
+      }
+
+
         // Fisika jatuh melengkung khusus Gas Air Mata
         if (this.type === 'TEAR_GAS') {
             this.vy += 650 * dt; // Gravitasi ringan asap

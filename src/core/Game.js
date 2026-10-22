@@ -32,10 +32,16 @@ export class Game {
         this.deathReason = '';
 
         window.addEventListener('keydown', (e) => {
-            if (this.isGameOver && e.code === 'KeyR') {
-                this.restart();
-            }
-        });
+          if (this.isGameOver && e.code === 'KeyR') {
+              this.restart();
+          }
+          // Tekan [G] saat main untuk langsung Menyerah / Game Over instan
+          if (!this.isGameOver && e.code === 'KeyG') {
+              this.isGameOver = true;
+              this.deathReason = 'PASRAH DENGAN KEADAAN (Memilih Menyerah Jadi WNI)';
+              playSound('SFX_GAMEOVER');
+          }
+      });
     }
 
     start() {
@@ -249,11 +255,7 @@ export class Game {
         this.drawStatusBar(25, 42, '❤️', 'HP Fisik', this.status.hp, CONFIG.STATUS.MAX_HP, '#ff5252');
         this.drawStatusBar(255, 42, '🧠', 'Mental Health', this.status.mentalHealth, CONFIG.STATUS.MAX_MENTAL, '#706fd3');
 
-        // Legend Singkat Power-Up di bawah Bar Status
-        this.ctx.textAlign = 'left';
-        this.ctx.fillStyle = '#a4b0be';
-        this.ctx.font = '12px Courier New';
-        this.ctx.fillText('Item: 🍱Nasi/☕Kopi (+HP) | 🏖️Healing/🛌Cuti (+Mental) | 📦Bansos (+Uang & Desil)', 25, 92);
+        
 
         // 2. TENGAH ATAS: Judul & Credit Dosen/Mahasiswa
         this.ctx.textAlign = 'center';

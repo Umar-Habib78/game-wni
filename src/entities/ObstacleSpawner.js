@@ -23,12 +23,17 @@ export class ObstacleSpawner {
             obs.update(dt);
 
             // Jika Truk Water Cannon masuk layar, tembakkan Semprotan Air (WATER_JET)!
-            if (obs.type === 'WATER_TRUCK' && !obs.hasFiredWater && obs.x < 1150) {
-                obs.hasFiredWater = true;
-                const waterJet = new Obstacle('WATER_JET', desilConfig.obsSpeed);
-                waterJet.x = obs.x - waterJet.width;
-                this.obstacles.push(waterJet);
-            }
+            // Truk Water Cannon menembakkan 3x semprotan air beruntun sebelum maju!
+          if (obs.type === 'WATER_TRUCK' && obs.x < 1080 && obs.shotsFired < 3) {
+              obs.shotCooldown -= dt;
+              if (obs.shotCooldown <= 0) {
+                  obs.shotsFired++;
+                  obs.shotCooldown = 0.42; // Jeda 0.42 detik antar Parry (Parry -> Parry -> Parry!)
+                  const waterJet = new Obstacle('WATER_JET', desilConfig.obsSpeed);
+                  waterJet.x = obs.x - waterJet.width;
+                  this.obstacles.push(waterJet);
+              }
+          }
 
             if (obs.markedForDeletion) {
                 this.obstacles.splice(i, 1);
@@ -37,23 +42,25 @@ export class ObstacleSpawner {
     }
 
     spawnObstacle(speed, isTaxChaserActive) {
-        const rand = Math.random();
-        let type = 'GROUND';
+      const rand = Math.random();
+      let type = 'GROUND';
 
-        if (!isTaxChaserActive && rand > 0.84) {
-            type = 'TAX_OFFICER';   // 16% Dirjen Pajak
-        } else if (rand > 0.66) {
-            type = 'WATER_TRUCK';   // 18% Truk Water Cannon (+ Semprotan Air)
-        } else if (rand > 0.48) {
-            type = 'TEAR_GAS';      // 18% Gas Air Mata
-        } else if (rand > 0.24) {
-            type = 'VERBAL';        // 24% Serangan Verbal
-        } else {
-            type = 'GROUND';        // 24% Lubang/Banjir
-        }
+      if (!isTaxChaserActive && rand > 0.86) {
+          type = 'TAX_OFFICER';   // 14% Dirjen Pajak
+      } else if (rand > 0.70) {
+          type = 'WATER_TRUCK';   // 16% Truk Water Cannon (Nembak 3x Air + Lompat)
+      } else if (rand > 0.52) {
+          type = 'LOW_PORTAL';    // 18% Kabel Semrawut (WAJIB NUNDUK!)
+      } else if (rand > 0.36) {
+          type = 'TEAR_GAS';      // 16% Gas Air Mata
+      } else if (rand > 0.18) {
+          type = 'VERBAL';        // 18% Serangan Verbal
+      } else {
+          type = 'GROUND';        // 18% Lubang/Banjir
+      }
 
-        this.obstacles.push(new Obstacle(type, speed));
-    }
+      this.obstacles.push(new Obstacle(type, speed));
+  }
 
     getRandomSpawnInterval(min, max) {
         return Math.random() * (max - min) + min;
