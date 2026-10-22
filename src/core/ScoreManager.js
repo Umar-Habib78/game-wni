@@ -1,0 +1,49 @@
+import { CONFIG } from './Config.js';
+
+export class ScoreManager {
+    constructor() {
+        this.currentDate = new Date(
+            CONFIG.DATE.START_YEAR,
+            CONFIG.DATE.START_MONTH,
+            CONFIG.DATE.START_DAY
+        );
+        this.timeAccumulator = 0;
+        this.daysPassed = 0;
+    }
+
+    // Rumus durasi 1 hari (dalam detik) sesuai Desil
+    getSecondsPerDay(desil = 1) {
+        let seconds = 1; // Desil 1: 1 hari = 1 detik
+        for (let d = 2; d <= desil; d++) {
+            if (d <= 7) {
+                seconds *= 3;  // Desil 2-7 melambat 3x lipat tiap naik tingkat
+            } else {
+                seconds *= 10; // Desil 8-10 melambat 10x lipat tiap naik tingkat
+            }
+        }
+        return seconds;
+    }
+
+    update(dt, currentDesil = 1) {
+        const secondsPerDay = this.getSecondsPerDay(currentDesil);
+        this.timeAccumulator += dt;
+
+        while (this.timeAccumulator >= secondsPerDay) {
+            this.timeAccumulator -= secondsPerDay;
+            this.addOneDay();
+        }
+    }
+
+    addOneDay() {
+        this.currentDate.setDate(this.currentDate.getDate() + 1);
+        this.daysPassed++;
+    }
+
+    getFormattedDate() {
+        return this.currentDate.toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
+    }
+}
