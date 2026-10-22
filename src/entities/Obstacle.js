@@ -51,11 +51,12 @@ export class Obstacle {
             this.color = '#00a8ff';
             this.label = '💦 SEMPROTAN AIR';
         } else if (this.type === 'TEAR_GAS') {
-            // Gas Air Mata (Melayang turun perlahan / kepulan asap, harus dilompati/dihindari)
-            this.width = 75;
-            this.height = 75;
-            this.y = CONFIG.GROUND_Y - 75;
-            this.color = '#dfe4ea';
+            // Gas Air Mata: Ditembakkan melambung dari udara lalu menyebar di bawah
+            this.width = 70;
+            this.height = 70;
+            this.y = CONFIG.GROUND_Y - 260; // Muncul dari udara
+            this.vy = -180;                 // Melambung sedikit lalu jatuh karena gravitasi
+            this.color = 'rgba(200, 214, 229, 0.75)';
             this.label = '💨 GAS AIR MATA';
         }
     }
@@ -71,6 +72,16 @@ export class Obstacle {
         if (this.isParried) {
             const moveSpeed = this.type === 'WATER_JET' ? this.speed * 1.45 : this.speed;
         this.x -= moveSpeed * dt;
+        // Fisika jatuh melengkung khusus Gas Air Mata
+        if (this.type === 'TEAR_GAS') {
+            this.vy += 650 * dt; // Gravitasi ringan asap
+            this.y += this.vy * dt;
+            // Saat menyentuh tanah, memantul rendah / menyebar di atas permukaan tanah
+            if (this.y > CONFIG.GROUND_Y - this.height) {
+                this.y = CONFIG.GROUND_Y - this.height;
+                this.vy = -Math.abs(this.vy) * 0.45;
+            }
+        }
             this.y += this.vy * dt;
             if (this.x > CONFIG.CANVAS_WIDTH + 200 || this.y < -100) {
                 this.markedForDeletion = true;
@@ -96,6 +107,21 @@ export class Obstacle {
         const imgAsset = ASSET_LIST.IMAGES[assetMap[this.type]];
         if (imgAsset && imgAsset.useImage && imgAsset.imgObj) {
             ctx.drawImage(imgAsset.imgObj, this.x, this.y, this.width, this.height);
+            return;
+        }
+
+        // Visual khusus kepulan asap bundar untuk Gas Air Mata
+        if (this.type === 'TEAR_GAS') {
+            ctx.fillStyle = this.color;
+            ctx.beginPath();
+            ctx.arc(this.x + 25, this.y + 40, 26, 0, Math.PI * 2);
+            ctx.arc(this.x + 48, this.y + 30, 28, 0, Math.PI * 2);
+            ctx.arc(this.x + 35, this.y + 50, 24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#feca57';
+            ctx.font = 'bold 12px Courier New';
+            ctx.textAlign = 'center';
+            ctx.fillText(this.label, this.x + this.width / 2, this.y - 6);
             return;
         }
 

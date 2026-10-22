@@ -63,16 +63,21 @@ export const CONFIG = {
 
     DESIL_TABLE: [
         null,
-        { desil: 1,  minRupiah: 0,         coinValue: 100000,   monthlySalary: 500000,    taxBase: 150000,   hpDamage: 10, mentalDamage: 10, obsSpeed: 450, spawnMin: 1.2,  spawnMax: 2.3 },
-        { desil: 2,  minRupiah: 2000000,   coinValue: 200000,   monthlySalary: 1000000,   taxBase: 300000,   hpDamage: 13, mentalDamage: 12, obsSpeed: 500, spawnMin: 1.1,  spawnMax: 2.1 },
-        { desil: 3,  minRupiah: 4000000,   coinValue: 400000,   monthlySalary: 2000000,   taxBase: 600000,   hpDamage: 16, mentalDamage: 15, obsSpeed: 550, spawnMin: 1.0,  spawnMax: 2.0 },
-        { desil: 4,  minRupiah: 8000000,   coinValue: 800000,   monthlySalary: 4000000,   taxBase: 1200000,  hpDamage: 20, mentalDamage: 18, obsSpeed: 600, spawnMin: 0.9,  spawnMax: 1.8 },
-        { desil: 5,  minRupiah: 16000000,  coinValue: 1500000,  monthlySalary: 8000000,   taxBase: 2500000,  hpDamage: 24, mentalDamage: 22, obsSpeed: 650, spawnMin: 0.85, spawnMax: 1.7 },
-        { desil: 6,  minRupiah: 32000000,  coinValue: 3000000,  monthlySalary: 15000000,  taxBase: 5000000,  hpDamage: 28, mentalDamage: 26, obsSpeed: 700, spawnMin: 0.8,  spawnMax: 1.6 },
-        { desil: 7,  minRupiah: 64000000,  coinValue: 6000000,  monthlySalary: 30000000,  taxBase: 10000000, hpDamage: 32, mentalDamage: 30, obsSpeed: 750, spawnMin: 0.75, spawnMax: 1.5 },
-        { desil: 8,  minRupiah: 128000000, coinValue: 12000000, monthlySalary: 60000000,  taxBase: 20000000, hpDamage: 36, mentalDamage: 35, obsSpeed: 800, spawnMin: 0.7,  spawnMax: 1.4 },
-        { desil: 9,  minRupiah: 256000000, coinValue: 25000000, monthlySalary: 120000000, taxBase: 40000000, hpDamage: 40, mentalDamage: 40, obsSpeed: 850, spawnMin: 0.65, spawnMax: 1.3 },
-        { desil: 10, minRupiah: 512000000, coinValue: 50000000, monthlySalary: 250000000, taxBase: 80000000, hpDamage: 45, mentalDamage: 45, obsSpeed: 900, spawnMin: 0.6,  spawnMax: 1.2 }
+        // Desil 1 - 4: Jalan biasa / santai, koin receh (1k - 20k)
+        { desil: 1,  minRupiah: 0,         coinValue: 1000,    monthlySalary: 300000,   taxBase: 100000,   hpDamage: 10, mentalDamage: 10, obsSpeed: 260, spawnMin: 1.6, spawnMax: 2.8 },
+        { desil: 2,  minRupiah: 2000000,   coinValue: 5000,    monthlySalary: 600000,   taxBase: 250000,   hpDamage: 13, mentalDamage: 12, obsSpeed: 280, spawnMin: 1.5, spawnMax: 2.6 },
+        { desil: 3,  minRupiah: 4000000,   coinValue: 10000,   monthlySalary: 1200000,  taxBase: 500000,   hpDamage: 16, mentalDamage: 15, obsSpeed: 305, spawnMin: 1.4, spawnMax: 2.5 },
+        { desil: 4,  minRupiah: 8000000,   coinValue: 20000,   monthlySalary: 2400000,  taxBase: 1000000,  hpDamage: 20, mentalDamage: 18, obsSpeed: 330, spawnMin: 1.3, spawnMax: 2.3 },
+        
+        // Desil 5 - 7: Mulai cepat dikit, koin menengah (40k - 160k)
+        { desil: 5,  minRupiah: 16000000,  coinValue: 40000,   monthlySalary: 4500000,  taxBase: 2000000,  hpDamage: 24, mentalDamage: 22, obsSpeed: 400, spawnMin: 1.15, spawnMax: 2.0 },
+        { desil: 6,  minRupiah: 32000000,  coinValue: 80000,   monthlySalary: 9000000,  taxBase: 4000000,  hpDamage: 28, mentalDamage: 26, obsSpeed: 460, spawnMin: 1.05, spawnMax: 1.85 },
+        { desil: 7,  minRupiah: 64000000,  coinValue: 160000,  monthlySalary: 18000000, taxBase: 8000000,  hpDamage: 32, mentalDamage: 30, obsSpeed: 520, spawnMin: 0.95, spawnMax: 1.7 },
+        
+        // Desil 8 - 10: Kecepatan tinggi / brutal, koin besar (320k - 1,28 Juta)
+        { desil: 8,  minRupiah: 128000000, coinValue: 320000,  monthlySalary: 35000000, taxBase: 16000000, hpDamage: 36, mentalDamage: 35, obsSpeed: 640, spawnMin: 0.85, spawnMax: 1.5 },
+        { desil: 9,  minRupiah: 256000000, coinValue: 640000,  monthlySalary: 70000000, taxBase: 32000000, hpDamage: 40, mentalDamage: 40, obsSpeed: 730, spawnMin: 0.75, spawnMax: 1.35 },
+        { desil: 10, minRupiah: 512000000, coinValue: 1280000, monthlySalary: 140000000,taxBase: 64000000, hpDamage: 45, mentalDamage: 45, obsSpeed: 820, spawnMin: 0.65, spawnMax: 1.2 }
     ],
 
     COIN: {
