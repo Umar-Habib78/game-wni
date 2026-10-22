@@ -68,7 +68,7 @@ export class Game {
         this.player.update(dt, this.input);
         this.spawner.update(dt, desilCfg, this.taxChaser.active);
         this.coinSpawner.update(dt, desilCfg.obsSpeed);
-        this.powerUpSpawner.update(dt, desilCfg.obsSpeed);
+        this.powerUpSpawner.update(dt, desilCfg.obsSpeed, this.status.currentDesil);
         this.status.update(dt);
         this.floatingTexts.update(dt);
 
@@ -132,7 +132,7 @@ export class Game {
             const oBox = obs.getHitbox();
 
             // A. Cek Parry pada Serangan Verbal
-            if (obs.type === 'VERBAL' && this.player.isParrying && this.isColliding(parryBox, oBox)) {
+            if ((obs.type === 'VERBAL' || obs.type === 'WATER_JET') && this.player.isParrying && this.isColliding(parryBox, oBox)) {
                 obs.deflect();
                 this.player.onParrySuccess();
                 this.status.healMental(CONFIG.PLAYER.PARRY_MENTAL_REWARD);

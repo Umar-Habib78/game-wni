@@ -7,6 +7,9 @@ export const ASSET_LIST = {
         OBS_VERBAL:    { useImage: false, src: './assets/img/obs_verbal.png', imgObj: null },
         OBS_TAX:       { useImage: false, src: './assets/img/obs_tax.png', imgObj: null },
         COIN_RUPIAH:   { useImage: false, src: './assets/img/coin_rupiah.png', imgObj: null },
+        OBS_TRUCK:     { useImage: false, src: './assets/img/obs_truck.png', imgObj: null },
+        OBS_WATER:     { useImage: false, src: './assets/img/obs_water.png', imgObj: null },
+        OBS_TEARGAS:   { useImage: false, src: './assets/img/obs_teargas.png', imgObj: null },
         // Aset Gambar Power-Up Tahap 4
         PU_NASI:       { useImage: false, src: './assets/img/pu_nasi.png', imgObj: null },
         PU_KOPI:       { useImage: false, src: './assets/img/pu_kopi.png', imgObj: null },

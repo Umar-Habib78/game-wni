@@ -20,6 +20,15 @@ export class ObstacleSpawner {
                 obs.speed = desilConfig.obsSpeed;
             }
             obs.update(dt);
+            obs.update(dt);
+
+            // Jika Truk Water Cannon masuk layar, tembakkan Semprotan Air (WATER_JET)!
+            if (obs.type === 'WATER_TRUCK' && !obs.hasFiredWater && obs.x < 1150) {
+                obs.hasFiredWater = true;
+                const waterJet = new Obstacle('WATER_JET', desilConfig.obsSpeed);
+                waterJet.x = obs.x - waterJet.width;
+                this.obstacles.push(waterJet);
+            }
 
             if (obs.markedForDeletion) {
                 this.obstacles.splice(i, 1);
@@ -31,13 +40,16 @@ export class ObstacleSpawner {
         const rand = Math.random();
         let type = 'GROUND';
 
-        // Jika Dirjen Pajak belum mengejar: 45% Ground, 35% Verbal, 20% Dirjen Pajak
-        if (!isTaxChaserActive && rand > 0.80) {
-            type = 'TAX_OFFICER';
-        } else if (rand > 0.45) {
-            type = 'VERBAL';
+        if (!isTaxChaserActive && rand > 0.84) {
+            type = 'TAX_OFFICER';   // 16% Dirjen Pajak
+        } else if (rand > 0.66) {
+            type = 'WATER_TRUCK';   // 18% Truk Water Cannon (+ Semprotan Air)
+        } else if (rand > 0.48) {
+            type = 'TEAR_GAS';      // 18% Gas Air Mata
+        } else if (rand > 0.24) {
+            type = 'VERBAL';        // 24% Serangan Verbal
         } else {
-            type = 'GROUND';
+            type = 'GROUND';        // 24% Lubang/Banjir
         }
 
         this.obstacles.push(new Obstacle(type, speed));

@@ -7,11 +7,11 @@ export class PowerUpSpawner {
         this.spawnTimer = 4.0;
     }
 
-    update(dt, currentSpeed) {
+    update(dt, currentSpeed, currentDesil = 1) {
         this.spawnTimer -= dt;
 
         if (this.spawnTimer <= 0) {
-            this.spawnPowerUp(currentSpeed);
+            this.spawnPowerUp(currentSpeed, currentDesil);
             const min = CONFIG.POWERUPS.SPAWN_MIN_TIME;
             const max = CONFIG.POWERUPS.SPAWN_MAX_TIME;
             this.spawnTimer = Math.random() * (max - min) + min;
@@ -25,8 +25,16 @@ export class PowerUpSpawner {
         }
     }
 
-    pickWeightedType() {
-        const types = Object.values(CONFIG.POWERUPS.TYPES);
+    pickWeightedType(currentDesil = 1) {
+        const types = Object.values(CONFIG.POWERUPS.TYPES).map(t => {
+            if (t.id === 'BANSOS') {
+                // Desil 1 = bobot 12, makin tinggi desil makin tipis, Desil 8-10 = 0 (Mustahil dapat Bansos)
+                const dynamicWeight = currentDesil >= 8 ? 0 : Math.max(0.5, 14 - currentDesil * 1.8);
+                return { ...t, weight: dynamicWeight };
+            }
+            return t;
+        });
+
         const totalWeight = types.reduce((sum, t) => sum + t.weight, 0);
         let rand = Math.random() * totalWeight;
 
@@ -37,8 +45,8 @@ export class PowerUpSpawner {
         return types[0];
     }
 
-    spawnPowerUp(speed) {
-        const chosenType = this.pickWeightedType();
+    spawnPowerUp(speed, currentDesil = 1) {
+        const chosenType = this.pickWeightedType(currentDesil);
         const heights = [CONFIG.GROUND_Y - 75, CONFIG.GROUND_Y - 175, CONFIG.GROUND_Y - 250];
         const chosenY = heights[Math.floor(Math.random() * heights.length)];
 

@@ -35,6 +35,28 @@ export class Obstacle {
             this.y = CONFIG.GROUND_Y - this.height;
             this.color = '#eab543';
             this.label = 'DIRJEN PAJAK';
+        }  else if (this.type === 'WATER_TRUCK') {
+            // Truk Water Cannon (Harus di-Double Jump)
+            this.width = 110;
+            this.height = 85;
+            this.y = CONFIG.GROUND_Y - this.height;
+            this.color = '#2f3542';
+            this.label = '🚓 WATER CANNON';
+            this.hasFiredWater = false;
+        } else if (this.type === 'WATER_JET') {
+            // Semprotan Air dari Truk (Meluncur cepat & BISA DI-PARRY!)
+            this.width = 95;
+            this.height = 28;
+            this.y = CONFIG.GROUND_Y - 75;
+            this.color = '#00a8ff';
+            this.label = '💦 SEMPROTAN AIR';
+        } else if (this.type === 'TEAR_GAS') {
+            // Gas Air Mata (Melayang turun perlahan / kepulan asap, harus dilompati/dihindari)
+            this.width = 75;
+            this.height = 75;
+            this.y = CONFIG.GROUND_Y - 75;
+            this.color = '#dfe4ea';
+            this.label = '💨 GAS AIR MATA';
         }
     }
 
@@ -47,7 +69,8 @@ export class Obstacle {
 
     update(dt) {
         if (this.isParried) {
-            this.x += this.speed * 1.6 * dt;
+            const moveSpeed = this.type === 'WATER_JET' ? this.speed * 1.45 : this.speed;
+        this.x -= moveSpeed * dt;
             this.y += this.vy * dt;
             if (this.x > CONFIG.CANVAS_WIDTH + 200 || this.y < -100) {
                 this.markedForDeletion = true;
@@ -63,10 +86,13 @@ export class Obstacle {
 
     draw(ctx) {
         const assetMap = {
-            GROUND: 'OBS_GROUND',
-            VERBAL: 'OBS_VERBAL',
-            TAX_OFFICER: 'OBS_TAX'
-        };
+          GROUND: 'OBS_GROUND',
+          VERBAL: 'OBS_VERBAL',
+          TAX_OFFICER: 'OBS_TAX',
+          WATER_TRUCK: 'OBS_TRUCK',
+          WATER_JET: 'OBS_WATER',
+          TEAR_GAS: 'OBS_TEARGAS'
+      };
         const imgAsset = ASSET_LIST.IMAGES[assetMap[this.type]];
         if (imgAsset && imgAsset.useImage && imgAsset.imgObj) {
             ctx.drawImage(imgAsset.imgObj, this.x, this.y, this.width, this.height);
@@ -86,7 +112,7 @@ export class Obstacle {
         ctx.font = 'bold 13px Courier New';
         ctx.textAlign = 'center';
 
-        if (this.type === 'VERBAL') {
+        if (this.type === 'VERBAL' || this.type === 'WATER_JET') {
             ctx.fillStyle = '#ffffff';
             ctx.fillText('🗣️ ' + this.label, this.x + this.width / 2, this.y - 8);
             ctx.font = 'bold 11px Courier New';

@@ -12,7 +12,7 @@ export class ScoreManager {
     }
 
     getSecondsPerDay(desil = 1) {
-        let seconds = 1; // Desil 1: 1 hari = 1 detik
+        let seconds = 1 / 3; // Desil 1: 1 detik = 3 hari (0.333 detik per 1 hari)
         for (let d = 2; d <= desil; d++) {
             if (d <= 7) {
                 seconds *= 3;  // Desil 2-7 melambat 3x lipat tiap naik desil
