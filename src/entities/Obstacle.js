@@ -1,37 +1,110 @@
 import { CONFIG } from '../Config.js';
+import { ASSET_LIST } from '../Assets.js';
 
 export class Obstacle {
-    constructor(type = 'GROUND', speed = CONFIG.OBSTACLE.BASE_SPEED) {
+    constructor(type = 'GROUND', speed = 450) {
         this.type = type;
         this.speed = speed;
-        this.x = CONFIG.CANVAS_WIDTH + 50;
+        this.x = CONFIG.CANVAS_WIDTH + 60;
         this.markedForDeletion = false;
 
+        // Status khusus untuk serangan Verbal yang berhasil di-Parry
+        this.isParried = false;
+        this.vy = 0;
+
+        // Status khusus untuk Dirjen Pajak (mendeteksi apakah pemain melompatinya)
+        this.taxHandled = false;
+
         if (this.type === 'GROUND') {
-            // Rintangan bawah: harus dilompati
-            this.width = 45;
+            this.width = 48;
             this.height = 65;
             this.y = CONFIG.GROUND_Y - this.height;
-            this.color = '#ff5252'; // Merah
-        } else if (this.type === 'HIGH_CROUCH') {
-            // Rintangan melayang: harus menunduk (atau double jump tinggi)
-            this.width = 65;
-            this.height = 50;
-            this.y = CONFIG.GROUND_Y - 110; // Celah 60px dari tanah (Player crouch = 45px)
-            this.color = '#ff793f'; // Oranye
+            this.color = '#ff5252';
+            this.label = 'LUBANG/BANJIR';
+        } else if (this.type === 'VERBAL') {
+            this.width = 130;
+            this.height = 48;
+            // Ketinggian pas di kepala Player berdiri (bisa di-Parry atau ditunduki/Crouch)
+            this.y = CONFIG.GROUND_Y - 105;
+            this.color = '#a55eea';
+            const texts = CONFIG.VERBAL_TEXTS;
+            this.label = texts[Math.floor(Math.random() * texts.length)];
+        } else if (this.type === 'TAX_OFFICER') {
+            this.width = 52;
+            this.height = 95;
+            this.y = CONFIG.GROUND_Y - this.height;
+            this.color = '#eab543';
+            this.label = 'DIRJEN PAJAK';
         }
     }
 
+    // Efek mental terpental saat di-Parry
+    deflect() {
+        this.isParried = true;
+        this.vy = -450; // Terpental miring ke kanan-atas
+        this.label = 'MENTAL AMAN! 💥';
+    }
+
     update(dt) {
+        if (this.isParried) {
+            this.x += this.speed * 1.6 * dt;
+            this.y += this.vy * dt;
+            if (this.x > CONFIG.CANVAS_WIDTH + 200 || this.y < -100) {
+                this.markedForDeletion = true;
+            }
+            return;
+        }
+
         this.x -= this.speed * dt;
-        if (this.x + this.width < 0) {
+        if (this.x + this.width < -50) {
             this.markedForDeletion = true;
         }
     }
 
     draw(ctx) {
-        ctx.fillStyle = this.color;
+        const assetMap = {
+            GROUND: 'OBS_GROUND',
+            VERBAL: 'OBS_VERBAL',
+            TAX_OFFICER: 'OBS_TAX'
+        };
+        const imgAsset = ASSET_LIST.IMAGES[assetMap[this.type]];
+        if (imgAsset && imgAsset.useImage && imgAsset.imgObj) {
+            ctx.drawImage(imgAsset.imgObj, this.x, this.y, this.width, this.height);
+            return;
+        }
+
+        // Gambar Kotak Placeholder sesuai tipe
+        ctx.fillStyle = this.isParried ? '#2ed573' : this.color;
         ctx.fillRect(this.x, this.y, this.width, this.height);
+
+        // Border khusus
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(this.x, this.y, this.width, this.height);
+
+        // Teks Label di atas/dalam Obstacle
+        ctx.font = 'bold 13px Courier New';
+        ctx.textAlign = 'center';
+
+        if (this.type === 'VERBAL') {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('🗣️ ' + this.label, this.x + this.width / 2, this.y - 8);
+            ctx.font = 'bold 11px Courier New';
+            ctx.fillStyle = '#feca57';
+            ctx.fillText('[F/Shift: PARRY]', this.x + this.width / 2, this.y + this.height / 2 + 4);
+        } else if (this.type === 'TAX_OFFICER') {
+            ctx.fillStyle = '#feca57';
+            ctx.fillText('👔 DIRJEN PAJAK', this.x + this.width / 2, this.y - 22);
+            ctx.font = '11px Courier New';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('[Lompat = Dikejar!]', this.x + this.width / 2, this.y - 7);
+            // Dasi merah simbolik
+            ctx.fillStyle = '#ff5252';
+            ctx.fillRect(this.x + this.width / 2 - 4, this.y + 25, 8, 30);
+        } else {
+            ctx.fillStyle = '#ffcccc';
+            ctx.fillText(this.label, this.x + this.width / 2, this.y - 8);
+        }
     }
 
     getHitbox() {

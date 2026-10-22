@@ -6,17 +6,19 @@ export class ObstacleSpawner {
         this.spawnTimer = 1.5;
     }
 
-    update(dt, desilConfig) {
+    update(dt, desilConfig, isTaxChaserActive = false) {
         this.spawnTimer -= dt;
 
         if (this.spawnTimer <= 0) {
-            this.spawnObstacle(desilConfig.obsSpeed);
+            this.spawnObstacle(desilConfig.obsSpeed, isTaxChaserActive);
             this.spawnTimer = this.getRandomSpawnInterval(desilConfig.spawnMin, desilConfig.spawnMax);
         }
 
         for (let i = this.obstacles.length - 1; i >= 0; i--) {
             const obs = this.obstacles[i];
-            obs.speed = desilConfig.obsSpeed;
+            if (!obs.isParried) {
+                obs.speed = desilConfig.obsSpeed;
+            }
             obs.update(dt);
 
             if (obs.markedForDeletion) {
@@ -25,8 +27,19 @@ export class ObstacleSpawner {
         }
     }
 
-    spawnObstacle(speed) {
-        const type = Math.random() < 0.65 ? 'GROUND' : 'HIGH_CROUCH';
+    spawnObstacle(speed, isTaxChaserActive) {
+        const rand = Math.random();
+        let type = 'GROUND';
+
+        // Jika Dirjen Pajak belum mengejar: 45% Ground, 35% Verbal, 20% Dirjen Pajak
+        if (!isTaxChaserActive && rand > 0.80) {
+            type = 'TAX_OFFICER';
+        } else if (rand > 0.45) {
+            type = 'VERBAL';
+        } else {
+            type = 'GROUND';
+        }
+
         this.obstacles.push(new Obstacle(type, speed));
     }
 

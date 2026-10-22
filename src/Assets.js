@@ -2,8 +2,10 @@ export const ASSET_LIST = {
     IMAGES: {
         PLAYER_RUN:    { useImage: false, src: './assets/img/player_run.png', imgObj: null },
         PLAYER_CROUCH: { useImage: false, src: './assets/img/player_crouch.png', imgObj: null },
+        PLAYER_PARRY:  { useImage: false, src: './assets/img/player_parry.png', imgObj: null },
         OBS_GROUND:    { useImage: false, src: './assets/img/obs_ground.png', imgObj: null },
-        OBS_AIR:       { useImage: false, src: './assets/img/obs_air.png', imgObj: null },
+        OBS_VERBAL:    { useImage: false, src: './assets/img/obs_verbal.png', imgObj: null },
+        OBS_TAX:       { useImage: false, src: './assets/img/obs_tax.png', imgObj: null },
         COIN_RUPIAH:   { useImage: false, src: './assets/img/coin_rupiah.png', imgObj: null },
         ICON_HP:       { useImage: false, src: './assets/img/icon_hp.png', imgObj: null },
         ICON_MENTAL:   { useImage: false, src: './assets/img/icon_mental.png', imgObj: null },
@@ -12,6 +14,9 @@ export const ASSET_LIST = {
     AUDIO: {
         BGM_MAIN:      { useAudio: false, src: './assets/audio/bgm_main.mp3', audioObj: null, loop: true },
         SFX_JUMP:      { useAudio: false, src: './assets/audio/sfx_jump.wav', audioObj: null },
+        SFX_PARRY_OK:  { useAudio: false, src: './assets/audio/sfx_parry_success.wav', audioObj: null },
+        SFX_PARRY_MISS:{ useAudio: false, src: './assets/audio/sfx_parry_miss.wav', audioObj: null },
+        SFX_TAX_SIREN: { useAudio: false, src: './assets/audio/sfx_tax_siren.wav', audioObj: null },
         SFX_COIN:      { useAudio: false, src: './assets/audio/sfx_coin.wav', audioObj: null },
         SFX_PAYDAY:    { useAudio: false, src: './assets/audio/sfx_payday.wav', audioObj: null },
         SFX_HIT:       { useAudio: false, src: './assets/audio/sfx_hit.wav', audioObj: null },
