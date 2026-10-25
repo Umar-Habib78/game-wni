@@ -18,7 +18,7 @@ export const ASSET_LIST = {
         PU_BANSOS:     { useImage: false, src: './assets/img/pu_bansos.png', imgObj: null }
     },
     AUDIO: {
-        BGM_MAIN:      { useAudio: false, src: './assets/audio/bgm_main.mp3', audioObj: null, loop: true },
+        BGM_MAIN:      { useAudio: false, src: './assets/audio/bgm_main.mp3', audioObj: null, loop: false },
         SFX_JUMP:      { useAudio: false, src: './assets/audio/sfx_jump.wav', audioObj: null },
         SFX_PARRY_OK:  { useAudio: false, src: './assets/audio/sfx_parry_success.wav', audioObj: null },
         SFX_PARRY_MISS:{ useAudio: false, src: './assets/audio/sfx_parry_miss.wav', audioObj: null },

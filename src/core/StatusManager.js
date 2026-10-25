@@ -33,40 +33,48 @@ export class StatusManager {
         this.mentalHealth = Math.min(CONFIG.STATUS.MAX_MENTAL, this.mentalHealth + amount);
     }
 
-    // Logika Power-Up Tahap 4
     applyPowerUp(typeConfig) {
+        const cfg = this.getDesilConfig();
+
         if (typeConfig.id === 'BANSOS') {
             playSound('SFX_BANSOS');
             if (this.currentDesil < 10) {
                 const targetDesil = this.currentDesil + 1;
                 const requiredMoney = CONFIG.DESIL_TABLE[targetDesil].minRupiah;
-                // Pastikan uang bertambah minimal 2 juta DAN cukup untuk mengunci Desil baru
                 const bonusCash = Math.max(2000000, requiredMoney - this.rupiah);
                 this.rupiah += bonusCash;
                 this.currentDesil = targetDesil;
-                this.showNotification(`📦 DAPAT BANSOS! +${this.formatRupiah(bonusCash)} & LANGSUNG NAIK DESIL ${this.currentDesil}!`, 3.5);
+                this.showNotification(`📦 BANSOS! +${this.formatRupiah(bonusCash)} & NAIK DESIL ${this.currentDesil}!`, 3.5);
                 return `BANSOS! +DESIL ${this.currentDesil}`;
             } else {
-                // Jika sudah Desil 10, dapat bonus tunai 3 juta
-                const bonusCash = 3000000;
-                this.rupiah += bonusCash;
-                this.showNotification(`📦 BANSOS CAIR: +${this.formatRupiah(bonusCash)}!`, 2.5);
-                return `+${this.formatRupiah(bonusCash)}`;
+                this.addRupiah(3000000);
+                return `+Rp 3.000.000`;
             }
         }
 
-        playSound('SFX_POWERUP');
-        if (typeConfig.hp > 0) {
-            this.healHP(typeConfig.hp);
-            this.showNotification(`${typeConfig.label}: HP Fisik +${typeConfig.hp}!`, 2.0);
-            return `+${typeConfig.hp} ❤️ HP`;
+        if (typeConfig.hp > 0) this.healHP(typeConfig.hp);
+        if (typeConfig.hp < 0) this.hp = Math.max(0, this.hp + typeConfig.hp);
+
+        if (typeConfig.mental > 0) this.healMental(typeConfig.mental);
+        if (typeConfig.mental < 0) this.mentalHealth = Math.max(0, this.mentalHealth + typeConfig.mental);
+
+        let moneyChange = 0;
+        if (typeConfig.coinMult) {
+            moneyChange = cfg.coinValue * Math.abs(typeConfig.coinMult);
+            if (typeConfig.coinMult > 0) this.addRupiah(moneyChange);
+            else this.spendRupiah(moneyChange);
         }
-        if (typeConfig.mental > 0) {
-            this.healMental(typeConfig.mental);
-            this.showNotification(`${typeConfig.label}: Mental Health +${typeConfig.mental}!`, 2.0);
-            return `+${typeConfig.mental} 🧠 Mental`;
+
+        const isNegative = typeConfig.hp < 0 || typeConfig.mental < 0 || typeConfig.coinMult < 0;
+        playSound(isNegative && typeConfig.coinMult <= 0 ? 'SFX_HIT' : 'SFX_POWERUP');
+
+        if (typeConfig.id === 'LEMBUR') {
+            this.showNotification(`💼 LEMBUR BAGAI KUDA: +${this.formatRupiah(moneyChange)} (HP & Mental -15!)`, 2.5);
+            return `+${this.formatRupiah(moneyChange)} (-HP/-MH)`;
         }
-        return '';
+
+        this.showNotification(`Item: ${typeConfig.label}`, 1.8);
+        return typeConfig.label;
     }
 
     checkDesilUpgrade() {
@@ -100,19 +108,31 @@ export class StatusManager {
         }
     }
 
+    payParkir() {
+        const fee = this.getDesilConfig().coinValue * 6;
+        this.spendRupiah(fee);
+        this.showNotification(`📢 KENA PALAK KANG PARKIR! "Prittt! Bayar ${this.formatRupiah(fee)}!"`, 3.0);
+    }
+
+    payPungli(multiplier = 1) {
+        const fee = Math.floor(this.getDesilConfig().taxBase * 0.7) * multiplier;
+        this.spendRupiah(fee);
+        this.mentalHealth = Math.max(0, this.mentalHealth - (5 * multiplier));
+        this.showNotification(`👮 KENA PUNGLI (${multiplier}X): -${this.formatRupiah(fee)} & Mental Terguncang!`, 3.0);
+    }
+
     takeDamage(obstacleType) {
         const cfg = this.getDesilConfig();
         
-        if (obstacleType === 'GROUND' || obstacleType === 'WATER_TRUCK' || obstacleType === 'WATER_JET' || obstacleType === 'LOW_PORTAL') {
-         this.hp = Math.max(0, this.hp - cfg.hpDamage);
-         this.mentalHealth = Math.max(0, this.mentalHealth - Math.ceil(cfg.mentalDamage * 0.3));
-     } else if (obstacleType === 'TEAR_GAS') {
-         // Gas Air Mata menguras Fisik (sesak napas) dan Mental sekaligus!
-         this.hp = Math.max(0, this.hp - Math.ceil(cfg.hpDamage * 0.7));
-         this.mentalHealth = Math.max(0, this.mentalHealth - Math.ceil(cfg.mentalDamage * 0.7));
-     } else if (obstacleType === 'VERBAL') {
-         this.mentalHealth = Math.max(0, this.mentalHealth - cfg.mentalDamage);
-     }
+        if (['GROUND', 'WATER_TRUCK', 'WATER_JET', 'LOW_PORTAL'].includes(obstacleType)) {
+            this.hp = Math.max(0, this.hp - cfg.hpDamage);
+            this.mentalHealth = Math.max(0, this.mentalHealth - Math.ceil(cfg.mentalDamage * 0.3));
+        } else if (obstacleType === 'TEAR_GAS') {
+            this.hp = Math.max(0, this.hp - Math.ceil(cfg.hpDamage * 0.7));
+            this.mentalHealth = Math.max(0, this.mentalHealth - Math.ceil(cfg.mentalDamage * 0.7));
+        } else if (obstacleType === 'VERBAL') {
+            this.mentalHealth = Math.max(0, this.mentalHealth - cfg.mentalDamage);
+        }
         playSound('SFX_HIT');
     }
 

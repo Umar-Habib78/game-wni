@@ -6,11 +6,11 @@ export class ObstacleSpawner {
         this.spawnTimer = 1.5;
     }
 
-    update(dt, desilConfig, isTaxChaserActive = false) {
+    update(dt, desilConfig, isChaserActive = false) {
         this.spawnTimer -= dt;
 
         if (this.spawnTimer <= 0) {
-            this.spawnObstacle(desilConfig.obsSpeed, isTaxChaserActive);
+            this.spawnObstacle(desilConfig.obsSpeed, isChaserActive);
             this.spawnTimer = this.getRandomSpawnInterval(desilConfig.spawnMin, desilConfig.spawnMax);
         }
 
@@ -20,20 +20,18 @@ export class ObstacleSpawner {
                 obs.speed = desilConfig.obsSpeed;
             }
             obs.update(dt);
-            obs.update(dt);
 
-            // Jika Truk Water Cannon masuk layar, tembakkan Semprotan Air (WATER_JET)!
-            // Truk Water Cannon menembakkan 3x semprotan air beruntun sebelum maju!
-          if (obs.type === 'WATER_TRUCK' && obs.x < 1080 && obs.shotsFired < 3) {
-              obs.shotCooldown -= dt;
-              if (obs.shotCooldown <= 0) {
-                  obs.shotsFired++;
-                  obs.shotCooldown = 0.42; // Jeda 0.42 detik antar Parry (Parry -> Parry -> Parry!)
-                  const waterJet = new Obstacle('WATER_JET', desilConfig.obsSpeed);
-                  waterJet.x = obs.x - waterJet.width;
-                  this.obstacles.push(waterJet);
-              }
-          }
+            // Truk Water Cannon menembakkan 3x semprotan air beruntun sebelum maju
+            if (obs.type === 'WATER_TRUCK' && obs.x < 1080 && obs.shotsFired < 3) {
+                obs.shotCooldown -= dt;
+                if (obs.shotCooldown <= 0) {
+                    obs.shotsFired++;
+                    obs.shotCooldown = 0.42;
+                    const waterJet = new Obstacle('WATER_JET', desilConfig.obsSpeed);
+                    waterJet.x = obs.x - waterJet.width;
+                    this.obstacles.push(waterJet);
+                }
+            }
 
             if (obs.markedForDeletion) {
                 this.obstacles.splice(i, 1);
@@ -41,26 +39,30 @@ export class ObstacleSpawner {
         }
     }
 
-    spawnObstacle(speed, isTaxChaserActive) {
-      const rand = Math.random();
-      let type = 'GROUND';
+    spawnObstacle(speed, isChaserActive) {
+        const rand = Math.random();
+        let type = 'GROUND';
 
-      if (!isTaxChaserActive && rand > 0.86) {
-          type = 'TAX_OFFICER';   // 14% Dirjen Pajak
-      } else if (rand > 0.70) {
-          type = 'WATER_TRUCK';   // 16% Truk Water Cannon (Nembak 3x Air + Lompat)
-      } else if (rand > 0.52) {
-          type = 'LOW_PORTAL';    // 18% Kabel Semrawut (WAJIB NUNDUK!)
-      } else if (rand > 0.36) {
-          type = 'TEAR_GAS';      // 16% Gas Air Mata
-      } else if (rand > 0.18) {
-          type = 'VERBAL';        // 18% Serangan Verbal
-      } else {
-          type = 'GROUND';        // 18% Lubang/Banjir
-      }
+        if (!isChaserActive && rand > 0.88) {
+            type = 'TAX_OFFICER';
+        } else if (!isChaserActive && rand > 0.78) {
+            type = 'PARKIR';
+        } else if (!isChaserActive && rand > 0.70) {
+            type = 'PUNGLI';
+        } else if (rand > 0.55) {
+            type = 'WATER_TRUCK';
+        } else if (rand > 0.40) {
+            type = 'LOW_PORTAL';
+        } else if (rand > 0.26) {
+            type = 'TEAR_GAS';
+        } else if (rand > 0.13) {
+            type = 'VERBAL';
+        } else {
+            type = 'GROUND';
+        }
 
-      this.obstacles.push(new Obstacle(type, speed));
-  }
+        this.obstacles.push(new Obstacle(type, speed));
+    }
 
     getRandomSpawnInterval(min, max) {
         return Math.random() * (max - min) + min;
