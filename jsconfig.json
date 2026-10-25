@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "forceConsistentCasingInFileNames": false,
+    "checkJs": false
+  },
+  "exclude": ["node_modules", "dist"]
+}
