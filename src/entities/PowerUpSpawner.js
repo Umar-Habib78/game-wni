@@ -33,19 +33,31 @@ export class PowerUpSpawner {
             if (activeIdsOnScreen.has(t.id)) return false;
 
             if (t.category === 'TAKDIR' && status) {
+                // Avatar Elit Desil 8-10 (Polisi, Pejabat, Pewaris Tambang, Ketua Partai) TIDAK BISA mendapat Takdir!
+                if (status.avatar.noTakdir) return false;
+
                 if (t.once && status.triggeredTakdir.has(t.id)) return false;
                 if (t.id === 'DOA_ORTU' && status.ayahMeninggal && status.ibuMeninggal) return false;
                 if (t.id === 'KETERIMA_KERJA' && !status.isPHK) return false;
                 if (t.id === 'ORANG_DALAM' && !isChaserActive && status.stars === 0) return false;
+
+                // Syarat Takdir Baru (Poin 6)
+                if (t.id === 'UTANG_LUNAS' && status.pinjolStacks <= 0) return false;
+                if (t.id === 'HP_BARU' && !status.hpRusak) return false;
+                if (t.id === 'PANDEMI_SELESAI' && !status.pandemiActive) return false;
+                if (t.id === 'KIPK' && (!status.avatar.canReceiveKIPK || currentDesil > 4)) return false;
             }
             return true;
         }).map(t => {
             if (t.id === 'BANSOS') {
-                // Desil 1-7: menipis bertahap. Desil 8-9: bobot kecil (2.0) sebagai jebakan +1 Bintang Polisi! Desil 10: 0
                 let dynamicWeight = 0;
                 if (currentDesil <= 7) dynamicWeight = Math.max(2.5, 13 - currentDesil * 1.4);
                 else if (currentDesil === 8 || currentDesil === 9) dynamicWeight = 2.0;
                 return { ...t, weight: dynamicWeight };
+            }
+            // Fresh Graduate punya peluang Keterima Kerja 3x lebih besar!
+            if (t.id === 'KETERIMA_KERJA' && status && status.avatar.jobChanceBoost) {
+                return { ...t, weight: t.weight * 3 };
             }
             return t;
         });

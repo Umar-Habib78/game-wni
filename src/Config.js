@@ -15,10 +15,24 @@ export const CONFIG = {
     },
 
     STAGE: {
-        MONTHS_PER_ROTATION: 2 // Berganti zona setiap 2 bulan sekali (atau saat naik/turun Desil)
+        MONTHS_PER_ROTATION: 2
     },
 
-    // 4 ZONA TEMPAT & INFRASTRUKTUR INDONESIA
+    // KALIMAT MENYERAH (TOMBOL P) DISESUAIKAN DENGAN DESIL 1 - 10
+    SURRENDER_QUOTES: [
+        '',
+        'DESIL 1: Menyerah karena saldo rekening cuma cukup buat beli gorengan.',
+        'DESIL 2: Pasrah dengan keadaan, cicilan motor dan kontrakan sudah tak terkejar.',
+        'DESIL 3: Memilih rebahan selamanya daripada pusing mikirin harga beras naik.',
+        'DESIL 4: Lelah berpura-pura bahagia di balik tumpukan tagihan PayLater.',
+        'DESIL 5: Burnout parah! Memilih resign mendadak dari hiruk-pikuk kelas menengah.',
+        'DESIL 6: Tak sanggup lagi menahan beban generasi sandwich dan ekspektasi keluarga.',
+        'DESIL 7: Pensiun dini! Muak dikejar target dan potongan pajak yang makin mencekik.',
+        'DESIL 8: Kena cancel netizen! Memilih tutup akun dan kabur dari keramaian.',
+        'DESIL 9: Mundur dari jabatan sebelum dipanggil KPK pakai rompi oranye.',
+        'DESIL 10: Bosan terlalu kaya! Memilih pindah warga negara dan menikmati hidup di Swiss.'
+    ],
+
     ZONES: {
         ZONA_1: {
             id: 'ZONA_1',
@@ -46,7 +60,7 @@ export const CONFIG = {
             desc: 'Lari melambat 15%, rintangan rapat, & stres klakson (-1 MH/3dtk)',
             minDesil: 2,
             speedMult: 0.85,
-            spawnRateMult: 0.78, // Rintangan muncul lebih rapat karena macet!
+            spawnRateMult: 0.78,
             coinRateMult: 1.0,
             hpDrainPerTick: 0,
             mentalDrainPerTick: 1,
@@ -70,7 +84,7 @@ export const CONFIG = {
             coinRateMult: 1.1,
             hpDrainPerTick: 1,
             mentalDrainPerTick: 0,
-            hasFog: true, // Memunculkan kabut tebal di sisi kanan layar
+            hasFog: true,
             noParkir: false,
             noLowPortal: false,
             tollMultiplier: 0,
@@ -87,13 +101,13 @@ export const CONFIG = {
             minDesil: 4,
             speedMult: 1.25,
             spawnRateMult: 0.9,
-            coinRateMult: 0.55, // Koin muncul hampir 2x lebih cepat/banyak!
+            coinRateMult: 0.55,
             hpDrainPerTick: 0,
             mentalDrainPerTick: 0,
             hasFog: false,
-            noParkir: true,     // Tidak ada Kang Parkir di Jalan Tol
-            noLowPortal: true,  // Tidak ada Kabel Semrawut di Jalan Tol
-            tollMultiplier: 5,  // Tarif masuk gerbang tol = 5x nilai koin Desil
+            noParkir: true,
+            noLowPortal: true,
+            tollMultiplier: 5,
             skyTop: '#0c2461',
             skyBottom: '#1e3799',
             groundColor: '#1e272e',
@@ -102,17 +116,36 @@ export const CONFIG = {
         }
     },
 
+    // DAFTAR LENGKAP AVATAR URUT DARI DESIL 1 SAMPAI DESIL 10
     AVATARS: [
-        { id: 'AV_D1',  desil: 1,  tier: 'LOW',  name: 'Pejuang Receh',     color: '#00d2d3', hp: 100, mental: 100, salaryMult: 1.0, incomeMult: 1.0, desc: 'Stat seimbang (HP 100, MH 100). Mulai dari nol di Desil 1.' },
-        { id: 'AV_D2',  desil: 2,  tier: 'LOW',  name: 'Kurir Paket Kilat', color: '#ff9f43', hp: 130, mental: 90,  salaryMult: 1.0, incomeMult: 1.1, desc: 'Fisik tahan banting (HP 130), uang +10%, mulai di Desil 2.' },
-        { id: 'AV_D3',  desil: 3,  tier: 'LOW',  name: 'Guru Honorer',      color: '#54a0ff', hp: 90,  mental: 140, salaryMult: 0.8, incomeMult: 1.0, desc: 'Mental baja penuh kesabaran (MH 140), mulai di Desil 3.' },
-        { id: 'AV_D4',  desil: 4,  tier: 'LOW',  name: 'Admin Slot/Olshop', color: '#ff6b6b', hp: 85,  mental: 85,  salaryMult: 1.2, incomeMult: 1.25,desc: 'Cuan kencang (Uang +25%), tapi fisik & mental agak rapuh.' },
-        { id: 'AV_D5',  desil: 5,  tier: 'MID',  name: 'Budak Korporat',    color: '#a55eea', hp: 90,  mental: 75,  salaryMult: 1.5, incomeMult: 1.2, desc: 'Gaji bulanan 1.5x lipat! Tapi rawan kena mental (MH 75).' },
-        { id: 'AV_D6',  desil: 6,  tier: 'MID',  name: 'PNS Golongan III',  color: '#d2dae2', hp: 110, mental: 120, salaryMult: 1.3, incomeMult: 1.0, desc: 'Hidup stabil & santai (HP 110, MH 120, Gaji 1.3x).' },
-        { id: 'AV_D7',  desil: 7,  tier: 'MID',  name: 'Juragan Kontrakan', color: '#2ed573', hp: 120, mental: 110, salaryMult: 1.4, incomeMult: 1.3, desc: 'Passive income deras (Gaji 1.4x, Uang +30%).' },
-        { id: 'AV_D8',  desil: 8,  tier: 'HIGH', name: 'Influencer FOMO',   color: '#ff9ff3', hp: 100, mental: 65,  salaryMult: 1.5, incomeMult: 1.6, desc: 'Sekali endorse langsung cair (Uang +60%), tapi MH tipis (65).' },
-        { id: 'AV_D9',  desil: 9,  tier: 'HIGH', name: 'Komisaris BUMN',    color: '#eab543', hp: 140, mental: 130, salaryMult: 2.0, incomeMult: 1.5, desc: 'Gaji 2x lipat & fasilitas mewah (HP 140, MH 130).' },
-        { id: 'AV_D10', desil: 10, tier: 'HIGH', name: 'Sultan Oligarki',   color: '#ff3f34', hp: 150, mental: 150, salaryMult: 2.5, incomeMult: 2.0, desc: 'Kasta tertinggi Desil 10! Tantangan kecepatan maksimal sejak detik pertama!' }
+        // DESIL 1
+        { id: 'AV_D1_MAHASISWA',    desil: 1,  tier: 'LOW',  name: 'Mahasiswa Rantau',  color: '#00d2d3', hp: 80,  mental: 80,  salaryMult: 1.0, incomeMult: 1.0, canReceiveKIPK: true, desc: 'HP 80, MH 80. Bisa menerima Takdir KIP-K (Rp 5,7 Juta tiap 6 bulan di Desil 1-4)!' },
+        { id: 'AV_D1_PENGANGGURAN', desil: 1,  tier: 'LOW',  name: 'Pengangguran Santuy',color: '#8395a7', hp: 100, mental: 50,  salaryMult: 0.0, incomeMult: 0.3, immunePHK: true, desc: 'HP 100, MH 50. Kebal kena PHK, tapi nilai koin yang didapat cuma 30%.' },
+        // DESIL 2
+        { id: 'AV_D2_SEKOLAH',      desil: 2,  tier: 'LOW',  name: 'Anak Sekolah',      color: '#54a0ff', hp: 110, mental: 90,  salaryMult: 0.1, incomeMult: 1.0, desc: 'HP 110, MH 90. Uang bulanan (uang saku) cuma 10% dari standar Desil.' },
+        { id: 'AV_D2_KURIR',        desil: 2,  tier: 'LOW',  name: 'Kurir Paket Kilat', color: '#ff9f43', hp: 130, mental: 90,  salaryMult: 1.0, incomeMult: 1.1, desc: 'Fisik tahan banting (HP 130), uang +10%, mulai di Desil 2.' },
+        // DESIL 3
+        { id: 'AV_D3_FRESHGRAD',    desil: 3,  tier: 'LOW',  name: 'Fresh Graduate',    color: '#00d2d3', hp: 95,  mental: 95,  salaryMult: 1.0, incomeMult: 1.0, jobChanceBoost: true, mhDrainPerSec: 1, desc: 'HP 95, MH 95. Peluang Keterima Kerja 3x lipat, tapi MH terkuras -1 tiap detik karena overthinking!' },
+        { id: 'AV_D3_CSMALAM',      desil: 3,  tier: 'LOW',  name: 'CS Shift Malam',    color: '#5f27cd', hp: 700, mental: 160, salaryMult: 1.0, incomeMult: 1.0, desc: 'Fisik badak tahan begadang! Mulai dengan HP 700 & MH 160 di Desil 3.' },
+        { id: 'AV_D3_HONORER',      desil: 3,  tier: 'LOW',  name: 'Guru Honorer',      color: '#48dbfb', hp: 90,  mental: 140, salaryMult: 0.8, incomeMult: 1.0, desc: 'Mental baja penuh kesabaran (MH 140), mulai di Desil 3.' },
+        // DESIL 4
+        { id: 'AV_D4_ADMIN',        desil: 4,  tier: 'LOW',  name: 'Admin Olshop',      color: '#ff6b6b', hp: 85,  mental: 85,  salaryMult: 1.2, incomeMult: 1.25,desc: 'Cuan kencang (Uang +25%), tapi fisik & mental agak rapuh.' },
+        // DESIL 5
+        { id: 'AV_D5_KORPORAT',     desil: 5,  tier: 'MID',  name: 'Budak Korporat',    color: '#a55eea', hp: 90,  mental: 75,  salaryMult: 1.5, incomeMult: 1.2, desc: 'Gaji bulanan 1.5x lipat! Tapi rawan kena mental (MH 75).' },
+        // DESIL 6
+        { id: 'AV_D6_MHS_ABADI',    desil: 6,  tier: 'MID',  name: 'Mahasiswa Abadi',   color: '#feca57', hp: 150, mental: 50,  salaryMult: 1.0, incomeMult: 1.0, avatarSpeedMult: 1.35, desc: 'HP 150, MH 50. Kecepatan lari meningkat drastis (+35%)!' },
+        { id: 'AV_D6_DAMKAR',       desil: 6,  tier: 'MID',  name: 'Petugas Damkar',    color: '#ff3f34', hp: 150, mental: 120, salaryMult: 1.2, incomeMult: 1.0, paydayInterval: 2, immuneRegularObstacles: true, desc: 'HP 150, MH 120. Gaji cair 2 bulan sekali, tapi KEBAL SEMUA rintangan fisik (Banjir, Kabel, Truk, Gas)!' },
+        { id: 'AV_D6_PNS',          desil: 6,  tier: 'MID',  name: 'PNS Golongan III',  color: '#d2dae2', hp: 110, mental: 120, salaryMult: 1.3, incomeMult: 1.0, desc: 'Hidup stabil & santai (HP 110, MH 120, Gaji 1.3x).' },
+        // DESIL 7
+        { id: 'AV_D7_JURAGAN',      desil: 7,  tier: 'MID',  name: 'Juragan Kontrakan', color: '#2ed573', hp: 120, mental: 110, salaryMult: 1.4, incomeMult: 1.3, desc: 'Passive income deras (Gaji 1.4x, Uang +30%).' },
+        // DESIL 8
+        { id: 'AV_D8_POLISI',       desil: 8,  tier: 'HIGH', name: 'Aparat Kepolisian', color: '#1e3799', hp: 100, mental: 100, salaryMult: 1.4, incomeMult: 1.2, immuneChasers: true, noTakdir: true, desc: 'HP 100, MH 100. KEBAL semua pengejaran & tidak bisa dipenjara, tapi Takdir/Plot Armor tidak pernah muncul!' },
+        { id: 'AV_D8_INFLUENCER',   desil: 8,  tier: 'HIGH', name: 'Influencer FOMO',   color: '#ff9ff3', hp: 100, mental: 65,  salaryMult: 1.5, incomeMult: 1.6, desc: 'Sekali endorse langsung cair (Uang +60%), tapi MH tipis (65).' },
+        // DESIL 9
+        { id: 'AV_D9_PEJABAT',      desil: 9,  tier: 'HIGH', name: 'Pejabat Lokal',     color: '#eab543', hp: 60,  mental: 140, salaryMult: 2.0, incomeMult: 1.5, immuneVerbal: true, immuneChasers: true, noTakdir: true, desc: 'HP 60, MH 140. Kebal serangan Verbal & Kebal semua Pengejar (Orang Dalam permanen), tanpa Takdir/Plot Armor!' },
+        // DESIL 10
+        { id: 'AV_D10_TAMBANG',     desil: 10, tier: 'HIGH', name: 'Pewaris Tambang',   color: '#cd6133', hp: 160, mental: 160, salaryMult: 2.5, incomeMult: 2.0, immuneChasers: true, immuneRegularObstacles: true, immuneVerbal: true, noTakdir: true, desc: 'HP 160, MH 160. Kebal SEMUA pengejar & rintangan fisik/verbal (Kecuali Musibah), tanpa Takdir/Plot Armor!' },
+        { id: 'AV_D10_KETUM',       desil: 10, tier: 'HIGH', name: 'Ketua Partai Politik',color:'#eb2f06', hp: 95,  mental: 200, salaryMult: 3.0, incomeMult: 2.5, immuneChasers: true, immuneRegularObstacles: true, immuneVerbal: true, immuneMoneyMusibah: true, noTakdir: true, desc: 'HP 95, MH 200. Kebal SEMUANYA termasuk Musibah Uang (Hanya bisa kena Musibah Non-Uang), tanpa Takdir!' }
     ],
     
     PLAYER: {
@@ -151,21 +184,28 @@ export const CONFIG = {
         '"Masih ngontrak ya?"'
     ],
 
+    // 11 MUSIBAH (Melayang di Tengah: Harus Lompat Tinggi atau Menunduk!)
     MUSIBAH: {
-        CHANCE_ON_SPAWN: 0.16,
+        CHANCE_ON_SPAWN: 0.20,
         TYPES: {
-            AYAH_MENINGGAL: { id: 'AYAH_MENINGGAL', label: '🪦 Ayah Meninggal (-50 MaxHP & -Desil)',   color: '#2c2c54', once: true },
-            IBU_MENINGGAL:  { id: 'IBU_MENINGGAL',  label: '🪦 Ibu Meninggal (-50 MaxMH & -Desil)',    color: '#474787', once: true },
-            SENGKETA_TANAH: { id: 'SENGKETA_TANAH', label: '📜 Sengketa Tanah (Uang -50% & -Desil)',   color: '#b33939', once: true },
-            ASET_DISITA:    { id: 'ASET_DISITA',    label: '🏦 Aset Disita (-500k/10dtk & -Desil)',    color: '#cd6133', once: true },
-            PHK:            { id: 'PHK',            label: '📦 Kena PHK! (Gaji Bulanan Hilang & -Desil)', color: '#c0392b', once: false }
+            AYAH_MENINGGAL: { id: 'AYAH_MENINGGAL', icon: '🪦', label: '🪦 Ayah Meninggal',   color: '#2c2c54', once: true,  downgrade: 1, isMoneyRelated: false },
+            IBU_MENINGGAL:  { id: 'IBU_MENINGGAL',  icon: '🥀', label: '🥀 Ibu Meninggal',    color: '#474787', once: true,  downgrade: 1, isMoneyRelated: false },
+            SENGKETA_TANAH: { id: 'SENGKETA_TANAH', icon: '📜', label: '📜 Sengketa Tanah',   color: '#b33939', once: true,  downgrade: 1, isMoneyRelated: true  },
+            ASET_DISITA:    { id: 'ASET_DISITA',    icon: '🏦', label: '🏦 Aset Disita',      color: '#cd6133', once: true,  downgrade: 1, isMoneyRelated: true  },
+            PHK:            { id: 'PHK',            icon: '📦', label: '📦 Kena PHK!',        color: '#c0392b', once: false, downgrade: 1, isMoneyRelated: true  },
+            JUDOL:          { id: 'JUDOL',          icon: '🎰', label: '🎰 Kecanduan Judol',  color: '#8e44ad', once: true,  downgrade: 0, isMoneyRelated: true  },
+            PINJOL:         { id: 'PINJOL',         icon: '💳', label: '💳 Jeratan Pinjol',   color: '#d35400', once: false, downgrade: 0, isMoneyRelated: true  },
+            KECELAKAAN:     { id: 'KECELAKAAN',     icon: '🩼', label: '🩼 Kecelakaan Parah', color: '#c0392b', once: true,  downgrade: 2, isMoneyRelated: false },
+            RUMAH_BANJIR:   { id: 'RUMAH_BANJIR',   icon: '🌊', label: '🌊 Rumah Kebanjiran', color: '#2980b9', once: true,  downgrade: 3, isMoneyRelated: false },
+            HP_RUSAK:       { id: 'HP_RUSAK',       icon: '📱', label: '📱 HP Rusak Parah',   color: '#7f8c8d', once: true,  downgrade: 0, isMoneyRelated: false },
+            PANDEMI:        { id: 'PANDEMI',        icon: '😷', label: '😷 Wabah Pandemi',    color: '#27ae60', once: true,  downgrade: 3, isMoneyRelated: false }
         }
     },
 
     POWERUPS: {
         SIZE: 42,
-        SPAWN_MIN_TIME: 4.2,
-        SPAWN_MAX_TIME: 7.8,
+        SPAWN_MIN_TIME: 4.0,
+        SPAWN_MAX_TIME: 7.5,
         TYPES: {
             NASI:     { id: 'NASI',     category: 'REGULAR', label: '🍱 Nasi Padang',     hp: 25,  mental: 0,   coinMult: 0,  color: '#ff6b6b', asset: 'PU_NASI',    weight: 20 },
             KOPI:     { id: 'KOPI',     category: 'REGULAR', label: '☕ Kopi Sachet',     hp: 15,  mental: 0,   coinMult: 0,  color: '#cd6133', asset: 'PU_KOPI',    weight: 22 },
@@ -178,11 +218,18 @@ export const CONFIG = {
             FOMO:     { id: 'FOMO',     category: 'REGULAR', label: '📱 Scroll FOMO',     hp: 0,   mental: -20, coinMult: 0,  color: '#ee5253', asset: 'PU_HEALING', weight: 10 },
             KUOTA:    { id: 'KUOTA',    category: 'REGULAR', label: '🌐 Kuota Habis',     hp: 0,   mental: -5,  coinMult: -8, color: '#8395a7', asset: 'PU_CUTI',    weight: 10 },
 
-            DOA_ORTU:       { id: 'DOA_ORTU',       category: 'TAKDIR', once: true,  label: '🤲 TAKDIR: Doa Orang Tua',  color: '#ffffff', asset: 'PU_TAKDIR', weight: 6 },
-            ORANG_DALAM:    { id: 'ORANG_DALAM',    category: 'TAKDIR', once: true,  label: '🤝 TAKDIR: Orang Dalam',    color: '#feca57', asset: 'PU_TAKDIR', weight: 6 },
-            SEDEKAH_SUBUH:  { id: 'SEDEKAH_SUBUH',  category: 'TAKDIR', once: true,  label: '✨ TAKDIR: Sedekah Subuh',  color: '#00d2d3', asset: 'PU_TAKDIR', weight: 5 },
-            MENANG_LOMBA:   { id: 'MENANG_LOMBA',   category: 'TAKDIR', once: true,  label: '🏆 TAKDIR: Menang Lomba',   color: '#ff9ff3', asset: 'PU_TAKDIR', weight: 6 },
-            KETERIMA_KERJA: { id: 'KETERIMA_KERJA', category: 'TAKDIR', once: false, label: '👔 TAKDIR: Keterima Kerja', color: '#1dd1a1', asset: 'PU_TAKDIR', weight: 14 }
+            // 11 TAKDIR / PLOT ARMOR
+            DOA_ORTU:        { id: 'DOA_ORTU',        category: 'TAKDIR', once: true,  label: '🤲 TAKDIR: Doa Orang Tua',   color: '#ffffff', asset: 'PU_TAKDIR', weight: 5 },
+            ORANG_DALAM:     { id: 'ORANG_DALAM',     category: 'TAKDIR', once: true,  label: '🤝 TAKDIR: Orang Dalam',     color: '#feca57', asset: 'PU_TAKDIR', weight: 6 },
+            SEDEKAH_SUBUH:   { id: 'SEDEKAH_SUBUH',   category: 'TAKDIR', once: true,  label: '✨ TAKDIR: Sedekah Subuh',   color: '#00d2d3', asset: 'PU_TAKDIR', weight: 5 },
+            MENANG_LOMBA:    { id: 'MENANG_LOMBA',    category: 'TAKDIR', once: true,  label: '🏆 TAKDIR: Menang Lomba',    color: '#ff9ff3', asset: 'PU_TAKDIR', weight: 5 },
+            KETERIMA_KERJA:  { id: 'KETERIMA_KERJA',  category: 'TAKDIR', once: false, label: '👔 TAKDIR: Keterima Kerja',  color: '#1dd1a1', asset: 'PU_TAKDIR', weight: 14 },
+            UTANG_LUNAS:     { id: 'UTANG_LUNAS',     category: 'TAKDIR', once: false, label: '💸 TAKDIR: Utang Lunas',     color: '#2ecc71', asset: 'PU_TAKDIR', weight: 12 },
+            HP_BARU:         { id: 'HP_BARU',         category: 'TAKDIR', once: false, label: '📲 TAKDIR: HP Baru!',        color: '#3498db', asset: 'PU_TAKDIR', weight: 14 },
+            PANDEMI_SELESAI: { id: 'PANDEMI_SELESAI', category: 'TAKDIR', once: true,  label: '💉 TAKDIR: Pandemi Selesai', color: '#1abc9c', asset: 'PU_TAKDIR', weight: 14 },
+            KIPK:            { id: 'KIPK',            category: 'TAKDIR', once: true,  label: '🎓 TAKDIR: Beasiswa KIP-K',  color: '#f1c40f', asset: 'PU_TAKDIR', weight: 12 },
+            MENANG_GIVEAWAY: { id: 'MENANG_GIVEAWAY', category: 'TAKDIR', once: true,  label: '🏍️ TAKDIR: Menang Giveaway', color: '#e67e22', asset: 'PU_TAKDIR', weight: 6 },
+            TAHAJUD:         { id: 'TAHAJUD',         category: 'TAKDIR', once: true,  label: '🕌 TAKDIR: Berkah Tahajud',  color: '#9b59b6', asset: 'PU_TAKDIR', weight: 4 }
         }
     },
 

@@ -13,13 +13,16 @@ export class ObstacleSpawner {
             return;
         }
 
-        const effectiveSpeed = desilConfig.obsSpeed * zoneConfig.speedMult;
+        const speedMod = status ? status.getPlayerSpeedMultiplier() : 1.0;
+        const effectiveSpeed = desilConfig.obsSpeed * zoneConfig.speedMult * speedMod;
         this.spawnTimer -= dt;
 
         if (this.spawnTimer <= 0) {
             this.spawnObstacle(effectiveSpeed, isChaserActive, status, zoneConfig);
-            const min = desilConfig.spawnMin * zoneConfig.spawnRateMult;
-            const max = desilConfig.spawnMax * zoneConfig.spawnRateMult;
+            // Jika efek Tahajud aktif, jeda kemunculan rintangan diperlambat 2x lipat (halangan turun 50%)!
+            const tahajudMult = (status && status.tahajudTimer > 0) ? 2.0 : 1.0;
+            const min = desilConfig.spawnMin * zoneConfig.spawnRateMult * tahajudMult;
+            const max = desilConfig.spawnMax * zoneConfig.spawnRateMult * tahajudMult;
             this.spawnTimer = this.getRandomSpawnInterval(min, max);
         }
 
@@ -58,7 +61,8 @@ export class ObstacleSpawner {
         return allMusibah.filter(m => {
             if (activeMusibahIds.has(m.id)) return false;
             if (m.once && status.triggeredMusibah.has(m.id)) return false;
-            if (m.id === 'PHK' && status.isPHK) return false;
+            if (m.id === 'PHK' && (status.isPHK || status.avatar.immunePHK)) return false;
+            if (status.avatar.immuneMoneyMusibah && m.isMoneyRelated) return false;
             return true;
         });
     }
@@ -73,12 +77,13 @@ export class ObstacleSpawner {
 
         const rand = Math.random();
         let type = 'GROUND';
+        const immuneChasers = status && status.avatar.immuneChasers;
 
-        if (!isChaserActive && rand > 0.88) {
+        if (!isChaserActive && !immuneChasers && rand > 0.88) {
             type = 'TAX_OFFICER';
-        } else if (!isChaserActive && !zoneConfig.noParkir && rand > 0.78) {
+        } else if (!isChaserActive && !immuneChasers && !zoneConfig.noParkir && rand > 0.78) {
             type = 'PARKIR';
-        } else if (!isChaserActive && rand > 0.70) {
+        } else if (!isChaserActive && !immuneChasers && rand > 0.70) {
             type = 'PUNGLI';
         } else if (rand > 0.55) {
             type = 'WATER_TRUCK';
