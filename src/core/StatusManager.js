@@ -14,6 +14,7 @@ export class StatusManager {
         
         this.stars = 0;
         this.maxStars = 5;
+        this.waterParryCount = 0; // Menghitung parry air Water Cannon (tiap 3x parry air = +1 Bintang!)
 
         this.notificationText = '';
         this.notificationTimer = 0;
@@ -22,7 +23,6 @@ export class StatusManager {
         this.triggeredMusibah = new Set();
         this.triggeredTakdir = new Set();
 
-        // Musibah Lama
         this.ayahMeninggal = false;
         this.ibuMeninggal = false;
         this.sengketaTanah = false;
@@ -30,23 +30,20 @@ export class StatusManager {
         this.asetDisitaTimer = 0;
         this.isPHK = false;
 
-        // Musibah Baru (Poin 5)
         this.judolActive = false;
         this.judolTimer = 0;
-        this.judolCurrentPenalty = 100000; // Mulai 100k, dikali 2 tiap 10 detik
+        this.judolCurrentPenalty = 100000;
 
-        this.pinjolStacks = 0;             // Tiap stack potong 100k saat gajian bulanan
-        this.kecelakaanActive = false;     // Speed -30% permanen
-        this.noHealTimer = 0;              // Tidak bisa heal HP selama 30 detik
-        this.hpRusak = false;              // 50% kanan layar blur & semua koin hilang
-        this.pandemiActive = false;        // -1 HP tiap detik
+        this.pinjolStacks = 0;
+        this.kecelakaanActive = false;
+        this.noHealTimer = 0;
+        this.hpRusak = false;
+        this.pandemiActive = false;
         this.pandemiTickTimer = 0;
 
-        // Timer Pasif Avatar (Fresh Graduate -1 MH/detik & Damkar gaji 2 bulan sekali)
         this.avatarPassiveTimer = 0;
         this.monthsSinceLastPayday = 0;
 
-        // Takdir & Buff (Poin 6)
         this.salaryMultiplier = avatarConfig.salaryMult;
         this.baseIncomeMultiplier = avatarConfig.incomeMult * (avatarConfig.id === 'AV_D1_PENGANGGURAN' ? 0.3 : 1.0);
         this.hpBaruCoinMult = 1.0;
@@ -59,15 +56,14 @@ export class StatusManager {
 
         this.kipkActive = false;
         this.kipkMonthCounter = 0;
-        this.hasMotor = false;             // Menang Giveaway: kecepatan naik permanen
-        this.tahajudTimer = 0;             // Tahajud: obstacle turun 50% selama 60 detik
+        this.hasMotor = false;
+        this.tahajudTimer = 0;
     }
 
     getDesilConfig() {
         return CONFIG.DESIL_TABLE[this.currentDesil];
     }
 
-    // Menghitung modifier kecepatan lari/permainan dari Avatar, Kecelakaan (-30%), dan Motor Giveaway (+25%)
     getPlayerSpeedMultiplier() {
         let mult = this.avatar.avatarSpeedMult || 1.0;
         if (this.kecelakaanActive) mult *= 0.70;
@@ -122,7 +118,6 @@ export class StatusManager {
     }
 
     healHP(amount) {
-        // Jika baru kena Kecelakaan (noHealTimer > 0), tidak bisa memulihkan HP dengan cara apapun!
         if (this.noHealTimer > 0) return false;
         this.hp = Math.min(this.maxHp, this.hp + amount);
         return true;
@@ -132,7 +127,6 @@ export class StatusManager {
         this.mentalHealth = Math.min(this.maxMental, this.mentalHealth + amount);
     }
 
-    // Naik Desil secara instan (Untuk HP Baru, Pandemi Selesai, & Bansos)
     upgradeDesilBy(steps = 1) {
         this.currentDesil = Math.min(10, this.currentDesil + steps);
         const minReq = CONFIG.DESIL_TABLE[this.currentDesil].minRupiah;
@@ -141,7 +135,6 @@ export class StatusManager {
         }
     }
 
-    // Turun Desil akibat Musibah (Bisa turun 1, 2, atau 3 Desil sekaligus)
     downgradeDesil(steps = 1) {
         if (steps <= 0) return;
         this.currentDesil = Math.max(1, this.currentDesil - steps);
@@ -154,12 +147,10 @@ export class StatusManager {
     }
 
     applyMusibah(musibahCfg, gameRef = null) {
-        // Cek Imunitas Avatar Ketua Partai Politik terhadap Musibah yang berhubungan dengan uang
         if (this.avatar.immuneMoneyMusibah && musibahCfg.isMoneyRelated) {
             this.showNotification(`🛡️ PRIVILEGE KETUA PARTAI: Kebal dari ${musibahCfg.label}!`, 2.5);
             return;
         }
-        // Cek Imunitas Avatar Pengangguran terhadap PHK
         if (musibahCfg.id === 'PHK' && this.avatar.immunePHK) {
             this.showNotification('😎 PENGANGGURAN SANTUY: Mau di-PHK gimana orang nggak punya kerjaan!', 2.5);
             return;
@@ -207,13 +198,16 @@ export class StatusManager {
                 this.showNotification(`📦 MUSIBAH: KENA PHK! (Gaji Bulanan Hilang & Turun ke Desil ${this.currentDesil})`, 4.0);
                 break;
 
-            case 'JUDOL':
+            case 'JUDOL': {
                 this.judolActive = true;
                 this.judolTimer = 0;
                 this.judolCurrentPenalty = 100000;
-                this.showNotification('🎰 MUSIBAH: Kecanduan Judol! (Uang Terkuras -100k x2 Lipat Tiap 10 Detik Permanen!)', 4.0);
+                // Main Judol Ilegal menambah +1 Bintang Polisi!
+                const triggerPolice = this.addStar(1, 'Terdeteksi Main Judol Ilegal!');
+                if (triggerPolice && gameRef) gameRef.taxChaser.startChase('POLICE');
+                this.showNotification('🎰 MUSIBAH: Kecanduan Judol! (-100k x2 Lipat Tiap 10 Detik Permanen & +1 ⭐ Polisi!)', 4.0);
                 break;
-
+            }
             case 'PINJOL':
                 this.pinjolStacks++;
                 this.showNotification(`💳 MUSIBAH: Terjerat Pinjol (${this.pinjolStacks}x)! (Gaji Dipotong -Rp ${(this.pinjolStacks * 100000).toLocaleString('id-ID')}/bulan)`, 4.0);
@@ -232,7 +226,6 @@ export class StatusManager {
                 this.maxMental = Math.max(20, this.maxMental - 40);
                 this.mentalHealth = Math.max(0, this.mentalHealth - 40);
                 this.lastDamageReason = 'Depresi Berat Karena Rumah Kebanjiran & Harta Hanyut';
-                // Hapus semua buff positif yang menempel!
                 this.hasRevive = false;
                 this.immuneTimer = 0;
                 this.noObstacleTimer = 0;
@@ -247,9 +240,7 @@ export class StatusManager {
 
             case 'HP_RUSAK':
                 this.hpRusak = true;
-                if (gameRef) {
-                    gameRef.coinSpawner.reset();
-                }
+                if (gameRef) gameRef.coinSpawner.reset();
                 this.showNotification('📱 MUSIBAH: HP Rusak! (50% Layar Kanan Blur & Semua Koin di Jalan Hilang!)', 4.0);
                 break;
 
@@ -310,16 +301,15 @@ export class StatusManager {
 
             case 'UTANG_LUNAS':
                 this.pinjolStacks = Math.max(0, this.pinjolStacks - 1);
-                this.showNotification(`💸 TAKDIR: Utang Lunas! (1x Cicilan Pinjol Lunas! Sisa Tumpukan Pinjol: ${this.pinjolStacks}x)`, 3.5);
+                this.showNotification(`💸 TAKDIR: Utang Lunas! (1x Cicilan Pinjol Lunas! Sisa Pinjol: ${this.pinjolStacks}x)`, 3.5);
                 return '💸 1X PINJOL LUNAS!';
 
             case 'HP_BARU':
                 this.hpRusak = false;
-                // Izinkan Musibah HP Rusak bisa muncul lagi di masa depan sesuai aturan Poin 6
                 this.triggeredMusibah.delete('HP_RUSAK');
                 this.upgradeDesilBy(2);
                 this.hpBaruCoinMult = 2.0;
-                this.showNotification(`📲 TAKDIR: Beli HP Baru! (Layar Normal, Naik 2 Desil ke D${this.currentDesil}, & Koin Muncul Lagi 2x Lipat!)`, 4.5);
+                this.showNotification(`📲 TAKDIR: Beli HP Baru! (Layar Normal, Naik 2 Desil ke D${this.currentDesil}, & Koin 2x Lipat!)`, 4.5);
                 return '📲 HP BARU! +2 DESIL & KOIN 2X!';
 
             case 'PANDEMI_SELESAI':
@@ -343,11 +333,10 @@ export class StatusManager {
                 this.hp = this.maxHp;
                 this.mentalHealth = this.maxMental;
                 this.hasMotor = true;
-                this.showNotification('🏍️ TAKDIR: Menang Giveaway! (HP & Mental Langsung Penuh 100% + Dapat Motor Speed +25% Permanen!)', 4.5);
+                this.showNotification('🏍️ TAKDIR: Menang Giveaway! (HP & Mental Penuh 100% + Dapat Motor Speed +25% Permanen!)', 4.5);
                 return '🏍️ FULL HEAL + MOTOR BARU!';
 
             case 'TAHAJUD':
-                // Menghapus SEMUA debuff/musibah tanpa terkecuali!
                 this.sengketaTanah = false;
                 this.asetDisita = false;
                 this.isPHK = false;
@@ -357,8 +346,10 @@ export class StatusManager {
                 this.noHealTimer = 0;
                 this.hpRusak = false;
                 this.pandemiActive = false;
-                this.tahajudTimer = 60.0; // Obstacle turun 50% selama 1 menit (60 detik)
-                this.showNotification('🕌 TAKDIR: Berkah Tahajud! (SEMUA MUSIBAH/DEBUFF DIHAPUS & Rintangan Berkurang 50% Selama 1 Menit!)', 5.0);
+                this.resetStars();
+                if (gameRef) gameRef.taxChaser.reset();
+                this.tahajudTimer = 60.0;
+                this.showNotification('🕌 TAKDIR: Berkah Tahajud! (SEMUA DEBUFF & BINTANG DIHAPUS, Rintangan Turun 50% 1 Menit!)', 5.0);
                 return '🕌 SEMUA DEBUFF HILANG!';
         }
         return typeConfig.label;
@@ -388,9 +379,7 @@ export class StatusManager {
 
             if (desilBefore === 8 || desilBefore === 9) {
                 const triggerPolice = this.addStar(1, `Korupsi Bansos di Desil ${desilBefore}!`);
-                if (triggerPolice && gameRef) {
-                    gameRef.taxChaser.startChase('POLICE');
-                }
+                if (triggerPolice && gameRef) gameRef.taxChaser.startChase('POLICE');
                 return `📦 BANSOS ILEGAL! (+1 ⭐)`;
             }
             return `BANSOS! +DESIL ${this.currentDesil}`;
@@ -416,6 +405,12 @@ export class StatusManager {
             this.lastDamageReason = typeConfig.id === 'LEMBUR'
                 ? 'Stres Berat & Burnout Akibat Lembur Berlebihan'
                 : 'Depresi Akut Akibat Keseringan Scroll FOMO di Medsos';
+        }
+
+        // Ambil Cuti ACC menurunkan -1 Bintang Polisi (Tiarap sejenak dari kejaran)!
+        if (typeConfig.id === 'CUTI' && this.reduceStar(1)) {
+            this.showNotification(`🛌 CUTI ACC: Mental +35 & Bintang Polisi Turun Jadi ${this.stars}⭐!`, 2.5);
+            return `🛌 +35 MH & -1 ⭐`;
         }
 
         let moneyChange = 0;
@@ -453,7 +448,6 @@ export class StatusManager {
     }
 
     triggerMonthlyPayday() {
-        // 1. Cek pencairan Beasiswa KIP-K tiap 6 bulan sekali
         if (this.kipkActive) {
             this.kipkMonthCounter++;
             if (this.kipkMonthCounter >= 6) {
@@ -465,13 +459,9 @@ export class StatusManager {
             }
         }
 
-        // 2. Potongan wajib Pinjol setiap bulan (-100k per stack)
         const pinjolCut = this.pinjolStacks * 100000;
-        if (pinjolCut > 0) {
-            this.spendRupiah(pinjolCut);
-        }
+        if (pinjolCut > 0) this.spendRupiah(pinjolCut);
 
-        // 3. Cek Status PHK atau Pengangguran
         if (this.isPHK || this.avatar.id === 'AV_D1_PENGANGGURAN') {
             const cutMsg = pinjolCut > 0 ? ` & Dipotong Pinjol -${this.formatRupiah(pinjolCut)}` : '';
             this.showNotification(`📅 TANGGAL 1: Gaji Rp 0${cutMsg}! 😭`, 3.0);
@@ -479,11 +469,10 @@ export class StatusManager {
             return false;
         }
 
-        // 4. Cek interval gaji Avatar Damkar (Gaji 2 bulan sekali)
         this.monthsSinceLastPayday++;
         const interval = this.avatar.paydayInterval || 1;
         if (this.monthsSinceLastPayday < interval) {
-            this.showNotification(`📅 TANGGAL 1: Gaji Damkar Baru Cair Bulan Depan!${pinjolCut > 0 ? ' (Pinjol -' + this.formatRupiah(pinjolCut) + ')' : ''}`, 2.5);
+            this.showNotification(`📅 TANGGAL 1: Gaji Damkar Baru Cair Bulan Depan!`, 2.5);
             return false;
         }
         this.monthsSinceLastPayday = 0;
@@ -520,6 +509,7 @@ export class StatusManager {
         this.showNotification(`📢 KENA PALAK KANG PARKIR! "Prittt! Bayar ${this.formatRupiah(fee)}!"`, 3.0);
     }
 
+    // Bayar Pungli langsung di jalan (multiplier 1) otomatis meredakan -1 Bintang Polisi (Uang Damai)!
     payPungli(multiplier = 1) {
         const fee = Math.floor(this.getDesilConfig().taxBase * 0.7) * multiplier;
         this.spendRupiah(fee);
@@ -527,14 +517,19 @@ export class StatusManager {
             this.mentalHealth = Math.max(0, this.mentalHealth - (5 * multiplier));
             this.lastDamageReason = 'Kena Mental Akibat Diperas Oknum Pungli';
         }
-        this.showNotification(`👮 KENA PUNGLI (${multiplier}X): -${this.formatRupiah(fee)}!`, 3.0);
+        if (multiplier === 1) {
+            const starReduced = this.reduceStar(1);
+            const starNote = starReduced ? ` | Uang Damai: Bintang Turun Jadi ${this.stars}⭐!` : '';
+            this.showNotification(`👮 BAYAR UPETI PUNGLI: -${this.formatRupiah(fee)}${starNote}`, 2.5);
+        } else {
+            this.showNotification(`👮 KETANGKEP OKNUM PUNGLI (${multiplier}X): -${this.formatRupiah(fee)}!`, 3.0);
+        }
     }
 
     isImmune() {
         return this.immuneTimer > 0;
     }
 
-    // POIN 3: Pencatatan Alasan Kematian Spesifik Sesuai Jenis Rintangan!
     takeDamage(obstacleType) {
         if (this.isImmune()) return;
 
@@ -586,10 +581,8 @@ export class StatusManager {
         return false;
     }
 
-    // POIN 4: Mengembalikan HANYA IKON untuk ditampilkan di HUD agar tidak bertabrakan!
     getActiveIconsString() {
         const icons = [];
-        // Ikon Buff / Takdir
         if (this.hasRevive) icons.push('🤲');
         if (this.immuneTimer > 0) icons.push('🛡️');
         if (this.noObstacleTimer > 0 || this.sedekahSubuhDone) icons.push('✨');
@@ -597,7 +590,6 @@ export class StatusManager {
         if (this.kipkActive) icons.push('🎓');
         if (this.hasMotor) icons.push('🏍️');
         if (this.tahajudTimer > 0) icons.push('🕌');
-        // Ikon Debuff / Musibah
         if (this.ayahMeninggal) icons.push('🪦');
         if (this.ibuMeninggal) icons.push('🥀');
         if (this.sengketaTanah) icons.push('📜');
@@ -624,7 +616,6 @@ export class StatusManager {
         if (this.noHealTimer > 0) this.noHealTimer = Math.max(0, this.noHealTimer - dt);
         if (this.tahajudTimer > 0) this.tahajudTimer = Math.max(0, this.tahajudTimer - dt);
 
-        // 1. Efek Aset Disita (-500k tiap 10 detik)
         if (this.asetDisita) {
             this.asetDisitaTimer += dt;
             if (this.asetDisitaTimer >= 10.0) {
@@ -634,19 +625,17 @@ export class StatusManager {
             }
         }
 
-        // 2. Efek Judol (-100k x 2^n tiap 10 detik)
         if (this.judolActive) {
             this.judolTimer += dt;
             if (this.judolTimer >= 10.0) {
                 this.judolTimer -= 10.0;
                 const penalty = this.judolCurrentPenalty;
                 this.spendRupiah(penalty);
-                this.judolCurrentPenalty *= 2; // Eksponensial x2 terus!
+                this.judolCurrentPenalty *= 2;
                 if (callbacks.onJudolTick) callbacks.onJudolTick(penalty);
             }
         }
 
-        // 3. Efek Wabah Pandemi (-1 HP tiap 1 detik)
         if (this.pandemiActive && !this.isImmune()) {
             this.pandemiTickTimer += dt;
             if (this.pandemiTickTimer >= 1.0) {
@@ -657,7 +646,6 @@ export class StatusManager {
             }
         }
 
-        // 4. Efek Pasif Fresh Graduate (-1 Mental Health tiap 1 detik)
         if (this.avatar.mhDrainPerSec && !this.isImmune()) {
             this.avatarPassiveTimer += dt;
             if (this.avatarPassiveTimer >= 1.0) {

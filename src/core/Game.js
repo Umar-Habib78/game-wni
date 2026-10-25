@@ -48,7 +48,6 @@ export class Game {
             if (this.isGameOver && e.code === 'KeyM') {
                 this.menuManager.showMenu();
             }
-            // POIN 2 & 4: Tombol Menyerah diganti jadi [P] dengan kalimat sesuai Desil!
             if (!this.isGameOver && e.code === 'KeyP') {
                 this.isGameOver = true;
                 const d = this.status.currentDesil;
@@ -117,7 +116,6 @@ export class Game {
 
         this.spawner.update(dt, desilCfg, this.taxChaser.active, this.status, zoneCfg);
 
-        // Jika HP Rusak aktif, semua koin hilang dan berhenti di-spawn!
         if (this.status.hpRusak) {
             this.coinSpawner.coins = [];
         } else {
@@ -232,11 +230,22 @@ export class Game {
 
             const oBox = obs.getHitbox();
 
+            // A. Cek Parry pada Serangan Verbal atau Semprotan Water Cannon
             if ((obs.type === 'VERBAL' || obs.type === 'WATER_JET') && this.player.isParrying && this.isColliding(parryBox, oBox)) {
                 obs.deflect();
                 this.player.onParrySuccess();
                 this.taxChaser.onPlayerParried();
                 this.status.healMental(CONFIG.PLAYER.PARRY_MENTAL_REWARD);
+
+                // Jika menangkis 3x Semprotan Water Cannon, dianggap melawan aparat saat demo (+1 Bintang!)
+                if (obs.type === 'WATER_JET') {
+                    this.status.waterParryCount++;
+                    if (this.status.waterParryCount >= 3) {
+                        this.status.waterParryCount = 0;
+                        const reached5 = this.status.addStar(1, 'Melawan Water Cannon Saat Demo!');
+                        if (reached5) this.taxChaser.startChase('POLICE');
+                    }
+                }
 
                 if (obs.type === 'VERBAL' && this.status.verbalToMoney) {
                     const bonus = this.status.earnRupiah(desilCfg.coinValue * 3);
@@ -247,30 +256,33 @@ export class Game {
                 continue;
             }
 
+            // B. Cek Melewati Pajak / Kang Parkir / Pungli
             if (['TAX_OFFICER', 'PARKIR', 'PUNGLI'].includes(obs.type) && !obs.taxHandled) {
                 if (obs.x + obs.width < pBox.x) {
                     obs.taxHandled = true;
                     if (this.status.avatar.immuneChasers) continue;
 
-                    if (obs.type === 'TAX_OFFICER') {
-                        const reached5 = this.status.addStar(1, 'Ngemplang Pajak!');
+                    // Kabur dari Dirjen Pajak ATAU Oknum Pungli menambah +1 Bintang Polisi!
+                    if (obs.type === 'TAX_OFFICER' || obs.type === 'PUNGLI') {
+                        const reason = obs.type === 'TAX_OFFICER' ? 'Ngemplang Pajak!' : 'Kabur dari Pungli!';
+                        const mode = obs.type === 'TAX_OFFICER' ? 'TAX' : 'PUNGLI';
+                        const reached5 = this.status.addStar(1, reason);
                         if (reached5) {
                             this.taxChaser.startChase('POLICE');
                             this.spawnFloatingText(this.player.x, this.player.y - 25, '⭐⭐⭐⭐⭐ POLISI MENGEJAR!', '#ff3f34');
                         } else {
-                            this.taxChaser.startChase('TAX');
-                            this.spawnFloatingText(this.player.x, this.player.y - 20, `DIKEJAR PAJAK! (+1 ⭐)`, '#ff5252');
+                            this.taxChaser.startChase(mode);
+                            this.spawnFloatingText(this.player.x, this.player.y - 20, `DIKEJAR ${mode}! (+1 ⭐)`, '#ff5252');
                         }
                     } else {
-                        this.taxChaser.startChase(obs.type);
-                        this.spawnFloatingText(this.player.x, this.player.y - 20, `DIKEJAR ${obs.type}! 🚨`, '#ff5252');
+                        this.taxChaser.startChase('PARKIR');
+                        this.spawnFloatingText(this.player.x, this.player.y - 20, `DIKEJAR PARKIR! 🚨`, '#ff5252');
                     }
                     continue;
                 }
             }
 
             if (this.isColliding(pBox, oBox)) {
-                // 1) Kebal Verbal (Dari Takdir Menang Lomba atau Avatar Pejabat/Tambang/Ketum)
                 if (obs.type === 'VERBAL' && (this.status.verbalToMoney || this.status.avatar.immuneVerbal)) {
                     obs.deflect();
                     if (this.status.verbalToMoney && !this.status.avatar.noTakdir) {
@@ -283,7 +295,6 @@ export class Game {
                     continue;
                 }
 
-                // 2) Tabrak MUSIBAH
                 if (obs.type === 'MUSIBAH') {
                     obs.markedForDeletion = true;
                     if (this.status.isImmune()) {
@@ -296,7 +307,6 @@ export class Game {
                     continue;
                 }
 
-                // 3) Tabrak Pengejar (Pajak, Pungli, Parkir)
                 if (obs.type === 'TAX_OFFICER' || obs.type === 'PUNGLI') {
                     if (!obs.taxHandled) {
                         obs.taxHandled = true;
@@ -310,6 +320,7 @@ export class Game {
                             this.spawnFloatingText(this.player.x, this.player.y - 20, 'BAYAR PAJAK (-1 ⭐)', '#2ed573');
                         } else {
                             this.status.payPungli(1);
+                            this.spawnFloatingText(this.player.x, this.player.y - 20, 'UANG DAMAI PUNGLI (-1 ⭐)', '#2ed573');
                         }
                         this.checkGameOver();
                     }
@@ -323,7 +334,6 @@ export class Game {
                         }
                     }
                 } else if (!this.player.isInvulnerable()) {
-                    // 4) Obstacle Fisik Reguler (Cek Imun Doa Ortu atau Imunitas Avatar Damkar/Tambang/Ketum)
                     if (this.status.isImmune() || (this.status.avatar.immuneRegularObstacles && obs.type !== 'VERBAL')) {
                         obs.markedForDeletion = true;
                         this.spawnFloatingText(this.player.x, this.player.y - 20, '🛡️ KEBAL RINTANGAN!', '#2ed573');
@@ -348,7 +358,6 @@ export class Game {
     checkGameOver() {
         if (this.status.checkDeathOrRevive()) {
             this.isGameOver = true;
-            // POIN 3: Menampilkan alasan kematian spesifik sesuai rintangan/efek terakhir!
             this.deathReason = this.status.lastDamageReason;
             playSound('SFX_GAMEOVER');
         }
@@ -367,7 +376,6 @@ export class Game {
 
         this.stageManager.drawForegroundOverlay(this.ctx);
 
-        // POIN 5: Efek Visual 50% Layar Kanan Blur/Rusak saat terkena Musibah HP_RUSAK!
         if (this.status.hpRusak) {
             const halfW = CONFIG.CANVAS_WIDTH / 2;
             const blurGrad = this.ctx.createLinearGradient(halfW - 60, 0, halfW + 120, 0);
@@ -446,13 +454,11 @@ export class Game {
         this.drawStatusBar(25, 42, '❤️', 'HP Fisik', this.status.hp, this.status.maxHp, '#ff5252');
         this.drawStatusBar(255, 42, '🧠', 'Mental Health', this.status.mentalHealth, this.status.maxMental, '#706fd3');
 
-        // POIN 4: Hanya menampilkan IKON SAJA di HUD kiri atas agar bersih & tidak menabrak teks tengah!
         this.ctx.textAlign = 'left';
         this.ctx.fillStyle = '#feca57';
         this.ctx.font = 'bold 13px Courier New';
         this.ctx.fillText(`👤 ${this.selectedAvatar.name} | Efek: ${this.status.getActiveIconsString()}`, 25, 92);
 
-        // Tengah Atas: Judul, Credit, Wanted Bintang, & Lokasi
         this.ctx.textAlign = 'center';
         this.ctx.fillStyle = '#feca57';
         this.ctx.font = 'bold 18px Courier New';
@@ -470,7 +476,6 @@ export class Game {
         this.ctx.font = 'bold 13px Courier New';
         this.ctx.fillText(`🗺️ ${zCfg.name}`, CONFIG.CANVAS_WIDTH / 2, 92);
 
-        // Kanan Atas: Tanggal, Uang, Desil
         this.ctx.textAlign = 'right';
         this.ctx.fillStyle = '#ffffff';
         this.ctx.font = 'bold 22px Courier New';
@@ -487,7 +492,6 @@ export class Game {
         this.ctx.font = 'bold 15px Courier New';
         this.ctx.fillText(`📊 DESIL ${this.status.currentDesil} ${targetInfo}`, CONFIG.CANVAS_WIDTH - 25, 92);
 
-        // Kotak Penjelasan Besar di Tengah Atas Saat Terkena Efek/Musibah/Takdir
         if (this.status.notificationTimer > 0) {
             this.ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
             this.ctx.fillRect(CONFIG.CANVAS_WIDTH / 2 - 460, 125, 920, 38);

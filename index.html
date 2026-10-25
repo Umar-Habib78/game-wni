@@ -17,25 +17,26 @@
                 <p class="game-subtitle">Simulator Bertahan Hidup & Realita Sosial 2D</p>
                 
                 <div class="selected-avatar-banner" id="current-avatar-info">
-                    Avatar Aktif: <strong>Pejuang Receh (Desil 1)</strong>
+                    Avatar Aktif: <strong>Mahasiswa Rantau (Desil 1)</strong>
                 </div>
 
                 <div class="menu-buttons">
                     <button id="btn-start" class="btn primary">▶ MULAI BERTAHAN HIDUP</button>
                     <button id="btn-avatar" class="btn">👤 PILIH AVATAR (DESIL 1 - 10)</button>
-                    <button id="btn-tutorial" class="btn">📖 ENSIKLOPEDIA & PANDUAN</button>
+                    <button id="btn-tutorial" class="btn">📖 ENSIKLOPEDIA & PANDUAN (5 TAB)</button>
                     <button id="btn-setting" class="btn">⚙️ PENGATURAN (SETTING)</button>
                 </div>
 
                 <p class="credit-footer">Created by Septian Eko Prasetyo, S.Pd., M.Eng. | Modified by [Nama Kamu - NIM]</p>
             </div>
 
-            <!-- MODAL 1: PILIH AVATAR (FILTER DESIL 1 - 10) -->
+            <!-- MODAL 1: PILIH AVATAR (HANYA TAMPIL STATUS RINGKAS) -->
             <div id="modal-avatar" class="menu-panel">
                 <h2>👤 PILIH AVATAR & KASTA AWAL (DESIL 1 - 10)</h2>
+                <p style="font-size: 12px; color: #a4b0be; margin-top: 4px;">*Penjelasan kemampuan spesial tiap Avatar dapat dibaca di menu <strong>Ensiklopedia -> Tab 5. Detail Avatar</strong></p>
                 <div class="filter-bar">
                     <span>Filter Kasta:</span>
-                    <button class="filter-btn active" data-filter="ALL">Semua</button>
+                    <button class="filter-btn active" data-filter="ALL">Semua (18)</button>
                     <button class="filter-btn" data-filter="LOW">Bawah (D1-D4)</button>
                     <button class="filter-btn" data-filter="MID">Menengah (D5-D7)</button>
                     <button class="filter-btn" data-filter="HIGH">Atas (D8-D10)</button>
@@ -44,77 +45,117 @@
                 <button class="btn back-btn" data-close="modal-avatar">⬅ KEMBALI KE MENU</button>
             </div>
 
-            <!-- MODAL 2: ENSIKLOPEDIA 4 TAB -->
+            <!-- MODAL 2: ENSIKLOPEDIA 5 TAB LENGKAP -->
             <div id="modal-tutorial" class="menu-panel">
                 <h2>📖 ENSIKLOPEDIA KEHIDUPAN WNI</h2>
                 <div class="tab-bar">
-                    <button class="tab-btn active" data-tab="tab-kontrol">1. Kontrol & Bintang</button>
-                    <button class="tab-btn" data-tab="tab-obstacle">2. Obstacle & Pengejar</button>
+                    <button class="tab-btn active" data-tab="tab-kontrol">1. Kontrol & Bintang ⭐</button>
+                    <button class="tab-btn" data-tab="tab-obstacle">2. Obstacle & Zona</button>
                     <button class="tab-btn" data-tab="tab-item">3. Item & Hybrid</button>
                     <button class="tab-btn" data-tab="tab-takdir">4. Musibah vs Takdir</button>
+                    <button class="tab-btn" data-tab="tab-avatar">5. Detail 18 Avatar 👤</button>
                 </div>
 
                 <div class="tab-content-box">
+                    <!-- TAB 1 -->
                     <div id="tab-kontrol" class="tab-pane active">
                         <h3>🎮 Kontrol Permainan</h3>
                         <ul>
                             <li><strong>[W / Space / Panah Atas / Tombol A]:</strong> Lompat & Double Jump.</li>
                             <li><strong>[S / Panah Bawah / Tombol B]:</strong> Menunduk (Crouch) & Turun Cepat di Udara.</li>
-                            <li><strong>[F / Shift Kiri / Tombol X-Kotak]:</strong> Parry (Tangkis serangan Verbal & Air Water Cannon). Jika tepat waktu = <em>Unlimited</em>! Jika meleset = Cooldown 1 detik.</li>
-                            <li><strong>[G]:</strong> Pasrah / Menyerah (Langsung Game Over).</li>
+                            <li><strong>[F / Shift Kiri / Tombol X]:</strong> Parry (Tangkis serangan Verbal & Air Water Cannon). Tepat waktu = <em>Reset Cooldown</em>!</li>
+                            <li><strong>[P]:</strong> Pasrah / Menyerah (Langsung mengakhiri permainan dengan pesan sesuai Desil).</li>
                             <li><strong>[M]:</strong> Kembali ke Home Menu saat Game Over.</li>
                         </ul>
                         <h3>⭐ Sistem Bintang Polisi (Wanted Level 1 - 5)</h3>
                         <ul>
-                            <li><strong>Pemicu Naik Bintang (+1 ⭐):</strong> Melompati/kabur dari Dirjen Pajak, ATAU mengambil Bansos saat kamu sudah berada di Desil 8 & 9!</li>
-                            <li><strong>Cara Meredakan Bintang (-1 ⭐):</strong> Patuh membayar pajak (menabrak Dirjen Pajak di jalan).</li>
-                            <li><strong>Bintang 5 (⭐⭐⭐⭐⭐):</strong> Polisi akan mengejarmu! Jangan nabrak rintangan DAN jangan keseringan Parry! Jika tertangkap = <strong>Masuk Penjara (Instant Game Over)</strong>. Jika berhasil lolos = Bintang kembali <strong>0 ⭐</strong>!</li>
+                            <li><strong>5 Cara Naik Bintang (+1 ⭐):</strong>
+                                <br>1. Melompati/kabur dari <strong>Dirjen Pajak</strong>.
+                                <br>2. Melompati/kabur dari <strong>Oknum Pungli</strong>.
+                                <br>3. Menangkis (Parry) <strong>Semprotan Water Cannon sebanyak 3x</strong> (dianggap provokator demo!).
+                                <br>4. Terkena musibah <strong>Kecanduan Judol</strong>.
+                                <br>5. Mengambil <strong>Bansos</strong> saat sudah berada di Desil 8 atau 9!
+                            </li>
+                            <li><strong>4 Cara Menurunkan Bintang (-1 ⭐ s/d 0 ⭐):</strong>
+                                <br>1. Patuh membayar pajak (menabrak <strong>Dirjen Pajak</strong> = <strong>-1 ⭐</strong>).
+                                <br>2. Membayar uang damai/upeti (menabrak <strong>Oknum Pungli</strong> = <strong>-1 ⭐</strong>).
+                                <br>3. Mengambil item <strong>🛌 Cuti ACC</strong> (tiarap dari kejaran = <strong>-1 ⭐</strong>).
+                                <br>4. Mendapat Takdir <strong>🤝 Orang Dalam</strong> atau <strong>🕌 Tahajud</strong> (Langsung bersih jadi <strong>0 ⭐</strong>).
+                            </li>
+                            <li><strong>Bintang 5 (⭐⭐⭐⭐⭐):</strong> Polisi mengejarmu! Jika tertangkap = <strong>Dipenjara (Instant Game Over)</strong>. Jika berhasil bertahan sampai lolos = Bintang reset ke <strong>0 ⭐</strong>!</li>
                         </ul>
                     </div>
 
+                    <!-- TAB 2 -->
                     <div id="tab-obstacle" class="tab-pane">
                         <h3>🚧 Daftar Rintangan & Aparat Pengejar</h3>
                         <ul>
                             <li><strong>🟥 Lubang / Banjir:</strong> Rintangan darat, mengurangi HP Fisik & sedikit Mental.</li>
                             <li><strong>⚡ Kabel Semrawut:</strong> Menggantung rendah, tidak bisa dilompati/di-Parry. <strong>WAJIB MENUNDUK!</strong></li>
                             <li><strong>🗣️ Serangan Verbal:</strong> Omongan pedas tetangga. Mengurangi Mental Health. Bisa di-<strong>Parry</strong>!</li>
-                            <li><strong>🚓 Truk Water Cannon:</strong> Menahan jarak di kanan layar sambil menembakkan <strong>3x Semprotan Air</strong> (Parry -> Parry -> Parry -> Lompati Truknya!).</li>
+                            <li><strong>🚓 Truk Water Cannon:</strong> Menahan jarak di kanan layar sambil menembakkan <strong>3x Semprotan Air</strong> (Parry 3x lalu lompati truknya!).</li>
                             <li><strong>💨 Gas Air Mata:</strong> Kepulan asap mengayun yang menguras HP dan Mental sekaligus.</li>
-                            <li><strong>👔 Dirjen Pajak:</strong> Tabrak = Bayar Pajak 1x (& kurangi 1 ⭐). Lompati = Dikejar (+1 ⭐, kalau ketangkap denda 3x!).</li>
-                            <li><strong>📢 Kang Parkir:</strong> Mengejar 3x lebih lama! Makin dekat kalau kamu keseringan <strong>Parry</strong>!</li>
-                            <li><strong>👮 Oknum Pungli:</strong> Gabungan Pajak & Parkir (Makin dekat kalau nabrak maupun kalau Parry).</li>
+                            <li><strong>👔 Dirjen Pajak | 📢 Kang Parkir | 👮 Oknum Pungli:</strong> Aparat pemalak uang di jalanan.</li>
+                        </ul>
+                        <h3>🗺️ 4 Zona Tempat & Cuaca</h3>
+                        <ul>
+                            <li><strong>🌊 Jalan Berlubang & Kabel Semrawut (D1+):</strong> Kondisi jalanan standar pemukiman.</li>
+                            <li><strong>🚗 Kemacetan Ibu Kota (D2+):</strong> Lari melambat 15%, rintangan rapat, stres klakson (-1 MH/3dtk).</li>
+                            <li><strong>🌫️ Kabut Asap & Polusi (D3+):</strong> Jarak pandang pendek tertutup kabut & sesak ISPA (-1 HP/3dtk).</li>
+                            <li><strong>🛣️ Jalan Tol Trans-Jawa/Sumatera (D4+):</strong> Potong saldo E-Toll! Kecepatan +25%, koin deras, bebas Kang Parkir & Kabel!</li>
                         </ul>
                     </div>
 
+                    <!-- TAB 3 -->
                     <div id="tab-item" class="tab-pane">
                         <h3>🍱 Item Positif, Hybrid, & Jebakan Negatif</h3>
                         <ul>
                             <li><strong>🍱 Nasi Padang (+25 HP) & ☕ Kopi Sachet (+15 HP):</strong> Pemulih fisik rakyat pekerja.</li>
-                            <li><strong>🏖️ Healing (+20 Mental) & 🛌 Cuti ACC (+35 Mental):</strong> Penyelamat kewarasan.</li>
+                            <li><strong>🏖️ Healing (+20 Mental):</strong> Penyelamat kewarasan.</li>
+                            <li><strong>🛌 Cuti ACC (+35 Mental & -1 ⭐ Polisi):</strong> Memulihkan mental sekaligus menurunkan 1 Bintang Polisi!</li>
                             <li><strong>✉️ Amplop Cair:</strong> Tambahan uang tunai instan (10x nilai koin Desil).</li>
-                            <li><strong>📦 BANSOS:</strong> Langsung menaikkan +1 Desil & uang tunai! <em>(Awas: Ambil Bansos di Desil 8-9 memicu +1 ⭐ Polisi!)</em></li>
+                            <li><strong>📦 BANSOS:</strong> Langsung menaikkan +1 Desil & uang tunai! <em>(Di Desil 8-9 memicu +1 ⭐ Polisi!)</em></li>
                             <li><strong>💼 Lemburan (HYBRID):</strong> Uang bertambah besar (+25x koin), TAPI menguras <strong>-15 HP & -15 Mental</strong>!</li>
-                            <li><strong>☠️ Gorengan Limbah (-15 HP) | 📱 Scroll FOMO (-20 Mental) | 🌐 Kuota Habis (-Uang):</strong> Item negatif, hindari!</li>
+                            <li><strong>☠️ Gorengan Limbah (-15 HP) | 📱 Scroll FOMO (-20 Mental) | 🌐 Kuota Habis (-8x Koin):</strong> Hindari!</li>
                         </ul>
                     </div>
 
+                    <!-- TAB 4 -->
                     <div id="tab-takdir" class="tab-pane">
-                        <h3>⚠️ 5 Musibah (Melayang di Tengah - Bikin Turun Desil!)</h3>
+                        <h3>⚠️ 11 Musibah (Melayang di Tengah - Pilih Lompat Tinggi atau Nunduk!)</h3>
                         <ul>
-                            <li><strong>🪦 Ayah Meninggal:</strong> Max HP berkurang -50 permanen & Turun Desil.</li>
-                            <li><strong>🪦 Ibu Meninggal:</strong> Max Mental berkurang -50 permanen & Turun Desil.</li>
-                            <li><strong>📜 Sengketa Tanah:</strong> Perolehan semua uang dipotong -50% permanen & Turun Desil.</li>
-                            <li><strong>🏦 Aset Disita:</strong> Uang terkuras -Rp 500.000 tiap 10 detik permanen & Turun Desil.</li>
-                            <li><strong>📦 Kena PHK:</strong> Kehilangan Gaji Bulanan tiap tanggal 1 & Turun Desil.</li>
+                            <li><strong>🪦 Ayah Meninggal:</strong> Max HP -50 permanen & Turun 1 Desil.</li>
+                            <li><strong>🥀 Ibu Meninggal:</strong> Max Mental -50 permanen & Turun 1 Desil.</li>
+                            <li><strong>📜 Sengketa Tanah:</strong> Perolehan semua uang -50% permanen & Turun 1 Desil.</li>
+                            <li><strong>🏦 Aset Disita:</strong> Uang terkuras -Rp 500rb tiap 10 detik permanen & Turun 1 Desil.</li>
+                            <li><strong>📦 Kena PHK:</strong> Gaji bulanan hilang & Turun 1 Desil.</li>
+                            <li><strong>🎰 Kecanduan Judol:</strong> Uang minus -100k dikali 2 lipat terus tiap 10 detik (100k -> 200k -> 400k dst) + Naik 1 ⭐!</li>
+                            <li><strong>💳 Jeratan Pinjol:</strong> Gaji bulanan dipotong -100k per tumpukan Pinjol (Bisa kena berkali-kali!).</li>
+                            <li><strong>🩼 Kecelakaan Parah:</strong> Max HP -30, Speed lari -30% permanen, tidak bisa Heal HP 30 detik, & Turun 2 Desil!</li>
+                            <li><strong>🌊 Rumah Kebanjiran:</strong> Max Mental -40 permanen, SEMUA BUFF POSITIF HILANG, & Turun 3 Desil!</li>
+                            <li><strong>📱 HP Rusak:</strong> 50% layar kanan menjadi gelap/blur & semua koin di jalan hilang!</li>
+                            <li><strong>😷 Wabah Pandemi:</strong> HP terkuras -1 tiap detik tanpa henti & Turun 3 Desil!</li>
                         </ul>
-                        <h3>✨ 5 Takdir / Plot Armor (Berkah Penyelamat)</h3>
+                        <h3>✨ 11 Takdir / Plot Armor (Berkah Penyelamat)</h3>
                         <ul>
-                            <li><strong>🤲 Doa Orang Tua:</strong> Kebal 30 detik + Bangkit 1x saat mati (Tidak muncul jika kedua ortu telah tiada).</li>
-                            <li><strong>🤝 Orang Dalam:</strong> Langsung mengusir semua pengejar (Pajak/Parkir/Pungli/Polisi).</li>
-                            <li><strong>✨ Sedekah Subuh:</strong> Max HP & Mental 2x lipat, uang 2x lipat permanen, & hapus obstacle 30 detik!</li>
-                            <li><strong>🏆 Menang Lomba:</strong> Kebal serangan Verbal permanen & mengubahnya jadi uang tunai!</li>
+                            <li><strong>🤲 Doa Orang Tua:</strong> Imun 30 detik + Bangkit 1x saat mati (Hilang jika kedua ortu tiada).</li>
+                            <li><strong>🤝 Orang Dalam:</strong> Menghapus semua pengejar & mereset Bintang Polisi jadi 0 ⭐.</li>
+                            <li><strong>✨ Sedekah Subuh:</strong> Max HP/MH 2x lipat, uang 2x lipat permanen, & hapus rintangan 30 detik!</li>
+                            <li><strong>🏆 Menang Lomba:</strong> Kebal serangan Verbal permanen & mengubahnya jadi uang!</li>
                             <li><strong>👔 Keterima Kerja:</strong> Muncul saat PHK. Mengaktifkan lagi gaji bulanan menjadi <strong>2x lipat</strong>!</li>
+                            <li><strong>💸 Utang Lunas:</strong> Melunasi/menghapus 1x tumpukan cicilan Pinjol.</li>
+                            <li><strong>📲 HP Baru:</strong> Menetralkan HP Rusak, Naik 2 Desil, & koin muncul lagi dengan nilai 2x lipat!</li>
+                            <li><strong>💉 Pandemi Selesai:</strong> Menghentikan Pandemi, Naik 2 Desil, & Max HP bertambah +10%!</li>
+                            <li><strong>🎓 Beasiswa KIP-K:</strong> Khusus Mahasiswa (D1-D4). Cair Rp 5,7 Juta instan & rutin tiap 6 bulan!</li>
+                            <li><strong>🏍️ Menang Giveaway:</strong> HP & Mental langsung penuh 100% + Dapat Motor (Kecepatan +25% permanen)!</li>
+                            <li><strong>🕌 Berkah Tahajud:</strong> Menghapus SEMUA debuff/musibah tanpa terkecuali, reset Bintang 0 ⭐, & rintangan turun 50% selama 1 menit!</li>
                         </ul>
+                    </div>
+
+                    <!-- TAB 5: DETAIL 18 AVATAR -->
+                    <div id="tab-avatar" class="tab-pane">
+                        <h3>👤 Daftar Lengkap 18 Avatar & Kemampuan Spesialnya (Urut Desil 1 - 10)</h3>
+                        <ul id="encyclopedia-avatar-list"></ul>
                     </div>
                 </div>
                 <button class="btn back-btn" data-close="modal-tutorial">⬅ KEMBALI KE MENU</button>
