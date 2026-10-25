@@ -2,9 +2,10 @@ import { CONFIG } from '../Config.js';
 import { ASSET_LIST } from '../Assets.js';
 
 export class Obstacle {
-    constructor(type = 'GROUND', speed = 450) {
+    constructor(type = 'GROUND', speed = 450, musibahConfig = null) {
         this.type = type;
         this.speed = speed;
+        this.musibahConfig = musibahConfig;
         this.x = CONFIG.CANVAS_WIDTH + 60;
         this.markedForDeletion = false;
 
@@ -70,6 +71,13 @@ export class Obstacle {
             this.y = CONFIG.GROUND_Y - 58 - this.height;
             this.color = '#e15f41';
             this.label = '⚡ KABEL SEMRAWUT [NUNDUK!]';
+        } else if (this.type === 'MUSIBAH') {
+            // POSISI TENGAH: Celah bawah 52px (bisa ditunduki karena crouch=45px), tinggi kotak 38px (bisa dilompati!)
+            this.width = 115;
+            this.height = 38;
+            this.y = CONFIG.GROUND_Y - 90; // Berada di antara Y=530 s/d Y=568
+            this.color = this.musibahConfig ? this.musibahConfig.color : '#2c2c54';
+            this.label = this.musibahConfig ? this.musibahConfig.label : '⚡ MUSIBAH';
         }
     }
 
@@ -89,7 +97,6 @@ export class Obstacle {
             return;
         }
 
-        // Truk Water Cannon menahan jarak di kanan layar sampai selesai menembak 3x semprotan air
         let moveSpeed = this.speed;
         if (this.type === 'WATER_TRUCK' && this.x < 1080 && this.shotsFired < 3) {
             moveSpeed = this.speed * 0.18;
@@ -99,7 +106,6 @@ export class Obstacle {
 
         this.x -= moveSpeed * dt;
 
-        // Ayunan asap Gas Air Mata
         if (this.type === 'TEAR_GAS') {
             this.floatTimer += dt * 5;
             this.y = (CONFIG.GROUND_Y - 105) + Math.sin(this.floatTimer) * 30;
@@ -117,7 +123,8 @@ export class Obstacle {
             TAX_OFFICER: 'OBS_TAX',
             WATER_TRUCK: 'OBS_TRUCK',
             WATER_JET: 'OBS_WATER',
-            TEAR_GAS: 'OBS_TEARGAS'
+            TEAR_GAS: 'OBS_TEARGAS',
+            MUSIBAH: 'OBS_MUSIBAH'
         };
         const imgAsset = ASSET_LIST.IMAGES[assetMap[this.type]];
         if (imgAsset && imgAsset.useImage && imgAsset.imgObj) {
@@ -125,7 +132,6 @@ export class Obstacle {
             return;
         }
 
-        // Visual khusus Kepulan Asap Bundar untuk Gas Air Mata
         if (this.type === 'TEAR_GAS') {
             ctx.fillStyle = this.color;
             ctx.beginPath();
@@ -143,14 +149,21 @@ export class Obstacle {
         ctx.fillStyle = this.isParried ? '#2ed573' : this.color;
         ctx.fillRect(this.x, this.y, this.width, this.height);
 
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
+        // Border merah menyala khusus untuk MUSIBAH
+        ctx.strokeStyle = this.type === 'MUSIBAH' ? '#ff3f34' : '#ffffff';
+        ctx.lineWidth = this.type === 'MUSIBAH' ? 3 : 2;
         ctx.strokeRect(this.x, this.y, this.width, this.height);
 
         ctx.font = 'bold 13px Courier New';
         ctx.textAlign = 'center';
 
-        if (this.type === 'VERBAL' || this.type === 'WATER_JET') {
+        if (this.type === 'MUSIBAH') {
+            ctx.fillStyle = '#ff5252';
+            ctx.fillText('⚠️ ' + this.label, this.x + this.width / 2, this.y - 10);
+            ctx.font = 'bold 11px Courier New';
+            ctx.fillStyle = '#feca57';
+            ctx.fillText('[LOMPAT / NUNDUK!]', this.x + this.width / 2, this.y + 23);
+        } else if (this.type === 'VERBAL' || this.type === 'WATER_JET') {
             ctx.fillStyle = '#ffffff';
             ctx.fillText(this.label, this.x + this.width / 2, this.y - 8);
             ctx.font = 'bold 11px Courier New';

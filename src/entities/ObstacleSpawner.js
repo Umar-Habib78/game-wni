@@ -1,3 +1,4 @@
+import { CONFIG } from '../Config.js';
 import { Obstacle } from './Obstacle.js';
 
 export class ObstacleSpawner {
@@ -6,11 +7,17 @@ export class ObstacleSpawner {
         this.spawnTimer = 1.5;
     }
 
-    update(dt, desilConfig, isChaserActive = false) {
+    update(dt, desilConfig, isChaserActive = false, status = null) {
+        // Jika efek Sedekah Subuh (30 detik bebas obstacle) sedang aktif, kosongkan rintangan!
+        if (status && status.noObstacleTimer > 0) {
+            this.obstacles = [];
+            return;
+        }
+
         this.spawnTimer -= dt;
 
         if (this.spawnTimer <= 0) {
-            this.spawnObstacle(desilConfig.obsSpeed, isChaserActive);
+            this.spawnObstacle(desilConfig.obsSpeed, isChaserActive, status);
             this.spawnTimer = this.getRandomSpawnInterval(desilConfig.spawnMin, desilConfig.spawnMax);
         }
 
@@ -21,7 +28,6 @@ export class ObstacleSpawner {
             }
             obs.update(dt);
 
-            // Truk Water Cannon menembakkan 3x semprotan air beruntun sebelum maju
             if (obs.type === 'WATER_TRUCK' && obs.x < 1080 && obs.shotsFired < 3) {
                 obs.shotCooldown -= dt;
                 if (obs.shotCooldown <= 0) {
@@ -39,7 +45,33 @@ export class ObstacleSpawner {
         }
     }
 
-    spawnObstacle(speed, isChaserActive) {
+    // Mengambil daftar Musibah yang masih valid (belum pernah kena & sesuai status PHK)
+    getAvailableMusibah(status) {
+        if (!status) return [];
+        const allMusibah = Object.values(CONFIG.MUSIBAH.TYPES);
+
+        // Jangan duplikasi Musibah yang sedang melayang di layar
+        const activeMusibahIds = new Set(
+            this.obstacles.filter(o => o.type === 'MUSIBAH' && o.musibahConfig).map(o => o.musibahConfig.id)
+        );
+
+        return allMusibah.filter(m => {
+            if (activeMusibahIds.has(m.id)) return false;
+            if (m.once && status.triggeredMusibah.has(m.id)) return false;
+            if (m.id === 'PHK' && status.isPHK) return false; // Kalau sudah PHK, jangan di-PHK lagi
+            return true;
+        });
+    }
+
+    spawnObstacle(speed, isChaserActive, status) {
+        // Cek peluang munculnya Musibah
+        const availableMusibah = this.getAvailableMusibah(status);
+        if (availableMusibah.length > 0 && Math.random() < CONFIG.MUSIBAH.CHANCE_ON_SPAWN) {
+            const chosenMusibah = availableMusibah[Math.floor(Math.random() * availableMusibah.length)];
+            this.obstacles.push(new Obstacle('MUSIBAH', speed, chosenMusibah));
+            return;
+        }
+
         const rand = Math.random();
         let type = 'GROUND';
 

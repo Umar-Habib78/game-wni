@@ -71,10 +71,16 @@ export class Game {
         const desilCfg = this.status.getDesilConfig();
 
         this.player.update(dt, this.input);
-        this.spawner.update(dt, desilCfg, this.taxChaser.active);
+        this.spawner.update(dt, desilCfg, this.taxChaser.active, this.status);
         this.coinSpawner.update(dt, desilCfg.obsSpeed);
-        this.powerUpSpawner.update(dt, desilCfg.obsSpeed, this.status.currentDesil);
-        this.status.update(dt);
+        this.powerUpSpawner.update(dt, desilCfg.obsSpeed, this.status, this.taxChaser.active);
+        
+        this.status.update(dt, () => {
+            // Callback tiap 10 detik jika terkena Musibah Aset Disita
+            this.floatingTexts.spawn(this.player.x, this.player.y - 25, '🏦 ASET DISITA: -Rp 500.000', '#ff5252');
+            playSound('SFX_HIT');
+        });
+        
         this.floatingTexts.update(dt);
 
         this.taxChaser.update(
@@ -93,8 +99,12 @@ export class Game {
         );
 
         this.scoreManager.update(dt, this.status.currentDesil, () => {
-            this.status.triggerMonthlyPayday();
-            this.floatingTexts.spawn(this.player.x, this.player.y - 30, 'GAJIAN CAIR! 💰', '#2ed573');
+            const paid = this.status.triggerMonthlyPayday();
+            if (paid) {
+                this.floatingTexts.spawn(this.player.x, this.player.y - 30, 'GAJIAN CAIR! 💰', '#2ed573');
+            } else {
+                this.floatingTexts.spawn(this.player.x, this.player.y - 30, 'GAJI Rp 0 (PHK)! 😭', '#ff5252');
+            }
         });
 
         this.checkCollisions(desilCfg);
@@ -113,27 +123,27 @@ export class Game {
         const pBox = this.player.getHitbox();
         const parryBox = this.player.getParryHitbox();
 
-        // 1. Cek Ambil Koin Rupiah
+        // 1. Cek Ambil Koin Rupiah (Otomatis dikali multiplier Sengketa Tanah / Sedekah Subuh)
         for (const coin of this.coinSpawner.coins) {
             if (!coin.markedForDeletion && this.isColliding(pBox, coin.getHitbox())) {
                 coin.markedForDeletion = true;
-                this.status.addRupiah(desilCfg.coinValue);
-                this.floatingTexts.spawn(coin.x, coin.y, `+${this.status.formatRupiah(desilCfg.coinValue)}`, '#feca57');
+                const earned = this.status.earnRupiah(desilCfg.coinValue);
+                this.floatingTexts.spawn(coin.x, coin.y, `+${this.status.formatRupiah(earned)}`, '#feca57');
                 playSound('SFX_COIN');
             }
         }
 
-        // 2. Cek Ambil Power-Up
+        // 2. Cek Ambil Power-Up & Takdir (Plot Armor)
         for (const pu of this.powerUpSpawner.powerUps) {
             if (!pu.markedForDeletion && this.isColliding(pBox, pu.getHitbox())) {
                 pu.markedForDeletion = true;
-                const popupText = this.status.applyPowerUp(pu.config);
+                const popupText = this.status.applyPowerUp(pu.config, this);
                 this.floatingTexts.spawn(this.player.x + 20, this.player.y - 15, popupText, pu.config.color);
                 this.checkGameOver();
             }
         }
 
-        // 3. Cek Interaksi dengan Obstacle
+        // 3. Cek Interaksi dengan Obstacle & Musibah
         for (const obs of this.spawner.obstacles) {
             if (obs.isParried) continue;
 
@@ -145,8 +155,14 @@ export class Game {
                 this.player.onParrySuccess();
                 this.taxChaser.onPlayerParried();
                 this.status.healMental(CONFIG.PLAYER.PARRY_MENTAL_REWARD);
-                this.status.showNotification('⚡ PARRY SEMPURNA! (Mental +5 | Cooldown Reset)', 1.5);
-                this.floatingTexts.spawn(this.player.x + 30, this.player.y - 20, 'PARRY! +5 🧠', '#00d2d3');
+
+                // Jika punya Takdir Menang Lomba, Parry Verbal juga ngasih duit!
+                if (obs.type === 'VERBAL' && this.status.verbalToMoney) {
+                    const bonus = this.status.earnRupiah(desilCfg.coinValue * 3);
+                    this.floatingTexts.spawn(this.player.x + 30, this.player.y - 25, `🏆 +${this.status.formatRupiah(bonus)}`, '#2ed573');
+                } else {
+                    this.floatingTexts.spawn(this.player.x + 30, this.player.y - 20, 'PARRY! +5 🧠', '#00d2d3');
+                }
                 continue;
             }
 
@@ -163,6 +179,29 @@ export class Game {
 
             // C. Cek Tabrakan Badan Player
             if (this.isColliding(pBox, oBox)) {
+                // 1) Jika punya Takdir Menang Lomba: Tabrak VERBAL otomatis kebal & jadi duit!
+                if (obs.type === 'VERBAL' && this.status.verbalToMoney) {
+                    obs.deflect();
+                    const bonus = this.status.earnRupiah(desilCfg.coinValue * 3);
+                    this.floatingTexts.spawn(this.player.x, this.player.y - 20, `🏆 VERBAL JADI DUIT! +${this.status.formatRupiah(bonus)}`, '#2ed573');
+                    playSound('SFX_COIN');
+                    continue;
+                }
+
+                // 2) Jika menabrak MUSIBAH (Tetap kena walau invulnerable biasa, kecuali punya Imun Doa Ortu!)
+                if (obs.type === 'MUSIBAH') {
+                    obs.markedForDeletion = true;
+                    if (this.status.isImmune()) {
+                        this.floatingTexts.spawn(this.player.x, this.player.y - 20, '🤲 DITOLAK DOA ORTU!', '#ffffff');
+                    } else {
+                        this.status.applyMusibah(obs.musibahConfig);
+                        this.floatingTexts.spawn(this.player.x, this.player.y - 25, `⚠️ TURUN KE DESIL ${this.status.currentDesil}!`, '#ff5252');
+                        this.checkGameOver();
+                    }
+                    continue;
+                }
+
+                // 3) Jika menabrak Pajak / Pungli / Kang Parkir
                 if (obs.type === 'TAX_OFFICER' || obs.type === 'PUNGLI') {
                     if (!obs.taxHandled) {
                         obs.taxHandled = true;
@@ -175,9 +214,16 @@ export class Game {
                         obs.taxHandled = true;
                         obs.markedForDeletion = true;
                         this.taxChaser.startChase('PARKIR');
-                        this.status.showNotification('📢 "PRITTT! PARKIR BOS!" Jangan keseringan Parry biar nggak ketangkep!', 3.0);
+                        this.status.showNotification('📢 "PRITTT! PARKIR BOS!" Jangan keseringan Parry!', 3.0);
                     }
                 } else if (!this.player.isInvulnerable()) {
+                    // 4) Obstacle Reguler (Cek Imun Doa Ortu terlebih dahulu)
+                    if (this.status.isImmune()) {
+                        obs.markedForDeletion = true;
+                        this.floatingTexts.spawn(this.player.x, this.player.y - 20, '🤲 IMUN DOA ORTU!', '#ffffff');
+                        continue;
+                    }
+
                     this.status.takeDamage(obs.type);
                     this.player.triggerInvulnerability();
                     this.player.applyHitSlowdown();
@@ -194,10 +240,11 @@ export class Game {
     }
 
     checkGameOver() {
-        if (this.status.isDead()) {
+        // Memeriksa apakah mati atau diselamatkan oleh Revive Doa Orang Tua
+        if (this.status.checkDeathOrRevive()) {
             this.isGameOver = true;
             this.deathReason = this.status.hp <= 0 
-                ? 'FISIK TUMBANG (Kebanyakan Lembur & Kurang Gizi)' 
+                ? 'FISIK TUMBANG (Kebanyakan Beban Hidup & Kurang Gizi)' 
                 : 'KENA MENTAL (Stres Berat Menghadapi Realita WNI)';
             playSound('SFX_GAMEOVER');
         }
@@ -217,6 +264,13 @@ export class Game {
         this.player.draw(this.ctx);
         this.spawner.draw(this.ctx);
         this.floatingTexts.draw(this.ctx);
+
+        // Aura Putih Emas di sekitar Player jika sedang Imun Doa Orang Tua
+        if (this.status.isImmune()) {
+            this.ctx.strokeStyle = '#ffffff';
+            this.ctx.lineWidth = 3;
+            this.ctx.strokeRect(this.player.x - 6, this.player.y - 6, this.player.width + 12, this.player.height + 12);
+        }
 
         this.drawHUD();
 
@@ -252,14 +306,34 @@ export class Game {
     }
 
     drawHUD() {
-        this.ctx.fillStyle = 'rgba(18, 18, 18, 0.78)';
-        this.ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, 110);
+        this.ctx.fillStyle = 'rgba(18, 18, 18, 0.82)';
+        this.ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, 115);
         this.ctx.fillStyle = '#353b48';
-        this.ctx.fillRect(0, 110, CONFIG.CANVAS_WIDTH, 2);
+        this.ctx.fillRect(0, 115, CONFIG.CANVAS_WIDTH, 2);
 
-        this.drawStatusBar(25, 42, '❤️', 'HP Fisik', this.status.hp, CONFIG.STATUS.MAX_HP, '#ff5252');
-        this.drawStatusBar(255, 42, '🧠', 'Mental Health', this.status.mentalHealth, CONFIG.STATUS.MAX_MENTAL, '#706fd3');
+        // Bar HP & Mental dengan Max Dinamis (bisa berkurang karena Musibah atau 2x lipat karena Sedekah Subuh)
+        this.drawStatusBar(25, 42, '❤️', 'HP Fisik', this.status.hp, this.status.maxHp, '#ff5252');
+        this.drawStatusBar(255, 42, '🧠', 'Mental Health', this.status.mentalHealth, this.status.maxMental, '#706fd3');
 
+        // Indikator Efek Permanen Musibah & Takdir yang Sedang Aktif
+        const badges = [];
+        if (this.status.hasRevive) badges.push('🤲Revive(1x)');
+        if (this.status.immuneTimer > 0) badges.push(`🛡️Imun(${Math.ceil(this.status.immuneTimer)}s)`);
+        if (this.status.noObstacleTimer > 0) badges.push(`✨BebasObs(${Math.ceil(this.status.noObstacleTimer)}s)`);
+        if (this.status.verbalToMoney) badges.push('🏆Verbal=Duit');
+        if (this.status.sedekahSubuhDone) badges.push('✨Sedekah(2x)');
+        if (this.status.isPHK) badges.push('📦PHK(Gaji=0)');
+        else if (this.status.salaryMultiplier > 1) badges.push(`👔Gaji(${this.status.salaryMultiplier}x)`);
+        if (this.status.sengketaTanah) badges.push('📜Sengketa(-50%Uang)');
+        if (this.status.asetDisita) badges.push('🏦Sita(-500k/10s)');
+        if (this.status.ayahMeninggal && this.status.ibuMeninggal) badges.push('🪦YatimPiatu(NoDoaOrtu)');
+
+        this.ctx.textAlign = 'left';
+        this.ctx.fillStyle = '#feca57';
+        this.ctx.font = 'bold 12px Courier New';
+        this.ctx.fillText(`Status Aktif: ${badges.length > 0 ? badges.join(' | ') : 'Normal (Belum Ada Musibah/Takdir)'}`, 25, 92);
+
+        // Tengah Atas: Judul & Credit
         this.ctx.textAlign = 'center';
         this.ctx.fillStyle = '#feca57';
         this.ctx.font = 'bold 18px Courier New';
@@ -269,6 +343,7 @@ export class Game {
         this.ctx.font = '11px Courier New';
         this.ctx.fillText(CONFIG.CREDITS.AUTHOR, CONFIG.CANVAS_WIDTH / 2, 48);
 
+        // Kanan Atas: Tanggal, Uang, Desil
         this.ctx.textAlign = 'right';
         this.ctx.fillStyle = '#ffffff';
         this.ctx.font = 'bold 22px Courier New';
@@ -286,15 +361,15 @@ export class Game {
         this.ctx.fillText(`📊 DESIL ${this.status.currentDesil} ${targetInfo}`, CONFIG.CANVAS_WIDTH - 25, 92);
 
         if (this.status.notificationTimer > 0) {
-            this.ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-            this.ctx.fillRect(CONFIG.CANVAS_WIDTH / 2 - 380, 125, 760, 36);
+            this.ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+            this.ctx.fillRect(CONFIG.CANVAS_WIDTH / 2 - 430, 125, 860, 36);
             this.ctx.strokeStyle = '#feca57';
             this.ctx.lineWidth = 1.5;
-            this.ctx.strokeRect(CONFIG.CANVAS_WIDTH / 2 - 380, 125, 760, 36);
+            this.ctx.strokeRect(CONFIG.CANVAS_WIDTH / 2 - 430, 125, 860, 36);
 
             this.ctx.textAlign = 'center';
             this.ctx.fillStyle = '#feca57';
-            this.ctx.font = 'bold 17px Courier New';
+            this.ctx.font = 'bold 16px Courier New';
             this.ctx.fillText(this.status.notificationText, CONFIG.CANVAS_WIDTH / 2, 149);
         }
 
