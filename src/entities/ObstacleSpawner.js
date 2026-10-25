@@ -7,24 +7,26 @@ export class ObstacleSpawner {
         this.spawnTimer = 1.5;
     }
 
-    update(dt, desilConfig, isChaserActive = false, status = null) {
-        // Jika efek Sedekah Subuh (30 detik bebas obstacle) sedang aktif, kosongkan rintangan!
+    update(dt, desilConfig, isChaserActive = false, status = null, zoneConfig = CONFIG.ZONES.ZONA_1) {
         if (status && status.noObstacleTimer > 0) {
             this.obstacles = [];
             return;
         }
 
+        const effectiveSpeed = desilConfig.obsSpeed * zoneConfig.speedMult;
         this.spawnTimer -= dt;
 
         if (this.spawnTimer <= 0) {
-            this.spawnObstacle(desilConfig.obsSpeed, isChaserActive, status);
-            this.spawnTimer = this.getRandomSpawnInterval(desilConfig.spawnMin, desilConfig.spawnMax);
+            this.spawnObstacle(effectiveSpeed, isChaserActive, status, zoneConfig);
+            const min = desilConfig.spawnMin * zoneConfig.spawnRateMult;
+            const max = desilConfig.spawnMax * zoneConfig.spawnRateMult;
+            this.spawnTimer = this.getRandomSpawnInterval(min, max);
         }
 
         for (let i = this.obstacles.length - 1; i >= 0; i--) {
             const obs = this.obstacles[i];
             if (!obs.isParried) {
-                obs.speed = desilConfig.obsSpeed;
+                obs.speed = effectiveSpeed;
             }
             obs.update(dt);
 
@@ -33,7 +35,7 @@ export class ObstacleSpawner {
                 if (obs.shotCooldown <= 0) {
                     obs.shotsFired++;
                     obs.shotCooldown = 0.42;
-                    const waterJet = new Obstacle('WATER_JET', desilConfig.obsSpeed);
+                    const waterJet = new Obstacle('WATER_JET', effectiveSpeed);
                     waterJet.x = obs.x - waterJet.width;
                     this.obstacles.push(waterJet);
                 }
@@ -45,12 +47,10 @@ export class ObstacleSpawner {
         }
     }
 
-    // Mengambil daftar Musibah yang masih valid (belum pernah kena & sesuai status PHK)
     getAvailableMusibah(status) {
         if (!status) return [];
         const allMusibah = Object.values(CONFIG.MUSIBAH.TYPES);
 
-        // Jangan duplikasi Musibah yang sedang melayang di layar
         const activeMusibahIds = new Set(
             this.obstacles.filter(o => o.type === 'MUSIBAH' && o.musibahConfig).map(o => o.musibahConfig.id)
         );
@@ -58,13 +58,12 @@ export class ObstacleSpawner {
         return allMusibah.filter(m => {
             if (activeMusibahIds.has(m.id)) return false;
             if (m.once && status.triggeredMusibah.has(m.id)) return false;
-            if (m.id === 'PHK' && status.isPHK) return false; // Kalau sudah PHK, jangan di-PHK lagi
+            if (m.id === 'PHK' && status.isPHK) return false;
             return true;
         });
     }
 
-    spawnObstacle(speed, isChaserActive, status) {
-        // Cek peluang munculnya Musibah
+    spawnObstacle(speed, isChaserActive, status, zoneConfig) {
         const availableMusibah = this.getAvailableMusibah(status);
         if (availableMusibah.length > 0 && Math.random() < CONFIG.MUSIBAH.CHANCE_ON_SPAWN) {
             const chosenMusibah = availableMusibah[Math.floor(Math.random() * availableMusibah.length)];
@@ -77,13 +76,13 @@ export class ObstacleSpawner {
 
         if (!isChaserActive && rand > 0.88) {
             type = 'TAX_OFFICER';
-        } else if (!isChaserActive && rand > 0.78) {
+        } else if (!isChaserActive && !zoneConfig.noParkir && rand > 0.78) {
             type = 'PARKIR';
         } else if (!isChaserActive && rand > 0.70) {
             type = 'PUNGLI';
         } else if (rand > 0.55) {
             type = 'WATER_TRUCK';
-        } else if (rand > 0.40) {
+        } else if (!zoneConfig.noLowPortal && rand > 0.40) {
             type = 'LOW_PORTAL';
         } else if (rand > 0.26) {
             type = 'TEAR_GAS';

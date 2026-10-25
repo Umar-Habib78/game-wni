@@ -3,6 +3,7 @@ import { initAssets, playSound } from '../Assets.js';
 import { InputHandler } from './InputHandler.js';
 import { ScoreManager } from './ScoreManager.js';
 import { StatusManager } from './StatusManager.js';
+import { StageManager } from './StageManager.js';
 import { FloatingTextManager } from './FloatingTextManager.js';
 import { MenuManager } from './MenuManager.js';
 import { Player } from '../entities/Player.js';
@@ -19,11 +20,12 @@ export class Game {
         initAssets();
 
         this.selectedAvatar = CONFIG.AVATARS[0];
-        this.isPausedInMenu = true; // Mulai di Home Menu terlebih dahulu
+        this.isPausedInMenu = true;
 
         this.input = new InputHandler();
         this.scoreManager = new ScoreManager();
         this.status = new StatusManager(this.selectedAvatar);
+        this.stageManager = new StageManager();
         this.floatingTexts = new FloatingTextManager();
         this.player = new Player();
         this.spawner = new ObstacleSpawner();
@@ -61,7 +63,7 @@ export class Game {
     startNewRun(avatarConfig = this.selectedAvatar) {
         this.selectedAvatar = avatarConfig;
         this.player = new Player();
-        CONFIG.PLAYER.COLOR = avatarConfig.color; // Warna karakter mengikuti Avatar
+        CONFIG.PLAYER.COLOR = avatarConfig.color;
         this.spawner.reset();
         this.coinSpawner.reset();
         this.powerUpSpawner.reset();
@@ -69,6 +71,7 @@ export class Game {
         this.floatingTexts.reset();
         this.scoreManager = new ScoreManager();
         this.status = new StatusManager(avatarConfig);
+        this.stageManager.initForDesil(avatarConfig.desil);
         this.isGameOver = false;
         this.isPausedInMenu = false;
     }
@@ -96,12 +99,16 @@ export class Game {
             return;
         }
 
+        const prevDesil = this.status.currentDesil;
         const desilCfg = this.status.getDesilConfig();
+        const zoneCfg = this.stageManager.getZoneConfig();
+        const effectiveSpeed = desilCfg.obsSpeed * zoneCfg.speedMult;
 
         this.player.update(dt, this.input);
-        this.spawner.update(dt, desilCfg, this.taxChaser.active, this.status);
-        this.coinSpawner.update(dt, desilCfg.obsSpeed);
-        this.powerUpSpawner.update(dt, desilCfg.obsSpeed, this.status, this.taxChaser.active);
+        this.stageManager.update(dt, desilCfg.obsSpeed, this.status, this.floatingTexts, this.player, () => this.checkGameOver());
+        this.spawner.update(dt, desilCfg, this.taxChaser.active, this.status, zoneCfg);
+        this.coinSpawner.update(dt, effectiveSpeed, zoneCfg.coinRateMult);
+        this.powerUpSpawner.update(dt, effectiveSpeed, this.status, this.taxChaser.active);
         
         this.status.update(dt, () => {
             this.spawnFloatingText(this.player.x, this.player.y - 25, '🏦 ASET DISITA: -Rp 500.000', '#ff5252');
@@ -113,7 +120,6 @@ export class Game {
         this.taxChaser.update(
             dt,
             (caughtMode) => {
-                // Jika tertangkap POLISI (Bintang 5) -> Langsung Dipenjara (Instant Game Over)!
                 if (caughtMode === 'POLICE') {
                     this.isGameOver = true;
                     this.deathReason = '⛓️ DIPENJARA POLISI! (Tertangkap Saat Bintang 5)';
@@ -128,7 +134,6 @@ export class Game {
             },
             (escapedMode) => {
                 if (escapedMode === 'POLICE') {
-                    // Berhasil lolos dari kejaran Polisi -> Reset Bintang jadi 0!
                     this.status.resetStars();
                     this.status.showNotification('😎 LOLOS DARI KEJARAN POLISI! Status Buronan Bersih (0 ⭐)!', 3.5);
                     this.spawnFloatingText(this.player.x, this.player.y - 20, 'LOLOS POLISI! ⭐0', '#2ed573');
@@ -139,6 +144,7 @@ export class Game {
             }
         );
 
+        // Update Kalender & Trigger Pergantian Bulan (Gajian + Rotasi Zona Tempat Opsi C)
         this.scoreManager.update(dt, this.status.currentDesil, () => {
             const paid = this.status.triggerMonthlyPayday();
             if (paid) {
@@ -146,9 +152,15 @@ export class Game {
             } else {
                 this.spawnFloatingText(this.player.x, this.player.y - 30, 'GAJI Rp 0 (PHK)! 😭', '#ff5252');
             }
+            this.stageManager.onNewMonth(this.status.currentDesil, this.status, this.floatingTexts, this.player);
         });
 
         this.checkCollisions(desilCfg);
+
+        // Jika Desil berubah (naik karena Uang/Bansos atau turun karena Musibah), trigger pindah Zona Tempat!
+        if (this.status.currentDesil !== prevDesil) {
+            this.stageManager.onDesilChanged(this.status.currentDesil, this.status, this.floatingTexts, this.player);
+        }
     }
 
     spawnFloatingText(x, y, text, color) {
@@ -208,12 +220,10 @@ export class Game {
                 continue;
             }
 
-            // Cek Melewati Pajak / Kang Parkir / Pungli
             if (['TAX_OFFICER', 'PARKIR', 'PUNGLI'].includes(obs.type) && !obs.taxHandled) {
                 if (obs.x + obs.width < pBox.x) {
                     obs.taxHandled = true;
                     if (obs.type === 'TAX_OFFICER') {
-                        // POIN 3: Kabur dari Dirjen Pajak menambah +1 Bintang Polisi!
                         const reached5 = this.status.addStar(1, 'Ngemplang Pajak!');
                         if (reached5) {
                             this.taxChaser.startChase('POLICE');
@@ -295,8 +305,8 @@ export class Game {
         if (this.status.checkDeathOrRevive()) {
             this.isGameOver = true;
             this.deathReason = this.status.hp <= 0 
-                ? 'FISIK TUMBANG (Kebanyakan Beban Hidup & Kurang Gizi)' 
-                : 'KENA MENTAL (Stres Berat Menghadapi Realita WNI)';
+                ? 'FISIK TUMBANG (Kebanyakan Beban Hidup / ISPA Polusi)' 
+                : 'KENA MENTAL (Stres Berat Menghadapi Realita & Macet WNI)';
             playSound('SFX_GAMEOVER');
         }
     }
@@ -304,19 +314,21 @@ export class Game {
     draw() {
         this.ctx.clearRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
 
-        this.ctx.fillStyle = '#2f3640';
-        this.ctx.fillRect(0, CONFIG.GROUND_Y, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT - CONFIG.GROUND_Y);
-        this.ctx.fillStyle = '#00d2d3';
-        this.ctx.fillRect(0, CONFIG.GROUND_Y, CONFIG.CANVAS_WIDTH, 4);
+        // 1. Gambar Background & Jalanan sesuai Zona Tempat Aktif
+        this.stageManager.drawBackground(this.ctx);
 
+        // 2. Gambar Entities
         this.coinSpawner.draw(this.ctx);
         this.powerUpSpawner.draw(this.ctx);
         this.taxChaser.draw(this.ctx, this.player.x);
         this.player.draw(this.ctx);
         this.spawner.draw(this.ctx);
+
+        // 3. Gambar Kabut Asap (Jika sedang di Zona 3: Kabut Asap)
+        this.stageManager.drawForegroundOverlay(this.ctx);
+
         this.floatingTexts.draw(this.ctx);
 
-        // Mode Debug Hitbox jika diaktifkan di menu Setting
         if (CONFIG.SETTINGS.showHitbox) {
             const pBox = this.player.getHitbox();
             this.ctx.strokeStyle = '#2ed573';
@@ -364,6 +376,8 @@ export class Game {
     }
 
     drawHUD() {
+        const zCfg = this.stageManager.getZoneConfig();
+
         this.ctx.fillStyle = 'rgba(18, 18, 18, 0.85)';
         this.ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, 118);
         this.ctx.fillStyle = '#353b48';
@@ -387,19 +401,23 @@ export class Game {
         this.ctx.font = 'bold 12px Courier New';
         this.ctx.fillText(`Avatar: ${this.selectedAvatar.name} | Efek: ${badges.length > 0 ? badges.join(' ') : 'Normal'}`, 25, 92);
 
-        // Tengah Atas: Judul, Credit, & BINTANG POLISI (WANTED LEVEL)
+        // Tengah Atas: Judul, Credit, Bintang Polisi, & Nama Zona Tempat
         this.ctx.textAlign = 'center';
         this.ctx.fillStyle = '#feca57';
         this.ctx.font = 'bold 18px Courier New';
-        this.ctx.fillText(CONFIG.CREDITS.TITLE, CONFIG.CANVAS_WIDTH / 2, 28);
+        this.ctx.fillText(CONFIG.CREDITS.TITLE, CONFIG.CANVAS_WIDTH / 2, 26);
 
         this.ctx.fillStyle = '#ced6e0';
         this.ctx.font = '11px Courier New';
-        this.ctx.fillText(CONFIG.CREDITS.AUTHOR, CONFIG.CANVAS_WIDTH / 2, 45);
+        this.ctx.fillText(CONFIG.CREDITS.AUTHOR, CONFIG.CANVAS_WIDTH / 2, 42);
 
         this.ctx.fillStyle = this.status.stars >= 4 ? '#ff5252' : '#feca57';
-        this.ctx.font = 'bold 18px Courier New';
-        this.ctx.fillText(`Wanted: ${this.status.getStarString()}`, CONFIG.CANVAS_WIDTH / 2, 75);
+        this.ctx.font = 'bold 17px Courier New';
+        this.ctx.fillText(`Wanted: ${this.status.getStarString()}`, CONFIG.CANVAS_WIDTH / 2, 68);
+
+        this.ctx.fillStyle = '#00d2d3';
+        this.ctx.font = 'bold 13px Courier New';
+        this.ctx.fillText(`🗺️ Lokasi: ${zCfg.name}`, CONFIG.CANVAS_WIDTH / 2, 92);
 
         // Kanan Atas: Tanggal, Uang, Desil
         this.ctx.textAlign = 'right';
@@ -427,8 +445,8 @@ export class Game {
 
             this.ctx.textAlign = 'center';
             this.ctx.fillStyle = '#feca57';
-            this.ctx.font = 'bold 16px Courier New';
-            this.ctx.fillText(this.status.notificationText, CONFIG.CANVAS_WIDTH / 2, 149);
+            this.ctx.font = 'bold 15px Courier New';
+            this.ctx.fillText(this.status.notificationText, CONFIG.CANVAS_WIDTH / 2, 148);
         }
 
         this.ctx.textAlign = 'left';

@@ -14,7 +14,94 @@ export const CONFIG = {
         showHitbox: false
     },
 
-    // DAFTAR 10 AVATAR (FILTER DESIL 1 SAMPAI 10) DENGAN BUFF & STAT BERBEDA
+    STAGE: {
+        MONTHS_PER_ROTATION: 2 // Berganti zona setiap 2 bulan sekali (atau saat naik/turun Desil)
+    },
+
+    // 4 ZONA TEMPAT & INFRASTRUKTUR INDONESIA
+    ZONES: {
+        ZONA_1: {
+            id: 'ZONA_1',
+            name: 'Jalan Berlubang & Kabel Semrawut',
+            desc: 'Kondisi standar jalanan pemukiman WNI',
+            minDesil: 1,
+            speedMult: 1.0,
+            spawnRateMult: 1.0,
+            coinRateMult: 1.0,
+            hpDrainPerTick: 0,
+            mentalDrainPerTick: 0,
+            hasFog: false,
+            noParkir: false,
+            noLowPortal: false,
+            tollMultiplier: 0,
+            skyTop: '#1e272e',
+            skyBottom: '#2f3640',
+            groundColor: '#353b48',
+            roadLineColor: '#00d2d3',
+            bgAsset: 'BG_ZONA_1'
+        },
+        ZONA_2: {
+            id: 'ZONA_2',
+            name: 'Kemacetan Parah Ibu Kota',
+            desc: 'Lari melambat 15%, rintangan rapat, & stres klakson (-1 MH/3dtk)',
+            minDesil: 2,
+            speedMult: 0.85,
+            spawnRateMult: 0.78, // Rintangan muncul lebih rapat karena macet!
+            coinRateMult: 1.0,
+            hpDrainPerTick: 0,
+            mentalDrainPerTick: 1,
+            hasFog: false,
+            noParkir: false,
+            noLowPortal: false,
+            tollMultiplier: 0,
+            skyTop: '#4a1c40',
+            skyBottom: '#c44536',
+            groundColor: '#2d3436',
+            roadLineColor: '#feca57',
+            bgAsset: 'BG_ZONA_2'
+        },
+        ZONA_3: {
+            id: 'ZONA_3',
+            name: 'Kabut Asap Lahan & Polusi Industri',
+            desc: 'Jarak pandang pendek tertutup kabut asap & sesak ISPA (-1 HP/3dtk)',
+            minDesil: 3,
+            speedMult: 1.0,
+            spawnRateMult: 1.0,
+            coinRateMult: 1.1,
+            hpDrainPerTick: 1,
+            mentalDrainPerTick: 0,
+            hasFog: true, // Memunculkan kabut tebal di sisi kanan layar
+            noParkir: false,
+            noLowPortal: false,
+            tollMultiplier: 0,
+            skyTop: '#57606f',
+            skyBottom: '#a4b0be',
+            groundColor: '#3d3d3d',
+            roadLineColor: '#ff7f50',
+            bgAsset: 'BG_ZONA_3'
+        },
+        ZONA_4: {
+            id: 'ZONA_4',
+            name: 'Jalan Tol Trans-Jawa / Sumatera',
+            desc: 'Potong Tarif E-Toll! Kecepatan +25%, Koin Deras, Bebas Kang Parkir & Kabel!',
+            minDesil: 4,
+            speedMult: 1.25,
+            spawnRateMult: 0.9,
+            coinRateMult: 0.55, // Koin muncul hampir 2x lebih cepat/banyak!
+            hpDrainPerTick: 0,
+            mentalDrainPerTick: 0,
+            hasFog: false,
+            noParkir: true,     // Tidak ada Kang Parkir di Jalan Tol
+            noLowPortal: true,  // Tidak ada Kabel Semrawut di Jalan Tol
+            tollMultiplier: 5,  // Tarif masuk gerbang tol = 5x nilai koin Desil
+            skyTop: '#0c2461',
+            skyBottom: '#1e3799',
+            groundColor: '#1e272e',
+            roadLineColor: '#2ed573',
+            bgAsset: 'BG_ZONA_4'
+        }
+    },
+
     AVATARS: [
         { id: 'AV_D1',  desil: 1,  tier: 'LOW',  name: 'Pejuang Receh',     color: '#00d2d3', hp: 100, mental: 100, salaryMult: 1.0, incomeMult: 1.0, desc: 'Stat seimbang (HP 100, MH 100). Mulai dari nol di Desil 1.' },
         { id: 'AV_D2',  desil: 2,  tier: 'LOW',  name: 'Kurir Paket Kilat', color: '#ff9f43', hp: 130, mental: 90,  salaryMult: 1.0, incomeMult: 1.1, desc: 'Fisik tahan banting (HP 130), uang +10%, mulai di Desil 2.' },
@@ -50,7 +137,7 @@ export const CONFIG = {
         TAX_RETREAT_SPEED: 24,
         PARKIR_RETREAT_SPEED: 8,
         PUNGLI_RETREAT_SPEED: 12,
-        POLICE_RETREAT_SPEED: 10,   // Polisi mengejar ketat (Bintang 5)!
+        POLICE_RETREAT_SPEED: 10,
         HIT_PENALTY_GAIN: 55,
         PARRY_PENALTY_GAIN: 45
     },

@@ -7,13 +7,13 @@ export class CoinSpawner {
         this.spawnTimer = 1.0;
     }
 
-    update(dt, currentSpeed) {
+    update(dt, currentSpeed, coinRateMult = 1.0) {
         this.spawnTimer -= dt;
 
         if (this.spawnTimer <= 0) {
             this.spawnCoinGroup(currentSpeed);
-            const min = CONFIG.COIN.SPAWN_MIN_TIME;
-            const max = CONFIG.COIN.SPAWN_MAX_TIME;
+            const min = CONFIG.COIN.SPAWN_MIN_TIME * coinRateMult;
+            const max = CONFIG.COIN.SPAWN_MAX_TIME * coinRateMult;
             this.spawnTimer = Math.random() * (max - min) + min;
         }
 
