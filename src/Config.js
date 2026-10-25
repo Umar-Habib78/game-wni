@@ -7,6 +7,26 @@ export const CONFIG = {
         TITLE: 'WNI: FAR FROM SEJAHTERA',
         AUTHOR: 'Created by Septian Eko Prasetyo, S.Pd., M.Eng. | Modified by [Nama Kamu - NIM]'
     },
+
+    SETTINGS: {
+        audioEnabled: true,
+        showFloatingText: true,
+        showHitbox: false
+    },
+
+    // DAFTAR 10 AVATAR (FILTER DESIL 1 SAMPAI 10) DENGAN BUFF & STAT BERBEDA
+    AVATARS: [
+        { id: 'AV_D1',  desil: 1,  tier: 'LOW',  name: 'Pejuang Receh',     color: '#00d2d3', hp: 100, mental: 100, salaryMult: 1.0, incomeMult: 1.0, desc: 'Stat seimbang (HP 100, MH 100). Mulai dari nol di Desil 1.' },
+        { id: 'AV_D2',  desil: 2,  tier: 'LOW',  name: 'Kurir Paket Kilat', color: '#ff9f43', hp: 130, mental: 90,  salaryMult: 1.0, incomeMult: 1.1, desc: 'Fisik tahan banting (HP 130), uang +10%, mulai di Desil 2.' },
+        { id: 'AV_D3',  desil: 3,  tier: 'LOW',  name: 'Guru Honorer',      color: '#54a0ff', hp: 90,  mental: 140, salaryMult: 0.8, incomeMult: 1.0, desc: 'Mental baja penuh kesabaran (MH 140), mulai di Desil 3.' },
+        { id: 'AV_D4',  desil: 4,  tier: 'LOW',  name: 'Admin Slot/Olshop', color: '#ff6b6b', hp: 85,  mental: 85,  salaryMult: 1.2, incomeMult: 1.25,desc: 'Cuan kencang (Uang +25%), tapi fisik & mental agak rapuh.' },
+        { id: 'AV_D5',  desil: 5,  tier: 'MID',  name: 'Budak Korporat',    color: '#a55eea', hp: 90,  mental: 75,  salaryMult: 1.5, incomeMult: 1.2, desc: 'Gaji bulanan 1.5x lipat! Tapi rawan kena mental (MH 75).' },
+        { id: 'AV_D6',  desil: 6,  tier: 'MID',  name: 'PNS Golongan III',  color: '#d2dae2', hp: 110, mental: 120, salaryMult: 1.3, incomeMult: 1.0, desc: 'Hidup stabil & santai (HP 110, MH 120, Gaji 1.3x).' },
+        { id: 'AV_D7',  desil: 7,  tier: 'MID',  name: 'Juragan Kontrakan', color: '#2ed573', hp: 120, mental: 110, salaryMult: 1.4, incomeMult: 1.3, desc: 'Passive income deras (Gaji 1.4x, Uang +30%).' },
+        { id: 'AV_D8',  desil: 8,  tier: 'HIGH', name: 'Influencer FOMO',   color: '#ff9ff3', hp: 100, mental: 65,  salaryMult: 1.5, incomeMult: 1.6, desc: 'Sekali endorse langsung cair (Uang +60%), tapi MH tipis (65).' },
+        { id: 'AV_D9',  desil: 9,  tier: 'HIGH', name: 'Komisaris BUMN',    color: '#eab543', hp: 140, mental: 130, salaryMult: 2.0, incomeMult: 1.5, desc: 'Gaji 2x lipat & fasilitas mewah (HP 140, MH 130).' },
+        { id: 'AV_D10', desil: 10, tier: 'HIGH', name: 'Sultan Oligarki',   color: '#ff3f34', hp: 150, mental: 150, salaryMult: 2.5, incomeMult: 2.0, desc: 'Kasta tertinggi Desil 10! Tantangan kecepatan maksimal sejak detik pertama!' }
+    ],
     
     PLAYER: {
         START_X: 220,
@@ -30,6 +50,7 @@ export const CONFIG = {
         TAX_RETREAT_SPEED: 24,
         PARKIR_RETREAT_SPEED: 8,
         PUNGLI_RETREAT_SPEED: 12,
+        POLICE_RETREAT_SPEED: 10,   // Polisi mengejar ketat (Bintang 5)!
         HIT_PENALTY_GAIN: 55,
         PARRY_PENALTY_GAIN: 45
     },
@@ -43,9 +64,8 @@ export const CONFIG = {
         '"Masih ngontrak ya?"'
     ],
 
-    // 5 MUSIBAH (Melayang di Tengah: Harus Lompat Tinggi atau Menunduk! Semua bikin Turun Desil)
     MUSIBAH: {
-        CHANCE_ON_SPAWN: 0.16, // 16% peluang rintangan yang muncul adalah Musibah
+        CHANCE_ON_SPAWN: 0.16,
         TYPES: {
             AYAH_MENINGGAL: { id: 'AYAH_MENINGGAL', label: '🪦 Ayah Meninggal (-50 MaxHP & -Desil)',   color: '#2c2c54', once: true },
             IBU_MENINGGAL:  { id: 'IBU_MENINGGAL',  label: '🪦 Ibu Meninggal (-50 MaxMH & -Desil)',    color: '#474787', once: true },
@@ -60,19 +80,17 @@ export const CONFIG = {
         SPAWN_MIN_TIME: 4.2,
         SPAWN_MAX_TIME: 7.8,
         TYPES: {
-            // Item Reguler (Positif, Hybrid, Negatif)
             NASI:     { id: 'NASI',     category: 'REGULAR', label: '🍱 Nasi Padang',     hp: 25,  mental: 0,   coinMult: 0,  color: '#ff6b6b', asset: 'PU_NASI',    weight: 20 },
             KOPI:     { id: 'KOPI',     category: 'REGULAR', label: '☕ Kopi Sachet',     hp: 15,  mental: 0,   coinMult: 0,  color: '#cd6133', asset: 'PU_KOPI',    weight: 22 },
             HEALING:  { id: 'HEALING',  category: 'REGULAR', label: '🏖️ Healing',         hp: 0,   mental: 20,  coinMult: 0,  color: '#48dbfb', asset: 'PU_HEALING', weight: 16 },
             CUTI:     { id: 'CUTI',     category: 'REGULAR', label: '🛌 Cuti ACC',        hp: 0,   mental: 35,  coinMult: 0,  color: '#1dd1a1', asset: 'PU_CUTI',    weight: 12 },
-            BANSOS:   { id: 'BANSOS',   category: 'REGULAR', label: '📦 BANSOS!',         hp: 0,   mental: 0,   coinMult: 0,  color: '#feca57', asset: 'PU_BANSOS',  weight: 6  },
+            BANSOS:   { id: 'BANSOS',   category: 'REGULAR', label: '📦 BANSOS!',         hp: 0,   mental: 0,   coinMult: 0,  color: '#feca57', asset: 'PU_BANSOS',  weight: 7  },
             AMPLOP:   { id: 'AMPLOP',   category: 'REGULAR', label: '✉️ Amplop Cair',     hp: 0,   mental: 0,   coinMult: 10, color: '#2ed573', asset: 'PU_BANSOS',  weight: 15 },
             LEMBUR:   { id: 'LEMBUR',   category: 'REGULAR', label: '💼 Lemburan',        hp: -15, mental: -15, coinMult: 25, color: '#ff9f43', asset: 'PU_KOPI',    weight: 13 },
             GORENGAN: { id: 'GORENGAN', category: 'REGULAR', label: '☠️ Gorengan Limbah', hp: -15, mental: 0,   coinMult: 0,  color: '#576574', asset: 'PU_NASI',    weight: 10 },
             FOMO:     { id: 'FOMO',     category: 'REGULAR', label: '📱 Scroll FOMO',     hp: 0,   mental: -20, coinMult: 0,  color: '#ee5253', asset: 'PU_HEALING', weight: 10 },
             KUOTA:    { id: 'KUOTA',    category: 'REGULAR', label: '🌐 Kuota Habis',     hp: 0,   mental: -5,  coinMult: -8, color: '#8395a7', asset: 'PU_CUTI',    weight: 10 },
 
-            // 5 TAKDIR / PLOT ARMOR (Muncul sebagai Item Emas Spesial)
             DOA_ORTU:       { id: 'DOA_ORTU',       category: 'TAKDIR', once: true,  label: '🤲 TAKDIR: Doa Orang Tua',  color: '#ffffff', asset: 'PU_TAKDIR', weight: 6 },
             ORANG_DALAM:    { id: 'ORANG_DALAM',    category: 'TAKDIR', once: true,  label: '🤝 TAKDIR: Orang Dalam',    color: '#feca57', asset: 'PU_TAKDIR', weight: 6 },
             SEDEKAH_SUBUH:  { id: 'SEDEKAH_SUBUH',  category: 'TAKDIR', once: true,  label: '✨ TAKDIR: Sedekah Subuh',  color: '#00d2d3', asset: 'PU_TAKDIR', weight: 5 },

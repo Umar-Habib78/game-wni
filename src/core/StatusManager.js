@@ -2,52 +2,84 @@ import { CONFIG } from '../Config.js';
 import { playSound } from '../Assets.js';
 
 export class StatusManager {
-    constructor() {
-        this.maxHp = CONFIG.STATUS.MAX_HP;
-        this.maxMental = CONFIG.STATUS.MAX_MENTAL;
+    constructor(avatarConfig = CONFIG.AVATARS[0]) {
+        this.avatar = avatarConfig;
+        this.maxHp = avatarConfig.hp;
+        this.maxMental = avatarConfig.mental;
         this.hp = this.maxHp;
         this.mentalHealth = this.maxMental;
-        this.rupiah = CONFIG.STATUS.START_RUPIAH;
-        this.currentDesil = 1;
+
+        // Langsung loncat ke Desil & saldo minimal sesuai Avatar yang dipilih!
+        this.currentDesil = avatarConfig.desil;
+        this.rupiah = CONFIG.DESIL_TABLE[this.currentDesil].minRupiah;
         
+        // Sistem Bintang Polisi (0 - 5)
+        this.stars = 0;
+        this.maxStars = 5;
+
         this.notificationText = '';
         this.notificationTimer = 0;
 
-        // Pelacak Musibah & Takdir yang hanya bisa muncul 1x seumur hidup
         this.triggeredMusibah = new Set();
         this.triggeredTakdir = new Set();
 
-        // State Permanen & Dinamis
         this.ayahMeninggal = false;
         this.ibuMeninggal = false;
-        this.sengketaTanah = false;     // Uang didapat -50%
-        this.asetDisita = false;        // -500k tiap 10 detik
+        this.sengketaTanah = false;
+        this.asetDisita = false;
         this.asetDisitaTimer = 0;
 
-        this.isPHK = false;             // Jika true: tidak dapat gaji bulanan, tapi membuka Takdir Keterima Kerja
-        this.salaryMultiplier = 1;      // Naik 2x lipat saat dapat Takdir Keterima Kerja
+        this.isPHK = false;
+        this.salaryMultiplier = avatarConfig.salaryMult;
+        this.baseIncomeMultiplier = avatarConfig.incomeMult;
 
-        // State Takdir (Plot Armor)
-        this.sedekahSubuhDone = false;  // Max HP/MH 2x lipat & uang didapat 2x lipat permanen
-        this.noObstacleTimer = 0;       // Hapus semua obstacle selama 30 detik (Sedekah Subuh)
-        this.immuneTimer = 0;           // Imun 30 detik (Doa Orang Tua)
-        this.hasRevive = false;         // Bangkit 1x saat mati (Doa Orang Tua)
-        this.verbalToMoney = false;     // Kebal verbal permanen & jadi duit (Menang Lomba)
+        this.sedekahSubuhDone = false;
+        this.noObstacleTimer = 0;
+        this.immuneTimer = 0;
+        this.hasRevive = false;
+        this.verbalToMoney = false;
     }
 
     getDesilConfig() {
         return CONFIG.DESIL_TABLE[this.currentDesil];
     }
 
-    // Menghitung pengali perolehan uang (Gabungan Sengketa Tanah -50% dan Sedekah Subuh 2x)
+    // Tambah Bintang Polisi (Return true jika mencapai Bintang 5!)
+    addStar(amount = 1, reason = '') {
+        this.stars = Math.min(this.maxStars, this.stars + amount);
+        if (this.stars >= this.maxStars) {
+            this.showNotification(`🚓 BINTANG 5 PENUH! (${reason}) POLISI MENGEJARMU! JANGAN SAMPAI TERTANGKAP!`, 4.0);
+            return true;
+        } else {
+            this.showNotification(`⭐ BINTANG NAIK (${this.stars}/5): ${reason}`, 2.5);
+            return false;
+        }
+    }
+
+    // Kurangi Bintang saat Patuh Bayar Pajak
+    reduceStar(amount = 1) {
+        if (this.stars > 0) {
+            this.stars = Math.max(0, this.stars - amount);
+            return true;
+        }
+        return false;
+    }
+
+    resetStars() {
+        this.stars = 0;
+    }
+
+    getStarString() {
+        return '⭐'.repeat(this.stars) + '☆'.repeat(this.maxStars - this.stars);
+    }
+
     getIncomeMultiplier() {
-        let mult = 1.0;
+        let mult = this.baseIncomeMultiplier;
         if (this.sengketaTanah) mult *= 0.5;
         if (this.sedekahSubuhDone) mult *= 2.0;
         return mult;
     }
 
-    // Digunakan untuk semua pemasukan uang (Koin, Gaji, Amplop, Lembur, Verbal->Duit)
     earnRupiah(baseAmount) {
         const finalAmount = Math.floor(baseAmount * this.getIncomeMultiplier());
         this.rupiah += finalAmount;
@@ -67,11 +99,9 @@ export class StatusManager {
         this.mentalHealth = Math.min(this.maxMental, this.mentalHealth + amount);
     }
 
-    // Fungsi Turun Desil akibat Musibah
     downgradeDesil() {
         if (this.currentDesil > 1) {
             this.currentDesil--;
-            // Jika saldo saat ini masih di atas syarat Desil lama, sesuaikan ke batas Desil baru agar tidak langsung naik lagi
             const nextMin = CONFIG.DESIL_TABLE[this.currentDesil + 1].minRupiah;
             if (this.rupiah >= nextMin) {
                 this.rupiah = CONFIG.DESIL_TABLE[this.currentDesil].minRupiah;
@@ -79,14 +109,12 @@ export class StatusManager {
         }
     }
 
-    // Eksekusi saat menabrak rintangan MUSIBAH
     applyMusibah(musibahCfg) {
         playSound('SFX_MUSIBAH');
         if (musibahCfg.once) {
             this.triggeredMusibah.add(musibahCfg.id);
         }
 
-        // Semua Musibah menurunkan 1 tingkat Desil!
         this.downgradeDesil();
 
         switch (musibahCfg.id) {
@@ -95,7 +123,7 @@ export class StatusManager {
                 const reduction = this.sedekahSubuhDone ? 100 : 50;
                 this.maxHp = Math.max(20, this.maxHp - reduction);
                 this.hp = Math.min(this.hp, this.maxHp);
-                this.showNotification(`🪦 MUSIBAH: Ayah Meninggal! (Max HP -${reduction} Permanen & Turun ke Desil ${this.currentDesil})`, 4.0);
+                this.showNotification(`🪦 MUSIBAH: Ayah Meninggal! (Max HP -${reduction} & Turun ke Desil ${this.currentDesil})`, 4.0);
                 break;
             }
             case 'IBU_MENINGGAL': {
@@ -103,18 +131,18 @@ export class StatusManager {
                 const reduction = this.sedekahSubuhDone ? 100 : 50;
                 this.maxMental = Math.max(20, this.maxMental - reduction);
                 this.mentalHealth = Math.min(this.mentalHealth, this.maxMental);
-                this.showNotification(`🪦 MUSIBAH: Ibu Meninggal! (Max Mental -${reduction} Permanen & Turun ke Desil ${this.currentDesil})`, 4.0);
+                this.showNotification(`🪦 MUSIBAH: Ibu Meninggal! (Max Mental -${reduction} & Turun ke Desil ${this.currentDesil})`, 4.0);
                 break;
             }
             case 'SENGKETA_TANAH':
                 this.sengketaTanah = true;
-                this.showNotification(`📜 MUSIBAH: Sengketa Tanah! (Perolehan Uang -50% Permanen & Turun ke Desil ${this.currentDesil})`, 4.0);
+                this.showNotification(`📜 MUSIBAH: Sengketa Tanah! (Perolehan Uang -50% & Turun ke Desil ${this.currentDesil})`, 4.0);
                 break;
 
             case 'ASET_DISITA':
                 this.asetDisita = true;
                 this.asetDisitaTimer = 0;
-                this.showNotification(`🏦 MUSIBAH: Aset Disita! (-Rp 500rb tiap 10 detik Permanen & Turun ke Desil ${this.currentDesil})`, 4.0);
+                this.showNotification(`🏦 MUSIBAH: Aset Disita! (-Rp 500rb/10dtk & Turun ke Desil ${this.currentDesil})`, 4.0);
                 break;
 
             case 'PHK':
@@ -124,7 +152,6 @@ export class StatusManager {
         }
     }
 
-    // Eksekusi saat mengambil item TAKDIR (Plot Armor)
     applyTakdir(typeConfig, gameRef) {
         playSound('SFX_TAKDIR');
         if (typeConfig.once) {
@@ -135,21 +162,21 @@ export class StatusManager {
             case 'DOA_ORTU':
                 this.immuneTimer = 30.0;
                 this.hasRevive = true;
-                this.showNotification('🤲 TAKDIR: Doa Orang Tua! (Imun 30 Detik + Bisa Bangkit 1x Saat Mati!)', 4.0);
+                this.showNotification('🤲 TAKDIR: Doa Orang Tua! (Imun 30 Detik + Bangkit 1x Saat Mati!)', 4.0);
                 return '🤲 IMUN 30s + REVIVE!';
 
             case 'ORANG_DALAM':
+                this.resetStars();
                 if (gameRef) {
                     gameRef.taxChaser.reset();
-                    // Bersihkan juga petugas pajak/parkir/pungli yang sedang ada di layar
                     gameRef.spawner.obstacles.forEach(o => {
                         if (['TAX_OFFICER', 'PARKIR', 'PUNGLI'].includes(o.type)) {
                             o.markedForDeletion = true;
                         }
                     });
                 }
-                this.showNotification('🤝 TAKDIR: Orang Dalam! (Semua Pengejar Pajak/Parkir/Pungli Dihapus!)', 3.5);
-                return '🤝 PENGEJAR DIHAPUS!';
+                this.showNotification('🤝 TAKDIR: Orang Dalam! (Semua Pengejar & Bintang Polisi Dihapus!)', 3.5);
+                return '🤝 BEBAS HUKUM!';
 
             case 'SEDEKAH_SUBUH':
                 this.sedekahSubuhDone = true;
@@ -161,18 +188,18 @@ export class StatusManager {
                 if (gameRef) {
                     gameRef.spawner.obstacles = [];
                 }
-                this.showNotification('✨ TAKDIR: Sedekah Subuh! (Max HP/MH 2x, Uang 2x Permanen, & Bebas Obstacle 30s!)', 4.5);
-                return '✨ MAX 2X & BEBAS OBS 30s!';
+                this.showNotification('✨ TAKDIR: Sedekah Subuh! (Max HP/MH 2x, Uang 2x, & Bebas Obstacle 30s!)', 4.5);
+                return '✨ MAX 2X & BEBAS OBS!';
 
             case 'MENANG_LOMBA':
                 this.verbalToMoney = true;
-                this.showNotification('🏆 TAKDIR: Menang Lomba! (Kebal Omongan Verbal Permanen & Berubah Jadi Duit!)', 4.0);
+                this.showNotification('🏆 TAKDIR: Menang Lomba! (Kebal Omongan Verbal Permanen & Jadi Duit!)', 4.0);
                 return '🏆 VERBAL JADI DUIT!';
 
             case 'KETERIMA_KERJA':
                 this.isPHK = false;
                 this.salaryMultiplier *= 2;
-                this.showNotification(`👔 TAKDIR: Keterima Kerja Baru! (Gaji Bulanan Aktif Lagi & Naik ${this.salaryMultiplier}x Lipat!)`, 4.0);
+                this.showNotification(`👔 TAKDIR: Keterima Kerja! (Gaji Aktif Lagi & Naik ${this.salaryMultiplier}x Lipat!)`, 4.0);
                 return `👔 GAJI ${this.salaryMultiplier}X LIPAT!`;
         }
         return typeConfig.label;
@@ -187,6 +214,8 @@ export class StatusManager {
 
         if (typeConfig.id === 'BANSOS') {
             playSound('SFX_BANSOS');
+            const desilBefore = this.currentDesil;
+
             if (this.currentDesil < 10) {
                 const targetDesil = this.currentDesil + 1;
                 const requiredMoney = CONFIG.DESIL_TABLE[targetDesil].minRupiah;
@@ -194,11 +223,19 @@ export class StatusManager {
                 this.rupiah += bonusCash;
                 this.currentDesil = targetDesil;
                 this.showNotification(`📦 BANSOS! +${this.formatRupiah(bonusCash)} & NAIK DESIL ${this.currentDesil}!`, 3.5);
-                return `BANSOS! +DESIL ${this.currentDesil}`;
             } else {
-                const earned = this.earnRupiah(3000000);
-                return `+${this.formatRupiah(earned)}`;
+                this.earnRupiah(5000000);
             }
+
+            // POIN 3: Ambil Bansos pas sudah Desil tinggi (Desil 8 atau 9) menambah +1 Bintang Polisi!
+            if (desilBefore === 8 || desilBefore === 9) {
+                const triggerPolice = this.addStar(1, `Korupsi Bansos di Desil ${desilBefore}!`);
+                if (triggerPolice && gameRef) {
+                    gameRef.taxChaser.startChase('POLICE');
+                }
+                return `📦 BANSOS ILEGAL! (+1 ⭐)`;
+            }
+            return `BANSOS! +DESIL ${this.currentDesil}`;
         }
 
         if (typeConfig.hp > 0) this.healHP(typeConfig.hp);
@@ -249,18 +286,21 @@ export class StatusManager {
         }
         const baseSalary = this.getDesilConfig().monthlySalary * this.salaryMultiplier;
         const finalSalary = this.earnRupiah(baseSalary);
-        this.showNotification(`💰 GAJIAN BULANAN (${this.salaryMultiplier}x): +${this.formatRupiah(finalSalary)}`, 2.5);
+        this.showNotification(`💰 GAJIAN BULANAN: +${this.formatRupiah(finalSalary)}`, 2.5);
         playSound('SFX_PAYDAY');
         return true;
     }
 
+    // POIN 4: Bayar Pajak normal meredakan -1 Bintang Polisi!
     payTax(multiplier = 1) {
         const baseTax = this.getDesilConfig().taxBase;
         const totalTax = baseTax * multiplier;
         this.spendRupiah(totalTax);
 
         if (multiplier === 1) {
-            this.showNotification(`🧾 PATUH PAJAK: -${this.formatRupiah(totalTax)}`, 2.0);
+            const starReduced = this.reduceStar(1);
+            const starNote = starReduced ? ` | Bintang Turun Jadi ${this.stars}⭐!` : '';
+            this.showNotification(`🧾 PATUH PAJAK: -${this.formatRupiah(totalTax)}${starNote}`, 2.5);
         } else {
             this.showNotification(`🚨 KETANGKEP DIRJEN PAJAK! DENDA ${multiplier}X: -${this.formatRupiah(totalTax)}`, 3.5);
             if (!this.isImmune()) this.mentalHealth = Math.max(0, this.mentalHealth - 10);
@@ -300,19 +340,18 @@ export class StatusManager {
         playSound('SFX_HIT');
     }
 
-    // Cek kematian + Mekanik Bangkit Kembali (Revive dari Doa Orang Tua)
     checkDeathOrRevive() {
         if (this.hp <= 0 || this.mentalHealth <= 0) {
             if (this.hasRevive) {
                 this.hasRevive = false;
                 this.hp = this.maxHp;
                 this.mentalHealth = this.maxMental;
-                this.immuneTimer = Math.max(this.immuneTimer, 5.0); // Tambah kebal 5 detik setelah bangkit
-                this.showNotification('🤲 BERKAH DOA ORANG TUA: Bangkit Kembali dari Keterpurukan! (HP & Mental Pulih 100%)', 4.0);
+                this.immuneTimer = Math.max(this.immuneTimer, 5.0);
+                this.showNotification('🤲 BERKAH DOA ORANG TUA: Bangkit Kembali! (HP & Mental Pulih 100%)', 4.0);
                 playSound('SFX_TAKDIR');
-                return false; // Batal mati!
+                return false;
             }
-            return true; // Benar-benar Game Over
+            return true;
         }
         return false;
     }
@@ -323,17 +362,10 @@ export class StatusManager {
     }
 
     update(dt, onAsetDisitaTick = null) {
-        if (this.notificationTimer > 0) {
-            this.notificationTimer -= dt;
-        }
-        if (this.immuneTimer > 0) {
-            this.immuneTimer = Math.max(0, this.immuneTimer - dt);
-        }
-        if (this.noObstacleTimer > 0) {
-            this.noObstacleTimer = Math.max(0, this.noObstacleTimer - dt);
-        }
+        if (this.notificationTimer > 0) this.notificationTimer -= dt;
+        if (this.immuneTimer > 0) this.immuneTimer = Math.max(0, this.immuneTimer - dt);
+        if (this.noObstacleTimer > 0) this.noObstacleTimer = Math.max(0, this.noObstacleTimer - dt);
 
-        // Efek Permanen Aset Disita: Potong Rp 500.000 setiap 10 detik
         if (this.asetDisita) {
             this.asetDisitaTimer += dt;
             if (this.asetDisitaTimer >= 10.0) {

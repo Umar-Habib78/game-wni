@@ -4,7 +4,7 @@ import { playSound } from '../Assets.js';
 export class TaxChaser {
     constructor() {
         this.active = false;
-        this.mode = 'TAX'; // 'TAX' | 'PARKIR' | 'PUNGLI'
+        this.mode = 'TAX'; // 'TAX' | 'PARKIR' | 'PUNGLI' | 'POLICE'
         this.distance = CONFIG.CHASER.START_DISTANCE;
         this.width = 52;
         this.height = 95;
@@ -13,22 +13,29 @@ export class TaxChaser {
     }
 
     startChase(mode = 'TAX') {
+        // Jika Polisi sedang mengejar (Bintang 5), jangan ditimpa oleh kejaran biasa
+        if (this.active && this.mode === 'POLICE' && mode !== 'POLICE') {
+            this.distance = Math.max(15, this.distance - 25);
+            return;
+        }
         this.active = true;
         this.mode = mode;
         this.distance = CONFIG.CHASER.START_DISTANCE;
         playSound('SFX_TAX_SIREN');
     }
 
+    // Makin dekat saat Player nabrak rintangan (Pajak, Pungli, & POLISI)
     onPlayerSlowed() {
         if (!this.active) return;
-        if (this.mode === 'TAX' || this.mode === 'PUNGLI') {
+        if (['TAX', 'PUNGLI', 'POLICE'].includes(this.mode)) {
             this.distance -= CONFIG.CHASER.HIT_PENALTY_GAIN;
         }
     }
 
+    // Makin dekat saat Player melakukan PARRY (Parkir, Pungli, & POLISI)
     onPlayerParried() {
         if (!this.active) return;
-        if (this.mode === 'PARKIR' || this.mode === 'PUNGLI') {
+        if (['PARKIR', 'PUNGLI', 'POLICE'].includes(this.mode)) {
             this.distance -= CONFIG.CHASER.PARRY_PENALTY_GAIN;
         }
     }
@@ -40,6 +47,7 @@ export class TaxChaser {
         let retreatSpeed = CONFIG.CHASER.TAX_RETREAT_SPEED;
         if (this.mode === 'PARKIR') retreatSpeed = CONFIG.CHASER.PARKIR_RETREAT_SPEED;
         if (this.mode === 'PUNGLI') retreatSpeed = CONFIG.CHASER.PUNGLI_RETREAT_SPEED;
+        if (this.mode === 'POLICE') retreatSpeed = CONFIG.CHASER.POLICE_RETREAT_SPEED;
 
         this.distance += retreatSpeed * dt;
 
@@ -71,6 +79,13 @@ export class TaxChaser {
         } else if (this.mode === 'PUNGLI') {
             bodyColor = '#5f27cd';
             alertText = '👮 PUNGLI MENGEJAR! (Jangan Nabrak & Jangan Parry!)';
+        } else if (this.mode === 'POLICE') {
+            bodyColor = '#1e3799';
+            alertText = '🚓 BINTANG 5! POLISI MENGEJAR! (Ketangkep = PENJARA / GAME OVER!)';
+            // Lampu sirine merah-biru berkedip di atas kepala Polisi
+            const isRed = Math.floor(this.sirenBlinkTimer * 12) % 2 === 0;
+            ctx.fillStyle = isRed ? '#ff3f34' : '#00d2d3';
+            ctx.fillRect(drawX + 8, this.y - 12, this.width - 16, 9);
         }
 
         ctx.fillStyle = bodyColor;
@@ -86,9 +101,9 @@ export class TaxChaser {
 
         const progress = Math.max(0, Math.min(1, this.distance / CONFIG.CHASER.SAFE_ESCAPE_DISTANCE));
         ctx.fillStyle = '#1e272e';
-        ctx.fillRect(drawX, this.y - 34, 120, 8);
+        ctx.fillRect(drawX, this.y - 34, 130, 8);
         ctx.fillStyle = progress > 0.6 ? '#2ed573' : '#ff5252';
-        ctx.fillRect(drawX, this.y - 34, 120 * progress, 8);
+        ctx.fillRect(drawX, this.y - 34, 130 * progress, 8);
     }
 
     reset() {

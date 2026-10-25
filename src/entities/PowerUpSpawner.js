@@ -33,22 +33,18 @@ export class PowerUpSpawner {
             if (activeIdsOnScreen.has(t.id)) return false;
 
             if (t.category === 'TAKDIR' && status) {
-                // 1. Jika once: true dan sudah pernah diambil, kunci selamanya
                 if (t.once && status.triggeredTakdir.has(t.id)) return false;
-
-                // 2. Doa Orang Tua TIDAK BISA MUNCUL jika kedua orang tua sudah meninggal!
                 if (t.id === 'DOA_ORTU' && status.ayahMeninggal && status.ibuMeninggal) return false;
-
-                // 3. Keterima Kerja HANYA MUNCUL kalau sedang kena PHK!
                 if (t.id === 'KETERIMA_KERJA' && !status.isPHK) return false;
-
-                // 4. Orang Dalam hanya muncul jika sedang dikejar Pajak/Parkir/Pungli
-                if (t.id === 'ORANG_DALAM' && !isChaserActive) return false;
+                if (t.id === 'ORANG_DALAM' && !isChaserActive && status.stars === 0) return false;
             }
             return true;
         }).map(t => {
             if (t.id === 'BANSOS') {
-                const dynamicWeight = currentDesil >= 8 ? 0 : Math.max(0.5, 14 - currentDesil * 1.8);
+                // Desil 1-7: menipis bertahap. Desil 8-9: bobot kecil (2.0) sebagai jebakan +1 Bintang Polisi! Desil 10: 0
+                let dynamicWeight = 0;
+                if (currentDesil <= 7) dynamicWeight = Math.max(2.5, 13 - currentDesil * 1.4);
+                else if (currentDesil === 8 || currentDesil === 9) dynamicWeight = 2.0;
                 return { ...t, weight: dynamicWeight };
             }
             return t;

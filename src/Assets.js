@@ -1,3 +1,5 @@
+import { CONFIG } from './Config.js';
+
 export const ASSET_LIST = {
     IMAGES: {
         PLAYER_RUN:    { useImage: false, src: './assets/img/player_run.png', imgObj: null },
@@ -54,6 +56,7 @@ export function initAssets() {
 }
 
 export function playSound(audioKey) {
+    if (!CONFIG.SETTINGS.audioEnabled) return;
     const item = ASSET_LIST.AUDIO[audioKey];
     if (item && item.useAudio && item.audioObj) {
         item.audioObj.currentTime = 0;
