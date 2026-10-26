@@ -18,6 +18,35 @@ export const CONFIG = {
         MONTHS_PER_ROTATION: 2
     },
 
+    // KONFIGURASI 3 ENDING SATIR (DARI VIDEO & TEKS)
+    ENDINGS: {
+        EXODUS_MONEY_REQ: 100000000000, // Rp 100 Miliar untuk Ending 1 (Pindah Warga Negara)
+        BACK_TO_NATURE_TIME: 600,       // 600 detik (10 menit) untuk Ending 2 (Back to Nature)
+        TYPES: {
+            ENDING_1: {
+                id: 'ENDING_1',
+                title: '🏆 ENDING 1: EKSODUS OLIGARKI (PINDAH WARGA NEGARA)',
+                visualDesc: '🚁 Helikopter pribadi mendarat di tengah kemacetan... Paspor Garuda berganti Paspor Merah Singapura di Penthouse Marina Bay Sands.',
+                quote: '"Selamat! Anda memenangkan permainan dengan cara berhenti menjadi orang Indonesia. Sumpah setia baru telah diucapkan, pajak Anda tidak lagi membiayai bansos. Selamat tinggal kabel semrawut dan jalan berlubang!"',
+                color: '#feca57'
+            },
+            ENDING_2: {
+                id: 'ENDING_2',
+                title: '🏕️ ENDING 2: BACK TO NATURE (MELARIKAN DIRI DARI PERADABAN)',
+                visualDesc: '📱 Smartphone retak dilempar ke tong sampah... Menanam padi, memancing di sungai jernih, dan tidur di rumah panggung kayu tanpa sinyal internet.',
+                quote: '"Anda menyerah mengejar kasta sosial, dan itu adalah keputusan terbaik. Tanpa cicilan pinjol, tanpa tekanan \'kapan lulus\', dan tanpa media sosial. Anda miskin di data BPS, tetapi Anda adalah manusia paling merdeka di bumi."',
+                color: '#2ed573'
+            },
+            ENDING_3: {
+                id: 'ENDING_3',
+                title: '✈️ ENDING 3: JALUR LPDP ("BRAIN DRAIN")',
+                visualDesc: '🛂 Melenggang di Terminal 3 Internasional Soekarno-Hatta... Berfoto di tengah salju Boston/London dengan ijazah Master & kontrak perusahaan global.',
+                quote: '"Didanai oleh uang pajak rakyat Indonesia melalui beasiswa negara, namun Anda memilih untuk menetap dan membayar pajak ke pemerintah asing setelah lulus. Selamat atas keberhasilan \'Brain Drain\' Anda!"',
+                color: '#54a0ff'
+            }
+        }
+    },
+
     SURRENDER_QUOTES: [
         '',
         'DESIL 1: Menyerah karena saldo rekening cuma cukup buat beli gorengan.',
@@ -36,7 +65,7 @@ export const CONFIG = {
         ZONA_1: {
             id: 'ZONA_1',
             name: 'Jalan Berlubang & Banjir Musiman',
-            desc: 'Kondisi jalanan basah, berlubang, dan kabel semrawut (Kuli Proyek tidak gajian di sini!)',
+            desc: 'Kondisi jalanan basah, berlubang, dan kabel semrawut',
             minDesil: 1,
             speedMult: 1.0,
             spawnRateMult: 1.0,
@@ -55,8 +84,8 @@ export const CONFIG = {
         },
         ZONA_2: {
             id: 'ZONA_2',
-            name: 'Kemacetan Parah Ibu Kota',
-            desc: 'Lari melambat 15%, rintangan rapat, & stres klakson (-1 MH/2.5dtk)',
+            name: 'Kemacetan Kawasan Perkantoran Ibu Kota',
+            desc: 'Lari melambat 15%, rintangan rapat, stres klakson (-1 MH/2.5dtk), & lokasi spawn dokumen LPDP!',
             minDesil: 2,
             speedMult: 0.85,
             spawnRateMult: 0.78,
@@ -115,7 +144,6 @@ export const CONFIG = {
         }
     },
 
-    // 8 AVATAR INTI DENGAN KEUNGGULAN & KONSEKUENSI SPESIFIK
     AVATARS: [
         {
             id: 'AV_PEJUANG',
@@ -139,11 +167,13 @@ export const CONFIG = {
             hp: 80,
             mental: 80,
             startsUnemployed: true,
+            isMahasiswa: true,
+            canBackToNature: true,
             salaryMult: 0.0,
             incomeMult: 1.0,
             canReceiveKIPK: true,
             foodHealMult: 2.0,
-            desc: 'Mulai belum bekerja (Gaji Rp 0, harus cari item Keterima Kerja). Efek Nasi Padang & Kopi 2x lipat. Bisa dapat Takdir KIP-K (+Rp 5,7 Juta/6 bln), TAPI selama KIP-K aktif kasta tertahan di Desil 4! Hanya bisa lanjut ke Desil 5+ jika terkena musibah [📉 IPK Anjlok] yang mencabut KIP-K.'
+            desc: 'Mulai belum kerja (Gaji Rp 0). Efek Nasi & Kopi 2x lipat. Bisa dapat KIP-K (+Rp 5,7 Juta/6 bln, tertahan di Desil 4 kecuali kena IPK Anjlok). Bisa memicu Ending LPDP (kumpulkan TOEFL 650 & LoA Ivy League di Zona Perkantoran) atau Ending Back to Nature!'
         },
         {
             id: 'AV_PENGANGGURAN',
@@ -154,12 +184,14 @@ export const CONFIG = {
             hp: 100,
             mental: 60,
             startsUnemployed: true,
+            canBackToNature: true,
+            arisanEventEvery3Months: true,
             salaryMult: 0.0,
             incomeMult: 0.3,
             jobChanceMult: 0.5,
             verbalDamageMult: 2.0,
             parryVerbalCash: true,
-            desc: 'Mulai belum bekerja (Gaji Rp 0, Koin cuma 30%, peluang muncul Keterima Kerja turun 50%). Jika gagal Parry serangan Verbal, damage Mental 2x lipat! Namun jika berhasil Parry Verbal, langsung dapat uang receh "uang tutup mulut" (3x koin).'
+            desc: 'Mulai belum kerja (Gaji Rp 0, Koin 30%, peluang Keterima Kerja -50%). Damage Verbal 2x lipat, tapi Parry Verbal dapat uang receh! Konsekuensi Video: Jika 3 bulan berturut-turut belum dapat kerja, otomatis terkena Musibah [🗣️ Arisan Keluarga / Lebaran] (serangan verbal bertubi-tubi)!'
         },
         {
             id: 'AV_KULI',
@@ -170,12 +202,13 @@ export const CONFIG = {
             hp: 700,
             mental: 140,
             startsUnemployed: false,
+            canBackToNature: true,
             salaryMult: 1.0,
             incomeMult: 1.0,
             kopiSpeedBoost: true,
             noRainSalary: true,
             gorenganDamageMult: 2.0,
-            desc: 'Fisik Badak (HP 700, MH 140)! Minum Kopi Sachet memicu Caffeine Rush (Speed +30% selama 8 detik). Konsekuensi: Upah borongan tidak cair jika tanggal 1 jatuh di Zona Banjir/Hujan (Zona 1), dan makan Gorengan Limbah mengurangi HP 2x lebih parah (-30 HP)!'
+            desc: 'Fisik Badak (HP 700, MH 140)! Minum Kopi Sachet memicu Caffeine Rush (Speed +30% selama 8 detik). Upah tidak cair jika tanggal 1 jatuh di Zona Banjir (Zona 1), dan Gorengan Limbah mengurangi HP 2x lipat (-30 HP)!'
         },
         {
             id: 'AV_MHS_ABADI',
@@ -186,6 +219,7 @@ export const CONFIG = {
             hp: 140,
             mental: 55,
             startsUnemployed: true,
+            isMahasiswa: true,
             salaryMult: 0.0,
             incomeMult: 1.0,
             avatarSpeedMult: 1.35,
@@ -193,7 +227,7 @@ export const CONFIG = {
             onlyHurtByKapanLulus: true,
             uktSemesterFee: 8000000,
             fomoDrop90: true,
-            desc: 'Speed +35%, mulai belum kerja (Gaji Rp 0). Parry Verbal memulihkan +15 MH. Kebal semua damage Verbal kecuali kalimat "Kapan lulus?" yang memberi damage 3x lipat! Tiap 1 Januari & 1 Juli wajib bayar UKT Rp 8 Juta, dan jika kena item Scroll FOMO maka Mental langsung drop 90%!'
+            desc: 'Speed +35%, mulai belum kerja (Gaji Rp 0). Parry Verbal +15 MH. Kebal semua Verbal kecuali "Kapan lulus?" (damage 3x lipat!). Tiap 1 Jan & 1 Jul bayar UKT Rp 8 Juta, Scroll FOMO drop MH 90%. Bisa memicu Ending LPDP (TOEFL + LoA)!'
         },
         {
             id: 'AV_DAMKAR',
@@ -210,7 +244,8 @@ export const CONFIG = {
             immuneRegularObstacles: true,
             immuneEnvHazard: true,
             cannotTakeAmplopLembur: true,
-            desc: '100% Kebal Rintangan Fisik & Lingkungan (Banjir, Kabel, Truk, Air, Gas Air Mata, & Kebakaran Hutan lewat begitu saja karena APD lengkap!). Konsekuensi: Gaji baru cair 2 bulan sekali, dan tidak bisa mengambil item Amplop Cair maupun Lemburan di jalan.'
+            hasDamkarRescue: true,
+            desc: 'Kebal rintangan fisik & lingkungan, gaji 2 bulan sekali, tolak Amplop/Lembur. Mekanik Video: Muncul panggilan [🐍 Evakuasi Warga] di jalan (berhenti 5 detik, HP & MH terkuras -10/dtk). Jika berhasil 5x Evakuasi -> Viral [✨ "Damkar Selalu Cepat"] (Full Heal + Bonus Donasi Netizen)!'
         },
         {
             id: 'AV_POLISI',
@@ -228,7 +263,7 @@ export const CONFIG = {
             noTakdir: true,
             viralCut20Pct: true,
             bansosDemotesToD1: true,
-            desc: 'Kebal semua pengejaran & penjara! Tabrak Pajak/Parkir tidak berefek, tabrak Oknum Pungli justru menyita uang mereka (+5x koin)! Tanpa Takdir. Jika tertabrak Verbal "Viral di Medsos!", saldo Rupiah dipotong -20%! Jika nekat ambil Bansos di Desil mana pun: langsung dipecat ke Desil 1, semua keunggulan hilang, & gaji Rp 0!'
+            desc: 'Kebal semua pengejaran & penjara! Tabrak Oknum Pungli menyita uang (+5x koin)! Tanpa Takdir. Kena Verbal "Viral di Medsos!" potong saldo -20%. Ambil Bansos di Desil mana pun: langsung dipecat ke Desil 1, semua kekebalan hilang, & gaji Rp 0!'
         },
         {
             id: 'AV_KETUM',
@@ -249,7 +284,7 @@ export const CONFIG = {
             bansosTripleCash: true,
             bansosOttKpkLimit: 3,
             noTakdir: true,
-            desc: 'Kebal rintangan fisik, verbal, pengejar, musibah uang, & kebal Kemacetan! Ambil Bansos dapat uang 3x lipat! Tanpa Takdir. Konsekuensi: Jika nekat ambil Bansos 3x, terkena OTT KPK (Rompi Oranye): 80% harta disita, langsung anjlok ke Desil 1, semua kekebalan hilang, & gaji Rp 0!'
+            desc: 'Kebal rintangan fisik, verbal, pengejar, musibah uang, & macet! Bansos uang 3x lipat! Tanpa Takdir. Jika nekat ambil Bansos 3x -> OTT KPK (Rompi Oranye): 80% harta disita, anjlok ke Desil 1, kekebalan hilang, & gaji Rp 0!'
         }
     ],
     
@@ -280,7 +315,6 @@ export const CONFIG = {
         PARRY_PENALTY_GAIN: 45
     },
 
-    // DAFTAR KALIMAT SERANGAN VERBAL (TERMASUK "Kapan lulus?" DAN "Viral di Medsos!")
     VERBAL_TEXTS: [
         '"Kapan lulus?"',
         '"Viral di Medsos!"',
@@ -291,7 +325,14 @@ export const CONFIG = {
         '"Masih ngontrak ya?"'
     ],
 
-    // 12 MUSIBAH (TERMASUK MUSIBAH KHUSUS MAHASISWA KIP-K: IPK ANJLOK)
+    // KALIMAT RENTETAN ARISAN KELUARGA / LEBARAN (KHUSUS PENGANGGURAN)
+    ARISAN_VERBAL_TEXTS: [
+        '"Kerja di mana sekarang?"',
+        '"Kok di rumah terus?"',
+        '"Umur segini masih minta ortu?"',
+        '"Sepupumu udah beli mobil loh!"'
+    ],
+
     MUSIBAH: {
         CHANCE_ON_SPAWN: 0.20,
         TYPES: {
@@ -336,7 +377,11 @@ export const CONFIG = {
             PANDEMI_SELESAI: { id: 'PANDEMI_SELESAI', category: 'TAKDIR', once: true,  label: '💉 TAKDIR: Pandemi Selesai', color: '#1abc9c', asset: 'PU_TAKDIR', weight: 14 },
             KIPK:            { id: 'KIPK',            category: 'TAKDIR', once: true,  label: '🎓 TAKDIR: Beasiswa KIP-K',  color: '#f1c40f', asset: 'PU_TAKDIR', weight: 12 },
             MENANG_GIVEAWAY: { id: 'MENANG_GIVEAWAY', category: 'TAKDIR', once: true,  label: '🏍️ TAKDIR: Menang Giveaway', color: '#e67e22', asset: 'PU_TAKDIR', weight: 6 },
-            TAHAJUD:         { id: 'TAHAJUD',         category: 'TAKDIR', once: true,  label: '🕌 TAKDIR: Berkah Tahajud',  color: '#9b59b6', asset: 'PU_TAKDIR', weight: 4 }
+            TAHAJUD:         { id: 'TAHAJUD',         category: 'TAKDIR', once: true,  label: '🕌 TAKDIR: Berkah Tahajud',  color: '#9b59b6', asset: 'PU_TAKDIR', weight: 4 },
+
+            // 2 ITEM SUPER LANGKA KHUSUS ENDING 3 (LPDP BRAIN DRAIN) DI ZONA PERKANTORAN
+            TOEFL_650:       { id: 'TOEFL_650',       category: 'LPDP',   once: true,  label: '📄 Sertifikat TOEFL 650',    color: '#00d2d3', asset: 'PU_TAKDIR', weight: 2.5 },
+            LOA_IVY:         { id: 'LOA_IVY',         category: 'LPDP',   once: true,  label: '✉️ LoA Kampus Ivy League',   color: '#feca57', asset: 'PU_TAKDIR', weight: 2.5 }
         }
     },
 

@@ -37,18 +37,19 @@ export class Game {
 
         this.lastTime = 0;
         this.isGameOver = false;
+        this.activeEnding = null; // Menyimpan data Ending jika pemain berhasil tamat!
         this.deathReason = '';
 
         window.addEventListener('keydown', (e) => {
             if (this.isPausedInMenu) return;
 
-            if (this.isGameOver && e.code === 'KeyR') {
+            if ((this.isGameOver || this.activeEnding) && e.code === 'KeyR') {
                 this.startNewRun(this.selectedAvatar);
             }
-            if (this.isGameOver && e.code === 'KeyM') {
+            if ((this.isGameOver || this.activeEnding) && e.code === 'KeyM') {
                 this.menuManager.showMenu();
             }
-            if (!this.isGameOver && e.code === 'KeyP') {
+            if (!this.isGameOver && !this.activeEnding && e.code === 'KeyP') {
                 this.isGameOver = true;
                 const d = this.status.currentDesil;
                 this.deathReason = CONFIG.SURRENDER_QUOTES[d] || 'Memilih Pasrah Menghadapi Realita WNI';
@@ -74,6 +75,7 @@ export class Game {
         this.status = new StatusManager(avatarConfig);
         this.stageManager.initForDesil(avatarConfig.desil);
         this.isGameOver = false;
+        this.activeEnding = null;
         this.isPausedInMenu = false;
     }
 
@@ -93,7 +95,7 @@ export class Game {
     update(dt) {
         this.input.update();
 
-        if (this.isGameOver) {
+        if (this.isGameOver || this.activeEnding) {
             if (this.input.consumeJump()) {
                 this.startNewRun(this.selectedAvatar);
             }
@@ -121,7 +123,7 @@ export class Game {
             this.coinSpawner.update(dt, effectiveSpeed, zoneCfg.coinRateMult);
         }
 
-        this.powerUpSpawner.update(dt, effectiveSpeed, this.status, this.taxChaser.active);
+        this.powerUpSpawner.update(dt, effectiveSpeed, this.status, this.taxChaser.active, this.stageManager.currentZoneKey);
         
         this.status.update(dt, {
             onAsetDisita: () => {
@@ -132,6 +134,10 @@ export class Game {
                 this.spawnFloatingText(this.player.x, this.player.y - 40, `🎰 JUDOL: -${this.status.formatRupiah(penalty)}`, '#a55eea');
                 playSound('SFX_HIT');
             },
+            onDamkarDrain: () => {
+                this.spawnFloatingText(this.player.x, this.player.y - 30, '🚒 EVAKUASI: -10 ❤️ | -10 🧠', '#ff7f50');
+                playSound('SFX_HIT');
+            },
             onTickDamage: () => {
                 this.checkGameOver();
             }
@@ -139,41 +145,47 @@ export class Game {
         
         this.floatingTexts.update(dt);
 
-        this.taxChaser.update(
-            dt,
-            (caughtMode) => {
-                if (caughtMode === 'POLICE') {
-                    if (this.status.avatar.immuneChasers) {
-                        this.taxChaser.reset();
+        // Selama Damkar berhenti 5 detik untuk evakuasi, jeda kejaran aparat agar adil
+        if (this.status.damkarRescueTimer <= 0) {
+            this.taxChaser.update(
+                dt,
+                (caughtMode) => {
+                    if (caughtMode === 'POLICE') {
+                        if (this.status.avatar.immuneChasers) {
+                            this.taxChaser.reset();
+                            return;
+                        }
+                        this.isGameOver = true;
+                        this.deathReason = '⛓️ DIPENJARA POLISI! (Tertangkap Saat Status Buronan Bintang 5)';
+                        playSound('SFX_GAMEOVER');
                         return;
                     }
-                    this.isGameOver = true;
-                    this.deathReason = '⛓️ DIPENJARA POLISI! (Tertangkap Saat Status Buronan Bintang 5)';
-                    playSound('SFX_GAMEOVER');
-                    return;
+                    if (caughtMode === 'TAX') this.status.payTax(3);
+                    else if (caughtMode === 'PARKIR') this.status.payParkir();
+                    else if (caughtMode === 'PUNGLI') this.status.payPungli(3);
+                    this.spawnFloatingText(this.player.x, this.player.y - 20, 'KETANGKEP! 💸', '#ff5252');
+                    this.checkGameOver();
+                },
+                (escapedMode) => {
+                    if (escapedMode === 'POLICE') {
+                        this.status.resetStars();
+                        this.status.showNotification('😎 LOLOS DARI KEJARAN POLISI! Status Buronan Bersih (0 ⭐)!', 3.5);
+                        this.spawnFloatingText(this.player.x, this.player.y - 20, 'LOLOS POLISI! ⭐0', '#2ed573');
+                    } else {
+                        this.status.showNotification(`😎 BERHASIL KABUR DARI ${escapedMode}! (Dompet Aman)`, 2.5);
+                        this.spawnFloatingText(this.player.x, this.player.y - 20, 'LOLOS! 😎', '#2ed573');
+                    }
                 }
-                if (caughtMode === 'TAX') this.status.payTax(3);
-                else if (caughtMode === 'PARKIR') this.status.payParkir();
-                else if (caughtMode === 'PUNGLI') this.status.payPungli(3);
-                this.spawnFloatingText(this.player.x, this.player.y - 20, 'KETANGKEP! 💸', '#ff5252');
-                this.checkGameOver();
-            },
-            (escapedMode) => {
-                if (escapedMode === 'POLICE') {
-                    this.status.resetStars();
-                    this.status.showNotification('😎 LOLOS DARI KEJARAN POLISI! Status Buronan Bersih (0 ⭐)!', 3.5);
-                    this.spawnFloatingText(this.player.x, this.player.y - 20, 'LOLOS POLISI! ⭐0', '#2ed573');
-                } else {
-                    this.status.showNotification(`😎 BERHASIL KABUR DARI ${escapedMode}! (Dompet Aman)`, 2.5);
-                    this.spawnFloatingText(this.player.x, this.player.y - 20, 'LOLOS! 😎', '#2ed573');
-                }
-            }
-        );
+            );
+        }
 
         this.scoreManager.update(dt, this.status.currentDesil, () => {
             const currentMonth = this.scoreManager.currentDate.getMonth();
             const currentZoneId = this.stageManager.currentZoneKey;
-            const paid = this.status.triggerMonthlyPayday(currentMonth, currentZoneId);
+            const paid = this.status.triggerMonthlyPayday(currentMonth, currentZoneId, () => {
+                // Callback jika Pengangguran kena Arisan Keluarga (3 bulan tanpa kerja)
+                this.spawner.triggerArisanBarrage(desilCfg.obsSpeed);
+            });
             if (paid) {
                 this.spawnFloatingText(this.player.x, this.player.y - 30, 'GAJIAN CAIR! 💰', '#2ed573');
             }
@@ -184,6 +196,13 @@ export class Game {
 
         if (this.status.currentDesil !== prevDesil) {
             this.stageManager.onDesilChanged(this.status.currentDesil, this.status, this.floatingTexts, this.player);
+        }
+
+        // Cek apakah salah satu dari 3 Ending Satir terpicu!
+        const triggeredEnding = this.status.checkEndingCondition();
+        if (triggeredEnding) {
+            this.activeEnding = triggeredEnding;
+            playSound('SFX_TAKDIR');
         }
     }
 
@@ -231,17 +250,19 @@ export class Game {
 
             const oBox = obs.getHitbox();
 
-            // A. Cek Parry pada Serangan Verbal atau Semprotan Water Cannon
             if ((obs.type === 'VERBAL' || obs.type === 'WATER_JET') && this.player.isParrying && this.isColliding(parryBox, oBox)) {
                 obs.deflect();
                 this.player.onParrySuccess();
                 this.taxChaser.onPlayerParried();
 
-                // Mahasiswa Abadi pulih +15 Mental saat Parry Verbal!
                 const mhReward = (obs.type === 'VERBAL' && this.status.avatar.parryMentalReward)
                     ? this.status.avatar.parryMentalReward
                     : CONFIG.PLAYER.PARRY_MENTAL_REWARD;
                 this.status.healMental(mhReward);
+
+                if (obs.type === 'VERBAL') {
+                    this.status.verbalParryTotal++;
+                }
 
                 if (obs.type === 'WATER_JET') {
                     this.status.waterParryCount++;
@@ -252,7 +273,6 @@ export class Game {
                     }
                 }
 
-                // Pengangguran Santuy (atau pemilik Takdir Menang Lomba) dapat uang receh saat Parry Verbal!
                 if (obs.type === 'VERBAL' && (this.status.verbalToMoney || this.status.avatar.parryVerbalCash)) {
                     const bonus = this.status.earnRupiah(desilCfg.coinValue * 3);
                     this.spawnFloatingText(this.player.x + 30, this.player.y - 25, `🗣️ +${this.status.formatRupiah(bonus)} (+${mhReward}🧠)`, '#2ed573');
@@ -262,7 +282,6 @@ export class Game {
                 continue;
             }
 
-            // B. Cek Melewati Pajak / Kang Parkir / Pungli
             if (['TAX_OFFICER', 'PARKIR', 'PUNGLI'].includes(obs.type) && !obs.taxHandled) {
                 if (obs.x + obs.width < pBox.x) {
                     obs.taxHandled = true;
@@ -287,9 +306,14 @@ export class Game {
                 }
             }
 
-            // C. Cek Tabrakan Badan Player
             if (this.isColliding(pBox, oBox)) {
-                // 1) Kebal Verbal (Takdir Menang Lomba atau Ketua Partai)
+                // Interaksi Khusus Petugas Damkar: Menyentuh Panggilan Evakuasi Warga
+                if (obs.type === 'DAMKAR_EVAC') {
+                    obs.markedForDeletion = true;
+                    this.status.startDamkarEvacuation(obs.label);
+                    continue;
+                }
+
                 if (obs.type === 'VERBAL' && (this.status.verbalToMoney || this.status.avatar.immuneVerbal)) {
                     obs.deflect();
                     if (this.status.verbalToMoney && !this.status.avatar.noTakdir) {
@@ -302,7 +326,6 @@ export class Game {
                     continue;
                 }
 
-                // 2) Tabrak MUSIBAH
                 if (obs.type === 'MUSIBAH') {
                     obs.markedForDeletion = true;
                     if (this.status.isImmune()) {
@@ -315,13 +338,11 @@ export class Game {
                     continue;
                 }
 
-                // 3) Tabrak Pengejar (Pajak, Pungli, Parkir)
                 if (obs.type === 'TAX_OFFICER' || obs.type === 'PUNGLI') {
                     if (!obs.taxHandled) {
                         obs.taxHandled = true;
                         obs.markedForDeletion = true;
 
-                        // Keunggulan Spesifik POLISI: Tabrak Oknum Pungli justru menyita uang mereka (+5x nilai koin)!
                         if (obs.type === 'PUNGLI' && this.status.avatar.confiscatePungli) {
                             const seized = this.status.earnRupiah(desilCfg.coinValue * 5);
                             this.status.showNotification(`🚓 RAZIA PUNGLI! Menyita Barang Bukti Uang Pungli: +${this.status.formatRupiah(seized)}!`, 3.0);
@@ -330,7 +351,6 @@ export class Game {
                             continue;
                         }
 
-                        // Polisi & Ketua Partai kalau nabrak Pajak/Pungli tidak berpengaruh apa-apa
                         if (this.status.avatar.immuneChasers) {
                             this.spawnFloatingText(this.player.x, this.player.y - 20, '🤝 BEBAS APARAT!', '#feca57');
                             continue;
@@ -363,7 +383,6 @@ export class Game {
 
                     const dmgDealt = this.status.takeDamage(obs.type, obs.label);
                     if (dmgDealt === 0 && obs.type === 'VERBAL') {
-                        // Mahasiswa Abadi kebal kalimat verbal selain "Kapan lulus?"
                         obs.markedForDeletion = true;
                         this.spawnFloatingText(this.player.x, this.player.y - 20, '😑 MATI RASA (KEBAL)!', '#feca57');
                         continue;
@@ -423,6 +442,14 @@ export class Game {
             this.ctx.fillText('Cari Takdir [📲 HP Baru] atau [🕌 Tahajud] untuk Memperbaiki!', halfW + 310, 390);
         }
 
+        // Indikator Evakuasi 5 Detik di atas kepala Damkar
+        if (this.status.damkarRescueTimer > 0) {
+            this.ctx.fillStyle = '#ff7f50';
+            this.ctx.font = 'bold 16px Courier New';
+            this.ctx.textAlign = 'center';
+            this.ctx.fillText(`🚒 MENOLONG WARGA... (${Math.ceil(this.status.damkarRescueTimer)}s)`, this.player.x + 25, this.player.y - 25);
+        }
+
         this.floatingTexts.draw(this.ctx);
 
         if (CONFIG.SETTINGS.showHitbox) {
@@ -440,7 +467,9 @@ export class Game {
 
         this.drawHUD();
 
-        if (this.isGameOver) {
+        if (this.activeEnding) {
+            this.drawEndingScreen();
+        } else if (this.isGameOver) {
             this.drawGameOver();
         }
     }
@@ -514,7 +543,7 @@ export class Game {
         this.ctx.fillText(`💵 ${this.status.formatRupiah(this.status.rupiah)}`, CONFIG.CANVAS_WIDTH - 25, 65);
 
         const nextDesil = this.status.currentDesil < 10 ? CONFIG.DESIL_TABLE[this.status.currentDesil + 1].minRupiah : null;
-        let targetInfo = nextDesil ? `(Target D${this.status.currentDesil + 1}: ${this.status.formatRupiah(nextDesil)})` : '(PUNCAK!)';
+        let targetInfo = nextDesil ? `(Target D${this.status.currentDesil + 1}: ${this.status.formatRupiah(nextDesil)})` : '(Target Eksodus: Rp 100 Miliar)';
         if (this.status.kipkActive && this.status.currentDesil === 4) {
             targetInfo = '(TERKUNCI KIP-K DI DESIL 4!)';
         }
@@ -540,6 +569,64 @@ export class Game {
         this.ctx.fillStyle = '#ced6e0';
         this.ctx.font = '14px Courier New';
         this.ctx.fillText(`[W/Space]: Double Jump | [S/Down]: Menunduk | [F/Shift]: Parry | [P]: Menyerah | Hari: ${this.scoreManager.daysPassed}`, 25, 700);
+    }
+
+    // Menggambar Layar Kemenangan 3 Ending Satir (Dengan Pembungkus Baris Otomatis)
+    drawEndingScreen() {
+        const end = this.activeEnding;
+        this.ctx.fillStyle = 'rgba(10, 15, 20, 0.94)';
+        this.ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+
+        this.ctx.strokeStyle = end.color;
+        this.ctx.lineWidth = 4;
+        this.ctx.strokeRect(100, 90, CONFIG.CANVAS_WIDTH - 200, CONFIG.CANVAS_HEIGHT - 180);
+
+        this.ctx.textAlign = 'center';
+        this.ctx.fillStyle = end.color;
+        this.ctx.font = 'bold 34px Courier New';
+        this.ctx.fillText('🎉 TAMAT / SECRET ENDING TERCAPAI! 🎉', CONFIG.CANVAS_WIDTH / 2, 155);
+
+        this.ctx.fillStyle = '#ffffff';
+        this.ctx.font = 'bold 24px Courier New';
+        this.ctx.fillText(end.title, CONFIG.CANVAS_WIDTH / 2, 205);
+
+        // Ilustrasi Transisi Adegan
+        this.ctx.fillStyle = '#a4b0be';
+        this.ctx.font = 'italic 16px Courier New';
+        this.wrapText(end.visualDesc, CONFIG.CANVAS_WIDTH / 2, 260, 960, 24);
+
+        // Kotak Teks Sarkastik Akhir
+        this.ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+        this.ctx.fillRect(160, 325, CONFIG.CANVAS_WIDTH - 320, 140);
+        this.ctx.fillStyle = '#feca57';
+        this.ctx.font = 'bold 18px Courier New';
+        this.wrapText(end.quote, CONFIG.CANVAS_WIDTH / 2, 360, 900, 28);
+
+        this.ctx.fillStyle = '#2ed573';
+        this.ctx.font = '18px Courier New';
+        this.ctx.fillText(`Dicapai pada: ${this.scoreManager.getFormattedDate()} | Avatar: ${this.selectedAvatar.name} | Saldo: ${this.status.formatRupiah(this.status.rupiah)}`, CONFIG.CANVAS_WIDTH / 2, 515);
+
+        this.ctx.fillStyle = '#00d2d3';
+        this.ctx.font = 'bold 20px Courier New';
+        this.ctx.fillText('Tekan [R]: Main Lagi | Tekan [M]: Kembali ke Home Menu & Coba Ending Lain', CONFIG.CANVAS_WIDTH / 2, 575);
+    }
+
+    wrapText(text, x, y, maxWidth, lineHeight) {
+        const words = text.split(' ');
+        let line = '';
+        let curY = y;
+        for (let n = 0; n < words.length; n++) {
+            const testLine = line + words[n] + ' ';
+            const metrics = this.ctx.measureText(testLine);
+            if (metrics.width > maxWidth && n > 0) {
+                this.ctx.fillText(line, x, curY);
+                line = words[n] + ' ';
+                curY += lineHeight;
+            } else {
+                line = testLine;
+            }
+        }
+        this.ctx.fillText(line, x, curY);
     }
 
     drawGameOver() {

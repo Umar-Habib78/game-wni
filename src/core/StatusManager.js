@@ -3,7 +3,6 @@ import { playSound } from '../Assets.js';
 
 export class StatusManager {
     constructor(avatarConfig = CONFIG.AVATARS[0]) {
-        // Clone objek avatar agar jika terkena pencabutan privilege (Polisi/Ketua Partai), config asli tidak rusak saat restart
         this.avatar = { ...avatarConfig };
         this.maxHp = this.avatar.hp;
         this.maxMental = this.avatar.mental;
@@ -24,7 +23,6 @@ export class StatusManager {
         this.triggeredMusibah = new Set();
         this.triggeredTakdir = new Set();
 
-        // Status Pekerjaan General (Jika true: Gaji Rp 0, Cuti & Lemburan tidak muncul, PHK tidak muncul, Keterima Kerja muncul!)
         this.isUnemployed = !!this.avatar.startsUnemployed;
         this.hasEverWorked = !this.isUnemployed;
 
@@ -45,10 +43,22 @@ export class StatusManager {
         this.pandemiActive = false;
         this.pandemiTickTimer = 0;
 
-        // Variabel Khusus 8 Avatar
-        this.kopiRushTimer = 0;       // Kuli Proyek: Speed +30% selama 8 detik habis minum Kopi
-        this.bansosTakenCount = 0;    // Ketua Partai: Ambil 3x Bansos = OTT KPK!
-        this.privilegeStripped = false; // Flag jika Polisi/Ketum dipecat/OTT
+        // Variabel Khusus Avatar & Video Update
+        this.kopiRushTimer = 0;
+        this.bansosTakenCount = 0;
+        this.privilegeStripped = false;
+        this.unemployedMonthsCounter = 0; // Pengangguran: Tiap 3 bulan belum kerja -> Arisan Keluarga!
+
+        // Variabel Evakuasi Petugas Damkar (Dari Video)
+        this.damkarRescueTimer = 0;       // Berhenti diam 5 detik saat evakuasi
+        this.damkarDrainAccum = 0;
+        this.damkarEvacCount = 0;         // 5x Evakuasi -> Viral "Damkar Selalu Cepat"!
+
+        // Variabel Pelacak 3 Ending
+        this.backToNatureTimer = 0;       // Hitung mundur 10 menit (600 detik) tanpa Keterima Kerja di D1-D3
+        this.verbalParryTotal = 0;
+        this.hasToefl = false;            // Dokumen 1 LPDP
+        this.hasLoa = false;              // Dokumen 2 LPDP
 
         this.monthsSinceLastPayday = 0;
 
@@ -73,14 +83,48 @@ export class StatusManager {
     }
 
     getPlayerSpeedMultiplier() {
+        // Jika Damkar sedang melakukan Evakuasi 5 detik, karakter berhenti berlari di tempat!
+        if (this.damkarRescueTimer > 0) return 0;
+
         let mult = this.avatar.avatarSpeedMult || 1.0;
         if (this.kecelakaanActive) mult *= 0.70;
         if (this.hasMotor) mult *= 1.25;
-        if (this.kopiRushTimer > 0) mult *= 1.30; // Efek Kopi Kuli Proyek!
+        if (this.kopiRushTimer > 0) mult *= 1.30;
         return mult;
     }
 
-    // Fungsi pencabutan semua keunggulan untuk Polisi (Ambil Bansos) & Ketua Partai (OTT KPK)
+    // Memulai Evakuasi Warga selama 5 detik (Khusus Damkar)
+    startDamkarEvacuation(taskLabel) {
+        this.damkarRescueTimer = 5.0;
+        this.damkarDrainAccum = 0;
+        this.showNotification(`🚒 ${taskLabel}! Berhenti 5 Detik untuk Evakuasi (-10 HP & -10 MH/dtk)! (${this.damkarEvacCount + 1}/5 Menuju Viral)`, 5.0);
+        playSound('SFX_POWERUP');
+    }
+
+    // Mengecek apakah salah satu dari 3 Ending Satir sudah terpenuhi!
+    checkEndingCondition() {
+        // 1. ENDING 3: Jalur LPDP ("Brain Drain") -> Punya Sertifikat TOEFL 650 + LoA Ivy League
+        if (this.hasToefl && this.hasLoa) {
+            return CONFIG.ENDINGS.TYPES.ENDING_3;
+        }
+        // 2. ENDING 2: Back to Nature -> Desil 1-3, belum pernah ambil Keterima Kerja selama 10 menit, MH >= 80%, & pernah Parry Verbal
+        if (
+            this.avatar.canBackToNature &&
+            this.currentDesil <= 3 &&
+            !this.hasEverWorked &&
+            this.backToNatureTimer >= CONFIG.ENDINGS.BACK_TO_NATURE_TIME &&
+            this.mentalHealth >= this.maxMental * 0.8 &&
+            this.verbalParryTotal >= 1
+        ) {
+            return CONFIG.ENDINGS.TYPES.ENDING_2;
+        }
+        // 3. ENDING 1: Pindah Warga Negara -> Mencapai Desil 10 dengan saldo >= Rp 100 Miliar
+        if (this.currentDesil === 10 && this.rupiah >= CONFIG.ENDINGS.EXODUS_MONEY_REQ) {
+            return CONFIG.ENDINGS.TYPES.ENDING_1;
+        }
+        return null;
+    }
+
     stripAllPrivileges() {
         this.privilegeStripped = true;
         this.avatar.immuneChasers = false;
@@ -90,9 +134,9 @@ export class StatusManager {
         this.avatar.ignoreMacet = false;
         this.avatar.confiscatePungli = false;
         this.avatar.bansosTripleCash = false;
-        this.avatar.noTakdir = true; // Tetap tidak dapat Takdir/Plot Armor!
+        this.avatar.noTakdir = true;
         this.isUnemployed = true;
-        this.salaryMultiplier = 0;   // Gaji 0!
+        this.salaryMultiplier = 0;
     }
 
     addStar(amount = 1, reason = '') {
@@ -272,11 +316,10 @@ export class StatusManager {
                 break;
 
             case 'IPK_ANJLOK':
-                // Musibah Khusus Mahasiswa Rantau penerima KIP-K!
                 this.kipkActive = false;
                 this.mentalHealth = Math.max(0, this.mentalHealth - 30);
                 this.lastDamageReason = 'Stres Berat Karena IPK Anjlok & Beasiswa KIP-K Dicabut';
-                this.checkDesilUpgrade(); // Langsung cek apakah tabungan sudah cukup buat loncat ke Desil 5+!
+                this.checkDesilUpgrade();
                 this.showNotification(`📉 MUSIBAH: IPK Anjlok (<2.75)! (KIP-K Dicabut & Mental -30, TAPI Kunci Desil 5-10 Kini Terbuka!)`, 4.5);
                 break;
         }
@@ -324,15 +367,14 @@ export class StatusManager {
 
             case 'KETERIMA_KERJA':
                 this.isUnemployed = false;
+                this.unemployedMonthsCounter = 0;
                 if (!this.hasEverWorked) {
-                    // Pertama kali dapat kerja (untuk Mahasiswa Rantau, Pengangguran, Mahasiswa Abadi)
                     this.hasEverWorked = true;
                     this.salaryMultiplier = 1.0;
-                    if (this.avatar.id === 'AV_PENGANGGURAN') this.baseIncomeMultiplier = 1.0; // Koin normal kembali
-                    this.showNotification(`👔 TAKDIR: Keterima Kerja Pertama! (Sekarang Dapat Gaji Bulanan Penuh & Bisa Ambil Cuti/Lembur!)`, 4.0);
+                    if (this.avatar.id === 'AV_PENGANGGURAN') this.baseIncomeMultiplier = 1.0;
+                    this.showNotification(`👔 TAKDIR: Keterima Kerja Pertama! (Dapat Gaji Bulanan Penuh & Bisa Ambil Cuti/Lembur!)`, 4.0);
                     return `👔 DAPAT KERJA TETAP!`;
                 } else {
-                    // Jika sebelumnya sudah pernah kerja lalu kena PHK, gaji naik 2x lipat!
                     this.salaryMultiplier = (this.salaryMultiplier || 1.0) * 2;
                     this.showNotification(`👔 TAKDIR: Keterima Kerja Baru! (Gaji Aktif Lagi & Naik ${this.salaryMultiplier}x Lipat!)`, 4.0);
                     return `👔 GAJI ${this.salaryMultiplier}X LIPAT!`;
@@ -394,11 +436,27 @@ export class StatusManager {
     }
 
     applyPowerUp(typeConfig, gameRef = null) {
+        // Cek Dokumen Spesial Ending LPDP (TOEFL 650 & LoA Ivy League)
+        if (typeConfig.category === 'LPDP') {
+            playSound('SFX_TAKDIR');
+            if (typeConfig.id === 'TOEFL_650') {
+                this.hasToefl = true;
+                const statusMsg = this.hasLoa ? 'SIAP TERBANG LPDP!' : 'Cari [✉️ LoA Ivy League] di Zona Perkantoran!';
+                this.showNotification(`📄 DAPAT SERTIFIKAT TOEFL 650! (${statusMsg})`, 4.0);
+                return '📄 TOEFL 650 DIDAPAT!';
+            }
+            if (typeConfig.id === 'LOA_IVY') {
+                this.hasLoa = true;
+                const statusMsg = this.hasToefl ? 'SIAP TERBANG LPDP!' : 'Cari [📄 Sertifikat TOEFL 650] di Zona Perkantoran!';
+                this.showNotification(`✉️ DAPAT LoA KAMPUS IVY LEAGUE! (${statusMsg})`, 4.0);
+                return '✉️ LoA IVY LEAGUE DIDAPAT!';
+            }
+        }
+
         if (typeConfig.category === 'TAKDIR') {
             return this.applyTakdir(typeConfig, gameRef);
         }
 
-        // Petugas Damkar tidak bisa mengambil Amplop Cair maupun Lemburan karena fokus tugas!
         if (this.avatar.cannotTakeAmplopLembur && (typeConfig.id === 'AMPLOP' || typeConfig.id === 'LEMBUR')) {
             this.showNotification(`🚒 DEDIKASI DAMKAR: Menolak ${typeConfig.label} Demi Fokus Menolong Warga!`, 2.0);
             return '🚒 FOKUS TUGAS!';
@@ -407,7 +465,6 @@ export class StatusManager {
         const cfg = this.getDesilConfig();
 
         if (typeConfig.id === 'BANSOS') {
-            // 1. Konsekuensi Spesifik APARAT KEPOLISIAN: Ambil Bansos di Desil mana pun -> Langsung Dipecat ke Desil 1!
             if (this.avatar.bansosDemotesToD1 && !this.privilegeStripped) {
                 playSound('SFX_MUSIBAH');
                 this.stripAllPrivileges();
@@ -417,13 +474,12 @@ export class StatusManager {
                 return '🚨 DIPECAT KE DESIL 1!';
             }
 
-            // 2. Konsekuensi Spesifik KETUA PARTAI POLITIK: Ambil 3x Bansos -> OTT KPK (Rompi Oranye)!
             if (this.avatar.bansosOttKpkLimit && !this.privilegeStripped) {
                 this.bansosTakenCount++;
                 if (this.bansosTakenCount >= this.avatar.bansosOttKpkLimit) {
                     playSound('SFX_MUSIBAH');
                     this.stripAllPrivileges();
-                    this.rupiah = Math.floor(this.rupiah * 0.20); // 80% Harta Disita KPK!
+                    this.rupiah = Math.floor(this.rupiah * 0.20);
                     this.currentDesil = 1;
                     this.showNotification('🧥 OTT KPK (ROMPI ORANYE)! Korupsi Bansos 3x: 80% Harta Disita, Anjlok ke Desil 1, Kekebalan Hilang & Gaji Rp 0!', 5.5);
                     return '🧥 OTT KPK! TURUN DESIL 1!';
@@ -459,7 +515,6 @@ export class StatusManager {
             return `BANSOS! +DESIL ${this.currentDesil}`;
         }
 
-        // Efek Nasi Padang & Kopi Sachet (Mahasiswa Rantau heal 2x lipat, Kuli Proyek dapat Speed Boost dari Kopi)
         if (typeConfig.hp > 0) {
             let healAmt = typeConfig.hp;
             if (this.avatar.foodHealMult && (typeConfig.id === 'NASI' || typeConfig.id === 'KOPI')) {
@@ -477,7 +532,6 @@ export class StatusManager {
             }
         }
 
-        // Efek Gorengan Limbah (Kuli Proyek kena damage 2x lipat!)
         if (typeConfig.hp < 0 && !this.isImmune()) {
             let dmg = Math.abs(typeConfig.hp);
             if (typeConfig.id === 'GORENGAN' && this.avatar.gorenganDamageMult) {
@@ -491,7 +545,6 @@ export class StatusManager {
 
         if (typeConfig.mental > 0) this.healMental(typeConfig.mental);
 
-        // Efek Scroll FOMO (Mahasiswa Abadi langsung drop Mental 90%!)
         if (typeConfig.mental < 0 && !this.isImmune()) {
             if (typeConfig.id === 'FOMO' && this.avatar.fomoDrop90) {
                 const dropAmt = Math.ceil(this.mentalHealth * 0.90);
@@ -536,7 +589,6 @@ export class StatusManager {
         return typeConfig.label;
     }
 
-    // Cek kenaikan Desil (Jika Mahasiswa Rantau sedang KIP-K aktif, tertahan maksimal di Desil 4!)
     checkDesilUpgrade() {
         const maxAllowedDesil = this.kipkActive ? 4 : 10;
         for (let d = maxAllowedDesil; d > this.currentDesil; d--) {
@@ -550,15 +602,13 @@ export class StatusManager {
         }
     }
 
-    triggerMonthlyPayday(currentMonthIndex = 0, currentZoneId = 'ZONA_1') {
-        // 1. Tagihan UKT Mahasiswa Abadi setiap 1 Januari (bulan 0) dan 1 Juli (bulan 6) sebesar Rp 8.000.000!
+    triggerMonthlyPayday(currentMonthIndex = 0, currentZoneId = 'ZONA_1', onArisanTriggered = null) {
         if (this.avatar.uktSemesterFee && (currentMonthIndex === 0 || currentMonthIndex === 6)) {
             this.spendRupiah(this.avatar.uktSemesterFee);
             this.showNotification(`🎓 TAGIHAN UKT SEMESTER 14 (1 Jan/Jul): Saldo Terpotong -${this.formatRupiah(this.avatar.uktSemesterFee)}!`, 4.0);
             playSound('SFX_HIT');
         }
 
-        // 2. Pencairan KIP-K Mahasiswa Rantau tiap 6 bulan sekali
         if (this.kipkActive) {
             this.kipkMonthCounter++;
             if (this.kipkMonthCounter >= 6) {
@@ -570,25 +620,32 @@ export class StatusManager {
             }
         }
 
-        // 3. Potongan Pinjol Bulanan
         const pinjolCut = this.pinjolStacks * 100000;
         if (pinjolCut > 0) this.spendRupiah(pinjolCut);
 
-        // 4. Jika Belum Bekerja / Kena PHK / Dipecat -> Gaji Rp 0!
         if (this.isUnemployed || this.salaryMultiplier <= 0) {
+            // Mekanik Video untuk Pengangguran Santuy: Bertahan > 3 bulan tanpa kerja memicu Arisan Keluarga / Lebaran!
+            if (this.avatar.arisanEventEvery3Months) {
+                this.unemployedMonthsCounter++;
+                if (this.unemployedMonthsCounter >= 3) {
+                    this.unemployedMonthsCounter = 0;
+                    this.showNotification('🗣️ MUSIBAH ARISAN KELUARGA / LEBARAN! (3 Bulan Menganggur: Siapkan Parry Hadapi Pertanyaan Sanak Saudara!)', 4.5);
+                    playSound('SFX_MUSIBAH');
+                    if (onArisanTriggered) onArisanTriggered();
+                    return false;
+                }
+            }
             const cutMsg = pinjolCut > 0 ? ` & Dipotong Pinjol -${this.formatRupiah(pinjolCut)}` : '';
             this.showNotification(`📅 TANGGAL 1: Gaji Rp 0 (Belum Kerja / PHK)${cutMsg}!`, 2.8);
             return false;
         }
 
-        // 5. Konsekuensi Kuli Proyek: Tidak gajian jika sedang berada di Zona 1 (Jalan Banjir / Musim Hujan)!
         if (this.avatar.noRainSalary && currentZoneId === 'ZONA_1') {
             this.showNotification('🌧️ PROYEK LIBUR MUSIM HUJAN/BANJIR: Upah Borongan Kuli Proyek Bulan Ini Rp 0!', 3.5);
             playSound('SFX_HIT');
             return false;
         }
 
-        // 6. Konsekuensi Damkar: Gaji cair 2 bulan sekali
         this.monthsSinceLastPayday++;
         const interval = this.avatar.paydayInterval || 1;
         if (this.monthsSinceLastPayday < interval) {
@@ -688,14 +745,12 @@ export class StatusManager {
             playSound('SFX_HIT');
             return Math.ceil(cfg.hpDamage * 0.7);
         } else if (obstacleType === 'VERBAL') {
-            // 1. Konsekuensi Spesifik POLISI: Kena kalimat "Viral di Medsos!" -> Saldo Rupiah dipotong -20%!
             if (this.avatar.viralCut20Pct && obstacleLabel.includes('Viral di Medsos')) {
                 const cut = Math.floor(this.rupiah * 0.20);
                 this.spendRupiah(cut);
                 this.showNotification(`📱 VIRAL DI MEDSOS! Saldo Dipotong -20% (-${this.formatRupiah(cut)}) untuk Biaya Klarifikasi & Mutasi!`, 3.5);
             }
 
-            // 2. Konsekuensi Spesifik MAHASISWA ABADI: Kebal semua Verbal KECUALI "Kapan lulus?" yang kena 3x lipat!
             let dmg = cfg.mentalDamage;
             if (this.avatar.onlyHurtByKapanLulus) {
                 if (obstacleLabel.includes('Kapan lulus')) {
@@ -703,11 +758,9 @@ export class StatusManager {
                     this.lastDamageReason = 'Kena Mental Parah Ditanya "Kapan Lulus?" Saat Semester 14 (Damage 3x Lipat!)';
                     this.showNotification(`🗣️ "KAPAN LULUS?!" Damage Mental 3x Lipat (-${dmg} MH)!`, 3.0);
                 } else {
-                    // Kebal terhadap kalimat verbal lainnya!
                     return 0;
                 }
             } else if (this.avatar.verbalDamageMult) {
-                // 3. Konsekuensi Spesifik PENGANGGURAN: Semua serangan Verbal 2x lipat lebih menyakitkan!
                 dmg = Math.ceil(cfg.mentalDamage * this.avatar.verbalDamageMult);
                 this.lastDamageReason = `Kena Mental 2x Lipat Akibat Sindiran ${obstacleLabel} Saat Menganggur`;
             } else {
@@ -740,6 +793,9 @@ export class StatusManager {
     getActiveIconsString() {
         const icons = [];
         if (this.isUnemployed) icons.push('🚫Kerja');
+        if (this.hasToefl) icons.push('📄TOEFL');
+        if (this.hasLoa) icons.push('✉️LoA');
+        if (this.avatar.hasDamkarRescue) icons.push(`🚒(${this.damkarEvacCount}/5)`);
         if (this.kopiRushTimer > 0) icons.push('☕⚡');
         if (this.hasRevive) icons.push('🤲');
         if (this.immuneTimer > 0) icons.push('🛡️');
@@ -774,6 +830,39 @@ export class StatusManager {
         if (this.noHealTimer > 0) this.noHealTimer = Math.max(0, this.noHealTimer - dt);
         if (this.tahajudTimer > 0) this.tahajudTimer = Math.max(0, this.tahajudTimer - dt);
         if (this.kopiRushTimer > 0) this.kopiRushTimer = Math.max(0, this.kopiRushTimer - dt);
+
+        // Pelacak waktu bertahan tanpa kerja di Desil 1-3 untuk Ending 2 (Back to Nature)
+        if (this.avatar.canBackToNature && !this.hasEverWorked && this.currentDesil <= 3) {
+            this.backToNatureTimer += dt;
+        }
+
+        // Logika Evakuasi 5 Detik Petugas Damkar (-10 HP & -10 MH tiap detik!)
+        if (this.damkarRescueTimer > 0) {
+            this.damkarRescueTimer = Math.max(0, this.damkarRescueTimer - dt);
+            this.damkarDrainAccum += dt;
+            if (this.damkarDrainAccum >= 1.0) {
+                this.damkarDrainAccum -= 1.0;
+                this.hp = Math.max(0, this.hp - 10);
+                this.mentalHealth = Math.max(0, this.mentalHealth - 10);
+                this.lastDamageReason = 'Kelelahan Fisik & Mental Saat Evakuasi Non-Kebakaran Warga';
+                if (callbacks.onDamkarDrain) callbacks.onDamkarDrain();
+                if (callbacks.onTickDamage) callbacks.onTickDamage();
+            }
+            // Jika berhasil selamat melewati 5 detik evakuasi
+            if (this.damkarRescueTimer === 0 && this.hp > 0 && this.mentalHealth > 0) {
+                this.damkarEvacCount++;
+                if (this.damkarEvacCount >= 5) {
+                    this.damkarEvacCount = 0;
+                    this.hp = this.maxHp;
+                    this.mentalHealth = this.maxMental;
+                    const viralBonus = this.earnRupiah(this.getDesilConfig().coinValue * 20);
+                    this.showNotification(`✨ VIRAL: "DAMKAR SELALU CEPAT"! (5x Evakuasi Sukses: HP & MH Pulih 100% + Apresiasi Netizen ${this.formatRupiah(viralBonus)}!)`, 4.5);
+                    playSound('SFX_TAKDIR');
+                } else {
+                    this.showNotification(`✅ EVAKUASI SELESAI (${this.damkarEvacCount}/5 Menuju Viral Apresiasi Netizen)! Lanjut Lari!`, 2.5);
+                }
+            }
+        }
 
         if (this.asetDisita) {
             this.asetDisitaTimer += dt;

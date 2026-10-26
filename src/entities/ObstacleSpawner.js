@@ -7,6 +7,16 @@ export class ObstacleSpawner {
         this.spawnTimer = 1.5;
     }
 
+    // Rentetan serangan verbal bertubi-tubi saat Pengangguran kena Arisan Keluarga / Lebaran!
+    triggerArisanBarrage(baseSpeed) {
+        const texts = CONFIG.ARISAN_VERBAL_TEXTS;
+        texts.forEach((txt, idx) => {
+            const vObs = new Obstacle('VERBAL', baseSpeed, null, txt);
+            vObs.x = CONFIG.CANVAS_WIDTH + 60 + idx * 240; // Berbaris rapi untuk di-Parry beruntun!
+            this.obstacles.push(vObs);
+        });
+    }
+
     update(dt, desilConfig, isChaserActive = false, status = null, zoneConfig = CONFIG.ZONES.ZONA_1) {
         if (status && status.noObstacleTimer > 0) {
             this.obstacles = [];
@@ -62,17 +72,20 @@ export class ObstacleSpawner {
         return allMusibah.filter(m => {
             if (activeMusibahIds.has(m.id)) return false;
             if (m.once && status.triggeredMusibah.has(m.id)) return false;
-            // Musibah PHK hanya muncul jika sedang bekerja!
             if (m.id === 'PHK' && status.isUnemployed) return false;
-            // Musibah IPK Anjlok HANYA muncul jika sedang menerima KIP-K aktif!
             if (m.id === 'IPK_ANJLOK' && !status.kipkActive) return false;
-            // Ketua Partai kebal Musibah yang berhubungan dengan uang
             if (status.avatar.immuneMoneyMusibah && m.isMoneyRelated) return false;
             return true;
         });
     }
 
     spawnObstacle(speed, isChaserActive, status, zoneConfig) {
+        // Peluang khusus muncul panggilan Evakuasi Warga untuk Petugas Damkar
+        if (status && status.avatar.hasDamkarRescue && Math.random() < 0.22) {
+            this.obstacles.push(new Obstacle('DAMKAR_EVAC', speed));
+            return;
+        }
+
         const availableMusibah = this.getAvailableMusibah(status);
         if (availableMusibah.length > 0 && Math.random() < CONFIG.MUSIBAH.CHANCE_ON_SPAWN) {
             const chosenMusibah = availableMusibah[Math.floor(Math.random() * availableMusibah.length)];

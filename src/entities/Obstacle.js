@@ -2,7 +2,7 @@ import { CONFIG } from '../Config.js';
 import { ASSET_LIST } from '../Assets.js';
 
 export class Obstacle {
-    constructor(type = 'GROUND', speed = 450, musibahConfig = null) {
+    constructor(type = 'GROUND', speed = 450, musibahConfig = null, customLabel = null) {
         this.type = type;
         this.speed = speed;
         this.musibahConfig = musibahConfig;
@@ -20,12 +20,12 @@ export class Obstacle {
             this.color = '#ff5252';
             this.label = 'LUBANG/BANJIR';
         } else if (this.type === 'VERBAL') {
-            this.width = 130;
+            this.width = 135;
             this.height = 48;
             this.y = CONFIG.GROUND_Y - 105;
             this.color = '#a55eea';
             const texts = CONFIG.VERBAL_TEXTS;
-            this.label = texts[Math.floor(Math.random() * texts.length)];
+            this.label = customLabel || texts[Math.floor(Math.random() * texts.length)];
         } else if (this.type === 'TAX_OFFICER') {
             this.width = 52;
             this.height = 95;
@@ -72,12 +72,19 @@ export class Obstacle {
             this.color = '#e15f41';
             this.label = '⚡ KABEL SEMRAWUT [NUNDUK!]';
         } else if (this.type === 'MUSIBAH') {
-            // POSISI TENGAH: Celah bawah 52px (bisa ditunduki karena crouch=45px), tinggi kotak 38px (bisa dilompati!)
             this.width = 115;
             this.height = 38;
-            this.y = CONFIG.GROUND_Y - 90; // Berada di antara Y=530 s/d Y=568
+            this.y = CONFIG.GROUND_Y - 90;
             this.color = this.musibahConfig ? this.musibahConfig.color : '#2c2c54';
             this.label = this.musibahConfig ? this.musibahConfig.label : '⚡ MUSIBAH';
+        } else if (this.type === 'DAMKAR_EVAC') {
+            // Rintangan Khusus Petugas Damkar: Panggilan Evakuasi Non-Kebakaran
+            this.width = 65;
+            this.height = 75;
+            this.y = CONFIG.GROUND_Y - this.height;
+            this.color = '#ff7f50';
+            const tasks = ['🐍 EVAKUASI ULAR', '🐱 KUCING DI POHON', '💍 CINCIN NYANGKUT', '🐝 SARANG TAWON'];
+            this.label = tasks[Math.floor(Math.random() * tasks.length)];
         }
     }
 
@@ -149,7 +156,6 @@ export class Obstacle {
         ctx.fillStyle = this.isParried ? '#2ed573' : this.color;
         ctx.fillRect(this.x, this.y, this.width, this.height);
 
-        // Border merah menyala khusus untuk MUSIBAH
         ctx.strokeStyle = this.type === 'MUSIBAH' ? '#ff3f34' : '#ffffff';
         ctx.lineWidth = this.type === 'MUSIBAH' ? 3 : 2;
         ctx.strokeRect(this.x, this.y, this.width, this.height);
@@ -163,6 +169,12 @@ export class Obstacle {
             ctx.font = 'bold 11px Courier New';
             ctx.fillStyle = '#feca57';
             ctx.fillText('[LOMPAT / NUNDUK!]', this.x + this.width / 2, this.y + 23);
+        } else if (this.type === 'DAMKAR_EVAC') {
+            ctx.fillStyle = '#feca57';
+            ctx.fillText(this.label, this.x + this.width / 2, this.y - 18);
+            ctx.font = '11px Courier New';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('[Sentuh: Evakuasi 5s]', this.x + this.width / 2, this.y - 5);
         } else if (this.type === 'VERBAL' || this.type === 'WATER_JET') {
             ctx.fillStyle = '#ffffff';
             ctx.fillText(this.label, this.x + this.width / 2, this.y - 8);
