@@ -104,13 +104,12 @@ export class Game {
         const desilCfg = this.status.getDesilConfig();
         const zoneCfg = this.stageManager.getZoneConfig();
         const speedMod = this.status.getPlayerSpeedMultiplier();
-        const effectiveSpeed = desilCfg.obsSpeed * zoneCfg.speedMult * speedMod;
+        const zoneSpeedMult = (zoneCfg.id === 'ZONA_2' && this.status.avatar.ignoreMacet) ? 1.0 : zoneCfg.speedMult;
+        const effectiveSpeed = desilCfg.obsSpeed * zoneSpeedMult * speedMod;
 
         this.player.update(dt, this.input);
         
         this.stageManager.update(dt, desilCfg.obsSpeed * speedMod, this.status, this.floatingTexts, this.player, () => {
-            if (zoneCfg.hpDrainPerTick > 0) this.status.lastDamageReason = 'ISPA & Sesak Napas Akibat Polusi Kabut Asap';
-            if (zoneCfg.mentalDrainPerTick > 0) this.status.lastDamageReason = 'Stres Berat Terjebak Kemacetan Parah Ibu Kota';
             this.checkGameOver();
         });
 
@@ -172,7 +171,9 @@ export class Game {
         );
 
         this.scoreManager.update(dt, this.status.currentDesil, () => {
-            const paid = this.status.triggerMonthlyPayday();
+            const currentMonth = this.scoreManager.currentDate.getMonth();
+            const currentZoneId = this.stageManager.currentZoneKey;
+            const paid = this.status.triggerMonthlyPayday(currentMonth, currentZoneId);
             if (paid) {
                 this.spawnFloatingText(this.player.x, this.player.y - 30, 'GAJIAN CAIR! 💰', '#2ed573');
             }
@@ -235,9 +236,13 @@ export class Game {
                 obs.deflect();
                 this.player.onParrySuccess();
                 this.taxChaser.onPlayerParried();
-                this.status.healMental(CONFIG.PLAYER.PARRY_MENTAL_REWARD);
 
-                // Jika menangkis 3x Semprotan Water Cannon, dianggap melawan aparat saat demo (+1 Bintang!)
+                // Mahasiswa Abadi pulih +15 Mental saat Parry Verbal!
+                const mhReward = (obs.type === 'VERBAL' && this.status.avatar.parryMentalReward)
+                    ? this.status.avatar.parryMentalReward
+                    : CONFIG.PLAYER.PARRY_MENTAL_REWARD;
+                this.status.healMental(mhReward);
+
                 if (obs.type === 'WATER_JET') {
                     this.status.waterParryCount++;
                     if (this.status.waterParryCount >= 3) {
@@ -247,11 +252,12 @@ export class Game {
                     }
                 }
 
-                if (obs.type === 'VERBAL' && this.status.verbalToMoney) {
+                // Pengangguran Santuy (atau pemilik Takdir Menang Lomba) dapat uang receh saat Parry Verbal!
+                if (obs.type === 'VERBAL' && (this.status.verbalToMoney || this.status.avatar.parryVerbalCash)) {
                     const bonus = this.status.earnRupiah(desilCfg.coinValue * 3);
-                    this.spawnFloatingText(this.player.x + 30, this.player.y - 25, `🗣️ +${this.status.formatRupiah(bonus)}`, '#2ed573');
+                    this.spawnFloatingText(this.player.x + 30, this.player.y - 25, `🗣️ +${this.status.formatRupiah(bonus)} (+${mhReward}🧠)`, '#2ed573');
                 } else {
-                    this.spawnFloatingText(this.player.x + 30, this.player.y - 20, 'PARRY! +5 🧠', '#00d2d3');
+                    this.spawnFloatingText(this.player.x + 30, this.player.y - 20, `PARRY! +${mhReward} 🧠`, '#00d2d3');
                 }
                 continue;
             }
@@ -262,7 +268,6 @@ export class Game {
                     obs.taxHandled = true;
                     if (this.status.avatar.immuneChasers) continue;
 
-                    // Kabur dari Dirjen Pajak ATAU Oknum Pungli menambah +1 Bintang Polisi!
                     if (obs.type === 'TAX_OFFICER' || obs.type === 'PUNGLI') {
                         const reason = obs.type === 'TAX_OFFICER' ? 'Ngemplang Pajak!' : 'Kabur dari Pungli!';
                         const mode = obs.type === 'TAX_OFFICER' ? 'TAX' : 'PUNGLI';
@@ -282,7 +287,9 @@ export class Game {
                 }
             }
 
+            // C. Cek Tabrakan Badan Player
             if (this.isColliding(pBox, oBox)) {
+                // 1) Kebal Verbal (Takdir Menang Lomba atau Ketua Partai)
                 if (obs.type === 'VERBAL' && (this.status.verbalToMoney || this.status.avatar.immuneVerbal)) {
                     obs.deflect();
                     if (this.status.verbalToMoney && !this.status.avatar.noTakdir) {
@@ -295,6 +302,7 @@ export class Game {
                     continue;
                 }
 
+                // 2) Tabrak MUSIBAH
                 if (obs.type === 'MUSIBAH') {
                     obs.markedForDeletion = true;
                     if (this.status.isImmune()) {
@@ -307,14 +315,27 @@ export class Game {
                     continue;
                 }
 
+                // 3) Tabrak Pengejar (Pajak, Pungli, Parkir)
                 if (obs.type === 'TAX_OFFICER' || obs.type === 'PUNGLI') {
                     if (!obs.taxHandled) {
                         obs.taxHandled = true;
                         obs.markedForDeletion = true;
-                        if (this.status.avatar.immuneChasers) {
-                            this.spawnFloatingText(this.player.x, this.player.y - 20, '🤝 BEBAS PAJAK/PUNGLI!', '#feca57');
+
+                        // Keunggulan Spesifik POLISI: Tabrak Oknum Pungli justru menyita uang mereka (+5x nilai koin)!
+                        if (obs.type === 'PUNGLI' && this.status.avatar.confiscatePungli) {
+                            const seized = this.status.earnRupiah(desilCfg.coinValue * 5);
+                            this.status.showNotification(`🚓 RAZIA PUNGLI! Menyita Barang Bukti Uang Pungli: +${this.status.formatRupiah(seized)}!`, 3.0);
+                            this.spawnFloatingText(this.player.x, this.player.y - 25, `🚓 SITA PUNGLI +${this.status.formatRupiah(seized)}!`, '#2ed573');
+                            playSound('SFX_COIN');
                             continue;
                         }
+
+                        // Polisi & Ketua Partai kalau nabrak Pajak/Pungli tidak berpengaruh apa-apa
+                        if (this.status.avatar.immuneChasers) {
+                            this.spawnFloatingText(this.player.x, this.player.y - 20, '🤝 BEBAS APARAT!', '#feca57');
+                            continue;
+                        }
+
                         if (obs.type === 'TAX_OFFICER') {
                             this.status.payTax(1);
                             this.spawnFloatingText(this.player.x, this.player.y - 20, 'BAYAR PAJAK (-1 ⭐)', '#2ed573');
@@ -340,12 +361,19 @@ export class Game {
                         continue;
                     }
 
-                    this.status.takeDamage(obs.type);
+                    const dmgDealt = this.status.takeDamage(obs.type, obs.label);
+                    if (dmgDealt === 0 && obs.type === 'VERBAL') {
+                        // Mahasiswa Abadi kebal kalimat verbal selain "Kapan lulus?"
+                        obs.markedForDeletion = true;
+                        this.spawnFloatingText(this.player.x, this.player.y - 20, '😑 MATI RASA (KEBAL)!', '#feca57');
+                        continue;
+                    }
+
                     this.player.triggerInvulnerability();
                     this.player.applyHitSlowdown();
                     this.taxChaser.onPlayerSlowed();
 
-                    const dmgLabel = obs.type === 'VERBAL' ? `-${desilCfg.mentalDamage} 🧠` : `-${desilCfg.hpDamage} ❤️`;
+                    const dmgLabel = obs.type === 'VERBAL' ? `-${dmgDealt} 🧠` : `-${dmgDealt} ❤️`;
                     this.spawnFloatingText(this.player.x, this.player.y - 20, dmgLabel, '#ff5252');
 
                     this.checkGameOver();
@@ -486,7 +514,10 @@ export class Game {
         this.ctx.fillText(`💵 ${this.status.formatRupiah(this.status.rupiah)}`, CONFIG.CANVAS_WIDTH - 25, 65);
 
         const nextDesil = this.status.currentDesil < 10 ? CONFIG.DESIL_TABLE[this.status.currentDesil + 1].minRupiah : null;
-        const targetInfo = nextDesil ? `(Target D${this.status.currentDesil + 1}: ${this.status.formatRupiah(nextDesil)})` : '(PUNCAK!)';
+        let targetInfo = nextDesil ? `(Target D${this.status.currentDesil + 1}: ${this.status.formatRupiah(nextDesil)})` : '(PUNCAK!)';
+        if (this.status.kipkActive && this.status.currentDesil === 4) {
+            targetInfo = '(TERKUNCI KIP-K DI DESIL 4!)';
+        }
         
         this.ctx.fillStyle = '#feca57';
         this.ctx.font = 'bold 15px Courier New';
@@ -494,14 +525,14 @@ export class Game {
 
         if (this.status.notificationTimer > 0) {
             this.ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
-            this.ctx.fillRect(CONFIG.CANVAS_WIDTH / 2 - 460, 125, 920, 38);
+            this.ctx.fillRect(CONFIG.CANVAS_WIDTH / 2 - 480, 125, 960, 38);
             this.ctx.strokeStyle = '#feca57';
             this.ctx.lineWidth = 1.5;
-            this.ctx.strokeRect(CONFIG.CANVAS_WIDTH / 2 - 460, 125, 920, 38);
+            this.ctx.strokeRect(CONFIG.CANVAS_WIDTH / 2 - 480, 125, 960, 38);
 
             this.ctx.textAlign = 'center';
             this.ctx.fillStyle = '#feca57';
-            this.ctx.font = 'bold 15px Courier New';
+            this.ctx.font = 'bold 14px Courier New';
             this.ctx.fillText(this.status.notificationText, CONFIG.CANVAS_WIDTH / 2, 149);
         }
 
@@ -521,7 +552,7 @@ export class Game {
         this.ctx.fillText('GAGAL BERTAHAN HIDUP!', CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 - 70);
 
         this.ctx.fillStyle = '#feca57';
-        this.ctx.font = 'bold 20px Courier New';
+        this.ctx.font = 'bold 19px Courier New';
         this.ctx.fillText(`Penyebab: ${this.deathReason}`, CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 - 20);
 
         this.ctx.fillStyle = '#ffffff';

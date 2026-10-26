@@ -32,16 +32,19 @@ export class PowerUpSpawner {
         const validTypes = Object.values(CONFIG.POWERUPS.TYPES).filter(t => {
             if (activeIdsOnScreen.has(t.id)) return false;
 
-            if (t.category === 'TAKDIR' && status) {
-                // Avatar Elit Desil 8-10 (Polisi, Pejabat, Pewaris Tambang, Ketua Partai) TIDAK BISA mendapat Takdir!
-                if (status.avatar.noTakdir) return false;
+            // ATURAN GENERAL: Cuti & Lemburan TIDAK AKAN ADA kalau tidak punya pekerjaan (belum kerja / PHK)!
+            if (status && status.isUnemployed && (t.id === 'CUTI' || t.id === 'LEMBUR')) {
+                return false;
+            }
 
+            if (t.category === 'TAKDIR' && status) {
+                if (status.avatar.noTakdir) return false;
                 if (t.once && status.triggeredTakdir.has(t.id)) return false;
                 if (t.id === 'DOA_ORTU' && status.ayahMeninggal && status.ibuMeninggal) return false;
-                if (t.id === 'KETERIMA_KERJA' && !status.isPHK) return false;
+                // Keterima Kerja muncul selama sedang tidak bekerja (belum kerja dari awal atau kena PHK)
+                if (t.id === 'KETERIMA_KERJA' && !status.isUnemployed) return false;
                 if (t.id === 'ORANG_DALAM' && !isChaserActive && status.stars === 0) return false;
 
-                // Syarat Takdir Baru (Poin 6)
                 if (t.id === 'UTANG_LUNAS' && status.pinjolStacks <= 0) return false;
                 if (t.id === 'HP_BARU' && !status.hpRusak) return false;
                 if (t.id === 'PANDEMI_SELESAI' && !status.pandemiActive) return false;
@@ -52,12 +55,16 @@ export class PowerUpSpawner {
             if (t.id === 'BANSOS') {
                 let dynamicWeight = 0;
                 if (currentDesil <= 7) dynamicWeight = Math.max(2.5, 13 - currentDesil * 1.4);
-                else if (currentDesil === 8 || currentDesil === 9) dynamicWeight = 2.0;
+                else if (currentDesil === 8 || currentDesil === 9) dynamicWeight = 3.0;
+                // Khusus Polisi & Ketua Partai, Bansos tetap muncul di Desil 8-10 sebagai godaan!
+                else if (currentDesil === 10 && status && (status.avatar.bansosOttKpkLimit || status.avatar.bansosDemotesToD1)) {
+                    dynamicWeight = 5.0;
+                }
                 return { ...t, weight: dynamicWeight };
             }
-            // Fresh Graduate punya peluang Keterima Kerja 3x lebih besar!
-            if (t.id === 'KETERIMA_KERJA' && status && status.avatar.jobChanceBoost) {
-                return { ...t, weight: t.weight * 3 };
+            // Pengangguran Santuy peluang muncul Keterima Kerja menurun 50%
+            if (t.id === 'KETERIMA_KERJA' && status && status.avatar.jobChanceMult) {
+                return { ...t, weight: t.weight * status.avatar.jobChanceMult };
             }
             return t;
         });

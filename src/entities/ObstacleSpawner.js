@@ -14,15 +14,16 @@ export class ObstacleSpawner {
         }
 
         const speedMod = status ? status.getPlayerSpeedMultiplier() : 1.0;
-        const effectiveSpeed = desilConfig.obsSpeed * zoneConfig.speedMult * speedMod;
+        const zoneSpeedMult = (zoneConfig.id === 'ZONA_2' && status && status.avatar.ignoreMacet) ? 1.0 : zoneConfig.speedMult;
+        const effectiveSpeed = desilConfig.obsSpeed * zoneSpeedMult * speedMod;
         this.spawnTimer -= dt;
 
         if (this.spawnTimer <= 0) {
             this.spawnObstacle(effectiveSpeed, isChaserActive, status, zoneConfig);
-            // Jika efek Tahajud aktif, jeda kemunculan rintangan diperlambat 2x lipat (halangan turun 50%)!
             const tahajudMult = (status && status.tahajudTimer > 0) ? 2.0 : 1.0;
-            const min = desilConfig.spawnMin * zoneConfig.spawnRateMult * tahajudMult;
-            const max = desilConfig.spawnMax * zoneConfig.spawnRateMult * tahajudMult;
+            const zoneSpawnMult = (zoneConfig.id === 'ZONA_2' && status && status.avatar.ignoreMacet) ? 1.0 : zoneConfig.spawnRateMult;
+            const min = desilConfig.spawnMin * zoneSpawnMult * tahajudMult;
+            const max = desilConfig.spawnMax * zoneSpawnMult * tahajudMult;
             this.spawnTimer = this.getRandomSpawnInterval(min, max);
         }
 
@@ -61,7 +62,11 @@ export class ObstacleSpawner {
         return allMusibah.filter(m => {
             if (activeMusibahIds.has(m.id)) return false;
             if (m.once && status.triggeredMusibah.has(m.id)) return false;
-            if (m.id === 'PHK' && (status.isPHK || status.avatar.immunePHK)) return false;
+            // Musibah PHK hanya muncul jika sedang bekerja!
+            if (m.id === 'PHK' && status.isUnemployed) return false;
+            // Musibah IPK Anjlok HANYA muncul jika sedang menerima KIP-K aktif!
+            if (m.id === 'IPK_ANJLOK' && !status.kipkActive) return false;
+            // Ketua Partai kebal Musibah yang berhubungan dengan uang
             if (status.avatar.immuneMoneyMusibah && m.isMoneyRelated) return false;
             return true;
         });
@@ -77,13 +82,12 @@ export class ObstacleSpawner {
 
         const rand = Math.random();
         let type = 'GROUND';
-        const immuneChasers = status && status.avatar.immuneChasers;
 
-        if (!isChaserActive && !immuneChasers && rand > 0.88) {
+        if (!isChaserActive && rand > 0.88) {
             type = 'TAX_OFFICER';
-        } else if (!isChaserActive && !immuneChasers && !zoneConfig.noParkir && rand > 0.78) {
+        } else if (!isChaserActive && !zoneConfig.noParkir && rand > 0.78) {
             type = 'PARKIR';
-        } else if (!isChaserActive && !immuneChasers && rand > 0.70) {
+        } else if (!isChaserActive && rand > 0.70) {
             type = 'PUNGLI';
         } else if (rand > 0.55) {
             type = 'WATER_TRUCK';
