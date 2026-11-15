@@ -37,7 +37,7 @@ export class Game {
 
         this.lastTime = 0;
         this.isGameOver = false;
-        this.activeEnding = null; // Menyimpan data Ending jika pemain berhasil tamat!
+        this.activeEnding = null;
         this.deathReason = '';
 
         window.addEventListener('keydown', (e) => {
@@ -54,6 +54,20 @@ export class Game {
                 const d = this.status.currentDesil;
                 this.deathReason = CONFIG.SURRENDER_QUOTES[d] || 'Memilih Pasrah Menghadapi Realita WNI';
                 playSound('SFX_GAMEOVER');
+            }
+
+            // SHORTCUT RAHASIA DEVELOPER (Tombol Angka 1, 2, 3 untuk langsung memicu Ending 1, 2, 3)
+            if (!this.isGameOver && !this.activeEnding) {
+                if (e.code === 'Digit1') {
+                    this.activeEnding = CONFIG.ENDINGS.TYPES.ENDING_1;
+                    playSound('SFX_TAKDIR');
+                } else if (e.code === 'Digit2') {
+                    this.activeEnding = CONFIG.ENDINGS.TYPES.ENDING_2;
+                    playSound('SFX_TAKDIR');
+                } else if (e.code === 'Digit3') {
+                    this.activeEnding = CONFIG.ENDINGS.TYPES.ENDING_3;
+                    playSound('SFX_TAKDIR');
+                }
             }
         });
     }
@@ -145,7 +159,6 @@ export class Game {
         
         this.floatingTexts.update(dt);
 
-        // Selama Damkar berhenti 5 detik untuk evakuasi, jeda kejaran aparat agar adil
         if (this.status.damkarRescueTimer <= 0) {
             this.taxChaser.update(
                 dt,
@@ -183,7 +196,6 @@ export class Game {
             const currentMonth = this.scoreManager.currentDate.getMonth();
             const currentZoneId = this.stageManager.currentZoneKey;
             const paid = this.status.triggerMonthlyPayday(currentMonth, currentZoneId, () => {
-                // Callback jika Pengangguran kena Arisan Keluarga (3 bulan tanpa kerja)
                 this.spawner.triggerArisanBarrage(desilCfg.obsSpeed);
             });
             if (paid) {
@@ -198,7 +210,6 @@ export class Game {
             this.stageManager.onDesilChanged(this.status.currentDesil, this.status, this.floatingTexts, this.player);
         }
 
-        // Cek apakah salah satu dari 3 Ending Satir terpicu!
         const triggeredEnding = this.status.checkEndingCondition();
         if (triggeredEnding) {
             this.activeEnding = triggeredEnding;
@@ -307,7 +318,6 @@ export class Game {
             }
 
             if (this.isColliding(pBox, oBox)) {
-                // Interaksi Khusus Petugas Damkar: Menyentuh Panggilan Evakuasi Warga
                 if (obs.type === 'DAMKAR_EVAC') {
                     obs.markedForDeletion = true;
                     this.status.startDamkarEvacuation(obs.label);
@@ -442,7 +452,6 @@ export class Game {
             this.ctx.fillText('Cari Takdir [📲 HP Baru] atau [🕌 Tahajud] untuk Memperbaiki!', halfW + 310, 390);
         }
 
-        // Indikator Evakuasi 5 Detik di atas kepala Damkar
         if (this.status.damkarRescueTimer > 0) {
             this.ctx.fillStyle = '#ff7f50';
             this.ctx.font = 'bold 16px Courier New';
@@ -543,7 +552,7 @@ export class Game {
         this.ctx.fillText(`💵 ${this.status.formatRupiah(this.status.rupiah)}`, CONFIG.CANVAS_WIDTH - 25, 65);
 
         const nextDesil = this.status.currentDesil < 10 ? CONFIG.DESIL_TABLE[this.status.currentDesil + 1].minRupiah : null;
-        let targetInfo = nextDesil ? `(Target D${this.status.currentDesil + 1}: ${this.status.formatRupiah(nextDesil)})` : '(Target Eksodus: Rp 100 Miliar)';
+        let targetInfo = nextDesil ? `(Target D${this.status.currentDesil + 1}: ${this.status.formatRupiah(nextDesil)})` : '(PUNCAK KASTA!)';
         if (this.status.kipkActive && this.status.currentDesil === 4) {
             targetInfo = '(TERKUNCI KIP-K DI DESIL 4!)';
         }
@@ -571,7 +580,6 @@ export class Game {
         this.ctx.fillText(`[W/Space]: Double Jump | [S/Down]: Menunduk | [F/Shift]: Parry | [P]: Menyerah | Hari: ${this.scoreManager.daysPassed}`, 25, 700);
     }
 
-    // Menggambar Layar Kemenangan 3 Ending Satir (Dengan Pembungkus Baris Otomatis)
     drawEndingScreen() {
         const end = this.activeEnding;
         this.ctx.fillStyle = 'rgba(10, 15, 20, 0.94)';
@@ -590,12 +598,10 @@ export class Game {
         this.ctx.font = 'bold 24px Courier New';
         this.ctx.fillText(end.title, CONFIG.CANVAS_WIDTH / 2, 205);
 
-        // Ilustrasi Transisi Adegan
         this.ctx.fillStyle = '#a4b0be';
         this.ctx.font = 'italic 16px Courier New';
         this.wrapText(end.visualDesc, CONFIG.CANVAS_WIDTH / 2, 260, 960, 24);
 
-        // Kotak Teks Sarkastik Akhir
         this.ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
         this.ctx.fillRect(160, 325, CONFIG.CANVAS_WIDTH - 320, 140);
         this.ctx.fillStyle = '#feca57';
