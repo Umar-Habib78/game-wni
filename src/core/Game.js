@@ -78,7 +78,7 @@ export class Game {
 
     startNewRun(avatarConfig = this.selectedAvatar) {
         this.selectedAvatar = avatarConfig;
-        this.player = new Player();
+        this.player = new Player(avatarConfig.id); // <-- Mengirimkan ID Avatar ke Player.js
         CONFIG.PLAYER.COLOR = avatarConfig.color;
         this.spawner.reset();
         this.coinSpawner.reset();

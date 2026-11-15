@@ -1,5 +1,5 @@
 import { CONFIG } from '../Config.js';
-import { ASSET_LIST } from '../Assets.js';
+import { drawSprite } from '../Assets.js';
 
 export class Obstacle {
     constructor(type = 'GROUND', speed = 450, musibahConfig = null, customLabel = null) {
@@ -78,7 +78,6 @@ export class Obstacle {
             this.color = this.musibahConfig ? this.musibahConfig.color : '#2c2c54';
             this.label = this.musibahConfig ? this.musibahConfig.label : '⚡ MUSIBAH';
         } else if (this.type === 'DAMKAR_EVAC') {
-            // Rintangan Khusus Petugas Damkar: Panggilan Evakuasi Non-Kebakaran
             this.width = 65;
             this.height = 75;
             this.y = CONFIG.GROUND_Y - this.height;
@@ -126,49 +125,56 @@ export class Obstacle {
     draw(ctx) {
         const assetMap = {
             GROUND: 'OBS_GROUND',
+            LOW_PORTAL: 'OBS_LOW_PORTAL',
             VERBAL: 'OBS_VERBAL',
             TAX_OFFICER: 'OBS_TAX',
+            PARKIR: 'OBS_PARKIR',
+            PUNGLI: 'OBS_PUNGLI',
             WATER_TRUCK: 'OBS_TRUCK',
             WATER_JET: 'OBS_WATER',
             TEAR_GAS: 'OBS_TEARGAS',
-            MUSIBAH: 'OBS_MUSIBAH'
+            MUSIBAH: 'OBS_MUSIBAH',
+            DAMKAR_EVAC: 'OBS_DAMKAR_EVAC'
         };
-        const imgAsset = ASSET_LIST.IMAGES[assetMap[this.type]];
-        if (imgAsset && imgAsset.useImage && imgAsset.imgObj) {
-            ctx.drawImage(imgAsset.imgObj, this.x, this.y, this.width, this.height);
-            return;
+
+        const alignBottom = ['GROUND', 'TAX_OFFICER', 'PARKIR', 'PUNGLI', 'WATER_TRUCK', 'DAMKAR_EVAC'].includes(this.type);
+        const spriteDrawn = drawSprite(ctx, assetMap[this.type], this.x, this.y, this.width, this.height, alignBottom, 1.2);
+
+        if (!spriteDrawn) {
+            if (this.type === 'TEAR_GAS') {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x + 25, this.y + 40, 26, 0, Math.PI * 2);
+                ctx.arc(this.x + 50, this.y + 30, 28, 0, Math.PI * 2);
+                ctx.arc(this.x + 40, this.y + 52, 24, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#feca57';
+                ctx.font = 'bold 12px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.label, this.x + this.width / 2, this.y - 6);
+                return;
+            }
+
+            ctx.fillStyle = this.isParried ? '#2ed573' : this.color;
+            ctx.fillRect(this.x, this.y, this.width, this.height);
+
+            ctx.strokeStyle = this.type === 'MUSIBAH' ? '#ff3f34' : '#ffffff';
+            ctx.lineWidth = this.type === 'MUSIBAH' ? 3 : 2;
+            ctx.strokeRect(this.x, this.y, this.width, this.height);
         }
 
-        if (this.type === 'TEAR_GAS') {
-            ctx.fillStyle = this.color;
-            ctx.beginPath();
-            ctx.arc(this.x + 25, this.y + 40, 26, 0, Math.PI * 2);
-            ctx.arc(this.x + 50, this.y + 30, 28, 0, Math.PI * 2);
-            ctx.arc(this.x + 40, this.y + 52, 24, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#feca57';
-            ctx.font = 'bold 12px Courier New';
-            ctx.textAlign = 'center';
-            ctx.fillText(this.label, this.x + this.width / 2, this.y - 6);
-            return;
-        }
-
-        ctx.fillStyle = this.isParried ? '#2ed573' : this.color;
-        ctx.fillRect(this.x, this.y, this.width, this.height);
-
-        ctx.strokeStyle = this.type === 'MUSIBAH' ? '#ff3f34' : '#ffffff';
-        ctx.lineWidth = this.type === 'MUSIBAH' ? 3 : 2;
-        ctx.strokeRect(this.x, this.y, this.width, this.height);
-
+        // Tetap tampilkan teks label di atas gambar/kotak agar pemain tahu jelas jenis musibah/verbalnya
         ctx.font = 'bold 13px Courier New';
         ctx.textAlign = 'center';
 
         if (this.type === 'MUSIBAH') {
             ctx.fillStyle = '#ff5252';
             ctx.fillText('⚠️ ' + this.label, this.x + this.width / 2, this.y - 10);
-            ctx.font = 'bold 11px Courier New';
-            ctx.fillStyle = '#feca57';
-            ctx.fillText('[LOMPAT / NUNDUK!]', this.x + this.width / 2, this.y + 23);
+            if (!spriteDrawn) {
+                ctx.font = 'bold 11px Courier New';
+                ctx.fillStyle = '#feca57';
+                ctx.fillText('[LOMPAT / NUNDUK!]', this.x + this.width / 2, this.y + 23);
+            }
         } else if (this.type === 'DAMKAR_EVAC') {
             ctx.fillStyle = '#feca57';
             ctx.fillText(this.label, this.x + this.width / 2, this.y - 18);
@@ -178,9 +184,11 @@ export class Obstacle {
         } else if (this.type === 'VERBAL' || this.type === 'WATER_JET') {
             ctx.fillStyle = '#ffffff';
             ctx.fillText(this.label, this.x + this.width / 2, this.y - 8);
-            ctx.font = 'bold 11px Courier New';
-            ctx.fillStyle = '#feca57';
-            ctx.fillText('[F/Shift: PARRY]', this.x + this.width / 2, this.y + this.height / 2 + 4);
+            if (!spriteDrawn) {
+                ctx.font = 'bold 11px Courier New';
+                ctx.fillStyle = '#feca57';
+                ctx.fillText('[F/Shift: PARRY]', this.x + this.width / 2, this.y + this.height / 2 + 4);
+            }
         } else if (['TAX_OFFICER', 'PARKIR', 'PUNGLI'].includes(this.type)) {
             ctx.fillStyle = '#feca57';
             ctx.fillText(this.label, this.x + this.width / 2, this.y - 22);
@@ -197,11 +205,6 @@ export class Obstacle {
     }
 
     getHitbox() {
-        return {
-            x: this.x,
-            y: this.y,
-            width: this.width,
-            height: this.height
-        };
+        return { x: this.x, y: this.y, width: this.width, height: this.height };
     }
 }

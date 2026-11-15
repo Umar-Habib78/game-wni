@@ -2,46 +2,100 @@ import { CONFIG } from './Config.js';
 
 export const ASSET_LIST = {
     IMAGES: {
-        PLAYER_RUN:    { useImage: false, src: './assets/img/player_run.png', imgObj: null },
-        PLAYER_CROUCH: { useImage: false, src: './assets/img/player_crouch.png', imgObj: null },
-        PLAYER_PARRY:  { useImage: false, src: './assets/img/player_parry.png', imgObj: null },
-        OBS_GROUND:    { useImage: false, src: './assets/img/obs_ground.png', imgObj: null },
-        OBS_VERBAL:    { useImage: false, src: './assets/img/obs_verbal.png', imgObj: null },
-        OBS_TAX:       { useImage: false, src: './assets/img/obs_tax.png', imgObj: null },
-        OBS_TRUCK:     { useImage: false, src: './assets/img/obs_truck.png', imgObj: null },
-        OBS_WATER:     { useImage: false, src: './assets/img/obs_water.png', imgObj: null },
-        OBS_TEARGAS:   { useImage: false, src: './assets/img/obs_teargas.png', imgObj: null },
-        OBS_MUSIBAH:   { useImage: false, src: './assets/img/obs_musibah.png', imgObj: null },
-        COIN_RUPIAH:   { useImage: false, src: './assets/img/coin_rupiah.png', imgObj: null },
-        PU_NASI:       { useImage: false, src: './assets/img/pu_nasi.png', imgObj: null },
-        PU_KOPI:       { useImage: false, src: './assets/img/pu_kopi.png', imgObj: null },
-        PU_HEALING:    { useImage: false, src: './assets/img/pu_healing.png', imgObj: null },
-        PU_CUTI:       { useImage: false, src: './assets/img/pu_cuti.png', imgObj: null },
-        PU_BANSOS:     { useImage: false, src: './assets/img/pu_bansos.png', imgObj: null },
-        PU_TAKDIR:     { useImage: false, src: './assets/img/pu_takdir.png', imgObj: null },
-        // Slot Gambar Background 4 Zona Tempat
-        BG_ZONA_1:     { useImage: false, src: './assets/img/bg_zona1.png', imgObj: null },
-        BG_ZONA_2:     { useImage: false, src: './assets/img/bg_zona2.png', imgObj: null },
-        BG_ZONA_3:     { useImage: false, src: './assets/img/bg_zona3.png', imgObj: null },
-        BG_ZONA_4:     { useImage: false, src: './assets/img/bg_zona4.png', imgObj: null }
+        // 1. GAMBAR 8 AVATAR SPESIFIK (Jika false, otomatis cek PLAYER_RUN atau kotak warna)
+        AV_PEJUANG:      { useImage: false, src: './assets/img/av_pejuang.png', imgObj: null },
+        AV_MHS_RANTAU:   { useImage: false, src: './assets/img/av_mhs_rantau.png', imgObj: null },
+        AV_PENGANGGURAN: { useImage: false, src: './assets/img/av_pengangguran.png', imgObj: null },
+        AV_KULI:         { useImage: false, src: './assets/img/av_kuli.png', imgObj: null },
+        AV_MHS_ABADI:    { useImage: false, src: './assets/img/av_mhs_abadi.png', imgObj: null },
+        AV_DAMKAR:       { useImage: false, src: './assets/img/av_damkar.png', imgObj: null },
+        AV_POLISI:       { useImage: false, src: './assets/img/av_polisi.png', imgObj: null },
+        AV_KETUM:        { useImage: false, src: './assets/img/av_ketum.png', imgObj: null },
+
+        // Pose Karakter Umum (Cadangan jika gambar per Avatar belum diisi)
+        PLAYER_RUN:      { useImage: false, src: './assets/img/player_run.png', imgObj: null },
+        PLAYER_CROUCH:   { useImage: false, src: './assets/img/player_crouch.png', imgObj: null },
+        PLAYER_PARRY:    { useImage: false, src: './assets/img/player_parry.png', imgObj: null },
+
+        // 2. GAMBAR OBSTACLE & PENGEJAR
+        OBS_GROUND:      { useImage: false, src: './assets/img/obs_ground.png', imgObj: null },
+        OBS_LOW_PORTAL:  { useImage: false, src: './assets/img/obs_kabel.png', imgObj: null },
+        OBS_VERBAL:      { useImage: false, src: './assets/img/obs_verbal.png', imgObj: null },
+        OBS_TAX:         { useImage: false, src: './assets/img/obs_tax.png', imgObj: null },
+        OBS_PARKIR:      { useImage: false, src: './assets/img/obs_parkir.png', imgObj: null },
+        OBS_PUNGLI:      { useImage: false, src: './assets/img/obs_pungli.png', imgObj: null },
+        OBS_POLICE:      { useImage: false, src: './assets/img/obs_police.png', imgObj: null },
+        OBS_TRUCK:       { useImage: false, src: './assets/img/obs_truck.png', imgObj: null },
+        OBS_WATER:       { useImage: false, src: './assets/img/obs_water.png', imgObj: null },
+        OBS_TEARGAS:     { useImage: false, src: './assets/img/obs_teargas.png', imgObj: null },
+        OBS_MUSIBAH:     { useImage: false, src: './assets/img/obs_musibah.png', imgObj: null },
+        OBS_DAMKAR_EVAC: { useImage: false, src: './assets/img/obs_evakuasi.png', imgObj: null },
+
+        // 3. GAMBAR KOIN & POWER-UPS
+        COIN_RUPIAH:     { useImage: true, src: './assets/img/coin_rupiah.png', imgObj: null },
+        PU_NASI:         { useImage: false, src: './assets/img/pu_nasi.png', imgObj: null },
+        PU_KOPI:         { useImage: false, src: './assets/img/pu_kopi.png', imgObj: null },
+        PU_HEALING:      { useImage: false, src: './assets/img/pu_healing.png', imgObj: null },
+        PU_CUTI:         { useImage: false, src: './assets/img/pu_cuti.png', imgObj: null },
+        PU_BANSOS:       { useImage: false, src: './assets/img/pu_bansos.png', imgObj: null },
+        PU_TAKDIR:       { useImage: false, src: './assets/img/pu_takdir.png', imgObj: null },
+
+        // 4. GAMBAR BACKGROUND 4 ZONA TEMPAT
+        BG_ZONA_1:       { useImage: false, src: './assets/img/bg_zona1.png', imgObj: null },
+        BG_ZONA_2:       { useImage: false, src: './assets/img/bg_zona2.png', imgObj: null },
+        BG_ZONA_3:       { useImage: false, src: './assets/img/bg_zona3.png', imgObj: null },
+        BG_ZONA_4:       { useImage: false, src: './assets/img/bg_zona4.png', imgObj: null }
     },
     AUDIO: {
-        BGM_MAIN:      { useAudio: false, src: './assets/audio/bgm_main.mp3', audioObj: null, loop: true },
-        SFX_JUMP:      { useAudio: false, src: './assets/audio/sfx_jump.wav', audioObj: null },
-        SFX_PARRY_OK:  { useAudio: false, src: './assets/audio/sfx_parry_success.wav', audioObj: null },
-        SFX_PARRY_MISS:{ useAudio: false, src: './assets/audio/sfx_parry_miss.wav', audioObj: null },
-        SFX_TAX_SIREN: { useAudio: false, src: './assets/audio/sfx_tax_siren.wav', audioObj: null },
-        SFX_COIN:      { useAudio: false, src: './assets/audio/sfx_coin.wav', audioObj: null },
-        SFX_POWERUP:   { useAudio: false, src: './assets/audio/sfx_powerup.wav', audioObj: null },
-        SFX_BANSOS:    { useAudio: false, src: './assets/audio/sfx_bansos.wav', audioObj: null },
-        SFX_TAKDIR:    { useAudio: false, src: './assets/audio/sfx_takdir.wav', audioObj: null },
-        SFX_MUSIBAH:   { useAudio: false, src: './assets/audio/sfx_musibah.wav', audioObj: null },
-        SFX_PAYDAY:    { useAudio: false, src: './assets/audio/sfx_payday.wav', audioObj: null },
-        SFX_HIT:       { useAudio: false, src: './assets/audio/sfx_hit.wav', audioObj: null },
-        SFX_LEVELUP:   { useAudio: false, src: './assets/audio/sfx_desil_up.wav', audioObj: null },
-        SFX_GAMEOVER:  { useAudio: false, src: './assets/audio/sfx_gameover.wav', audioObj: null }
+        BGM_MAIN:       { useAudio: false, src: './assets/audio/bgm_main.mp3', audioObj: null, loop: true },
+        SFX_JUMP:       { useAudio: false, src: './assets/audio/sfx_jump.wav', audioObj: null },
+        SFX_PARRY_OK:   { useAudio: false, src: './assets/audio/sfx_parry_success.wav', audioObj: null },
+        SFX_PARRY_MISS: { useAudio: false, src: './assets/audio/sfx_parry_miss.wav', audioObj: null },
+        SFX_TAX_SIREN:  { useAudio: false, src: './assets/audio/sfx_tax_siren.wav', audioObj: null },
+        SFX_COIN:       { useAudio: false, src: './assets/audio/sfx_coin.wav', audioObj: null },
+        SFX_POWERUP:    { useAudio: false, src: './assets/audio/sfx_powerup.wav', audioObj: null },
+        SFX_BANSOS:     { useAudio: false, src: './assets/audio/sfx_bansos.wav', audioObj: null },
+        SFX_TAKDIR:     { useAudio: false, src: './assets/audio/sfx_takdir.wav', audioObj: null },
+        SFX_MUSIBAH:    { useAudio: false, src: './assets/audio/sfx_musibah.wav', audioObj: null },
+        SFX_PAYDAY:     { useAudio: false, src: './assets/audio/sfx_payday.wav', audioObj: null },
+        SFX_HIT:        { useAudio: false, src: './assets/audio/sfx_hit.wav', audioObj: null },
+        SFX_LEVELUP:    { useAudio: false, src: './assets/audio/sfx_desil_up.wav', audioObj: null },
+        SFX_GAMEOVER:   { useAudio: false, src: './assets/audio/sfx_gameover.wav', audioObj: null }
     }
 };
+
+// FUNGSI SAKTI ANTI-BURIK & ANTI-GEPENG (Menjaga Proporsi Asli Gambar)
+export function drawSprite(ctx, assetKey, x, y, targetW, targetH, alignBottom = true, scaleBoost = 1.15) {
+    const item = ASSET_LIST.IMAGES[assetKey];
+    if (!item || !item.useImage || !item.imgObj || !item.isLoaded) {
+        return false; // Kembalikan false agar otomatis menggambar kotak warna jika gambar belum siap
+    }
+
+    const img = item.imgObj;
+    const nw = img.naturalWidth;
+    const nh = img.naturalHeight;
+    if (!nw || !nh) return false;
+
+    ctx.save();
+    // Matikan blur agar gambar tajam (Anti-Burik)
+    ctx.imageSmoothingEnabled = false;
+
+    // Hitung skala proporsional agar gambar tidak pernah gepeng/ketarik
+    const boxW = targetW * scaleBoost;
+    const boxH = targetH * scaleBoost;
+    const scale = Math.min(boxW / nw, boxH / nh);
+
+    const drawW = nw * scale;
+    const drawH = nh * scale;
+
+    // Tengahkan secara horizontal, dan paskan kaki gambar di garis bawah hitbox jika alignBottom = true
+    const drawX = x + (targetW - drawW) / 2;
+    const drawY = alignBottom ? (y + targetH - drawH) : (y + (targetH - drawH) / 2);
+
+    ctx.drawImage(img, drawX, drawY, drawW, drawH);
+    ctx.restore();
+    return true;
+}
 
 let audioCtx = null;
 function getAudioContext() {
@@ -55,13 +109,11 @@ function getAudioContext() {
     return audioCtx;
 }
 
-// Generator SFX Default Sintetis (Otomatis bunyi tanpa perlu file mp3/wav!)
 function playSynthSFX(audioKey) {
     const ctx = getAudioContext();
     if (!ctx) return;
 
     const now = ctx.currentTime;
-
     const tone = (freqStart, freqEnd, duration, type = 'sine', gainVal = 0.12, delay = 0) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -133,8 +185,16 @@ function playSynthSFX(audioKey) {
 export function initAssets() {
     for (const key in ASSET_LIST.IMAGES) {
         const item = ASSET_LIST.IMAGES[key];
+        item.isLoaded = false;
         if (item.useImage) {
             item.imgObj = new Image();
+            item.imgObj.onload = () => {
+                item.isLoaded = true;
+            };
+            item.imgObj.onerror = () => {
+                console.warn(`[Assets] Gambar gagal dimuat: ${item.src} -> Otomatis memakai kotak warna.`);
+                item.isLoaded = false;
+            };
             item.imgObj.src = item.src;
         }
     }
@@ -155,6 +215,5 @@ export function playSound(audioKey) {
         item.audioObj.play().catch(() => {});
         return;
     }
-    // Jika belum pakai file audio eksternal, bunyikan SFX Synthesizer bawaan!
     playSynthSFX(audioKey);
 }

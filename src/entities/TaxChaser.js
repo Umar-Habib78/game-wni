@@ -1,10 +1,10 @@
 import { CONFIG } from '../Config.js';
-import { playSound } from '../Assets.js';
+import { drawSprite, playSound } from '../Assets.js';
 
 export class TaxChaser {
     constructor() {
         this.active = false;
-        this.mode = 'TAX'; // 'TAX' | 'PARKIR' | 'PUNGLI' | 'POLICE'
+        this.mode = 'TAX';
         this.distance = CONFIG.CHASER.START_DISTANCE;
         this.width = 52;
         this.height = 95;
@@ -13,7 +13,6 @@ export class TaxChaser {
     }
 
     startChase(mode = 'TAX') {
-        // Jika Polisi sedang mengejar (Bintang 5), jangan ditimpa oleh kejaran biasa
         if (this.active && this.mode === 'POLICE' && mode !== 'POLICE') {
             this.distance = Math.max(15, this.distance - 25);
             return;
@@ -24,7 +23,6 @@ export class TaxChaser {
         playSound('SFX_TAX_SIREN');
     }
 
-    // Makin dekat saat Player nabrak rintangan (Pajak, Pungli, & POLISI)
     onPlayerSlowed() {
         if (!this.active) return;
         if (['TAX', 'PUNGLI', 'POLICE'].includes(this.mode)) {
@@ -32,7 +30,6 @@ export class TaxChaser {
         }
     }
 
-    // Makin dekat saat Player melakukan PARRY (Parkir, Pungli, & POLISI)
     onPlayerParried() {
         if (!this.active) return;
         if (['PARKIR', 'PUNGLI', 'POLICE'].includes(this.mode)) {
@@ -73,26 +70,34 @@ export class TaxChaser {
 
         let bodyColor = '#eab543';
         let alertText = '🚨 DIRJEN PAJAK (Jangan Nabrak!)';
+        let assetKey = 'OBS_TAX';
+
         if (this.mode === 'PARKIR') {
             bodyColor = '#ff9f43';
             alertText = '📢 "PARKIR! PARKIR!" (Jangan Keseringan Parry!)';
+            assetKey = 'OBS_PARKIR';
         } else if (this.mode === 'PUNGLI') {
             bodyColor = '#5f27cd';
             alertText = '👮 PUNGLI MENGEJAR! (Jangan Nabrak & Jangan Parry!)';
+            assetKey = 'OBS_PUNGLI';
         } else if (this.mode === 'POLICE') {
             bodyColor = '#1e3799';
-            alertText = '🚓 BINTANG 5! POLISI MENGEJAR! (Ketangkep = PENJARA / GAME OVER!)';
-            // Lampu sirine merah-biru berkedip di atas kepala Polisi
+            alertText = '🚓 BINTANG 5! POLISI MENGEJAR! (Ketangkep = PENJARA!)';
+            assetKey = 'OBS_POLICE';
             const isRed = Math.floor(this.sirenBlinkTimer * 12) % 2 === 0;
             ctx.fillStyle = isRed ? '#ff3f34' : '#00d2d3';
             ctx.fillRect(drawX + 8, this.y - 12, this.width - 16, 9);
         }
 
-        ctx.fillStyle = bodyColor;
-        ctx.fillRect(drawX, this.y, this.width, this.height);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(drawX, this.y, this.width, this.height);
+        const spriteDrawn = drawSprite(ctx, assetKey, drawX, this.y, this.width, this.height, true, 1.25);
+
+        if (!spriteDrawn) {
+            ctx.fillStyle = bodyColor;
+            ctx.fillRect(drawX, this.y, this.width, this.height);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(drawX, this.y, this.width, this.height);
+        }
 
         ctx.fillStyle = '#ff5252';
         ctx.font = 'bold 12px Courier New';
