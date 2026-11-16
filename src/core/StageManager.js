@@ -68,20 +68,17 @@ export class StageManager {
 
     update(dt, baseSpeed, status, floatingTexts, player, checkGameOverCallback) {
         const zCfg = this.getZoneConfig();
-        // Ketua Partai Politik kebal perlambatan macet karena pakai pengawalan/bahu jalan!
         const zoneSpeedMult = (zCfg.id === 'ZONA_2' && status && status.avatar.ignoreMacet) ? 1.0 : zCfg.speedMult;
         const effectiveSpeed = baseSpeed * zoneSpeedMult;
 
         this.roadLineOffset = (this.roadLineOffset + effectiveSpeed * dt) % 120;
         this.bgScrollX = (this.bgScrollX + effectiveSpeed * 0.25 * dt) % 400;
 
-        // Efek Pasif Lingkungan (Kebakaran Hutan: -4 HP & -2 MH tiap 2.5 detik! Macet: -1 MH tiap 2.5 detik)
         if (zCfg.hpDrainPerTick > 0 || zCfg.mentalDrainPerTick > 0) {
             this.hazardTimer += dt;
             if (this.hazardTimer >= 2.5) {
                 this.hazardTimer -= 2.5;
                 if (status && !status.isImmune() && !status.avatar.immuneEnvHazard) {
-                    // Ketua Partai kebal stres macet di Zona 2
                     if (zCfg.id === 'ZONA_2' && status.avatar.ignoreMacet) return;
 
                     if (zCfg.hpDrainPerTick > 0) {
@@ -106,11 +103,23 @@ export class StageManager {
 
     drawBackground(ctx) {
         const zCfg = this.getZoneConfig();
-
         const bgAsset = ASSET_LIST.IMAGES[zCfg.bgAsset];
-        if (bgAsset && bgAsset.useImage && bgAsset.imgObj) {
-            ctx.drawImage(bgAsset.imgObj, 0, 0, CONFIG.CANVAS_WIDTH, CONFIG.GROUND_Y);
-        } else {
+
+        let bgDrawn = false;
+        // Pastikan gambar benar-benar sudah selesai dimuat (isLoaded) dan punya ukuran valid sebelum digambar
+        if (bgAsset && bgAsset.useImage && bgAsset.imgObj && bgAsset.isLoaded && bgAsset.imgObj.naturalWidth > 0) {
+            try {
+                ctx.save();
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(bgAsset.imgObj, 0, 0, CONFIG.CANVAS_WIDTH, CONFIG.GROUND_Y);
+                ctx.restore();
+                bgDrawn = true;
+            } catch (e) {
+                bgDrawn = false;
+            }
+        }
+
+        if (!bgDrawn) {
             const grad = ctx.createLinearGradient(0, 0, 0, CONFIG.GROUND_Y);
             grad.addColorStop(0, zCfg.skyTop);
             grad.addColorStop(1, zCfg.skyBottom);
@@ -144,7 +153,6 @@ export class StageManager {
                 ctx.fillRect(x + 10, CONFIG.GROUND_Y - 260, 75, 260);
                 ctx.fillRect(x + 95, CONFIG.GROUND_Y - 190, 85, 190);
             } else if (zCfg.id === 'ZONA_3') {
-                // Siluet Pohon Hutan Terbakar & Kobaran Api
                 ctx.fillStyle = 'rgba(30, 10, 10, 0.75)';
                 ctx.fillRect(x + 40, CONFIG.GROUND_Y - 170, 18, 170);
                 ctx.fillRect(x + 120, CONFIG.GROUND_Y - 130, 14, 130);
@@ -168,7 +176,6 @@ export class StageManager {
         const zCfg = this.getZoneConfig();
         if (!zCfg.hasFog) return;
 
-        // Kabut Asap Kebakaran Hutan (Cokelat-Merah-Abu Pekat)
         const fogGrad = ctx.createLinearGradient(300, 0, CONFIG.CANVAS_WIDTH, 0);
         fogGrad.addColorStop(0, 'rgba(180, 100, 80, 0.08)');
         fogGrad.addColorStop(0.5, 'rgba(130, 75, 65, 0.72)');

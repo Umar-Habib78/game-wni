@@ -27,7 +27,7 @@ export class Game {
         this.status = new StatusManager(this.selectedAvatar);
         this.stageManager = new StageManager();
         this.floatingTexts = new FloatingTextManager();
-        this.player = new Player();
+        this.player = new Player(this.selectedAvatar.id);
         this.spawner = new ObstacleSpawner();
         this.coinSpawner = new CoinSpawner();
         this.powerUpSpawner = new PowerUpSpawner();
@@ -56,7 +56,6 @@ export class Game {
                 playSound('SFX_GAMEOVER');
             }
 
-            // SHORTCUT RAHASIA DEVELOPER (Tombol Angka 1, 2, 3 untuk langsung memicu Ending 1, 2, 3)
             if (!this.isGameOver && !this.activeEnding) {
                 if (e.code === 'Digit1') {
                     this.activeEnding = CONFIG.ENDINGS.TYPES.ENDING_1;
@@ -78,7 +77,7 @@ export class Game {
 
     startNewRun(avatarConfig = this.selectedAvatar) {
         this.selectedAvatar = avatarConfig;
-        this.player = new Player(avatarConfig.id); // <-- Mengirimkan ID Avatar ke Player.js
+        this.player = new Player(avatarConfig.id);
         CONFIG.PLAYER.COLOR = avatarConfig.color;
         this.spawner.reset();
         this.coinSpawner.reset();
@@ -96,7 +95,7 @@ export class Game {
     gameLoop(timestamp) {
         let dt = (timestamp - this.lastTime) / 1000;
         this.lastTime = timestamp;
-        if (dt > 0.1) dt = 0.1;
+        if (dt > 0.1 || dt < 0 || Number.isNaN(dt)) dt = 0.016;
 
         if (!this.isPausedInMenu) {
             this.update(dt);

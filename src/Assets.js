@@ -32,7 +32,7 @@ export const ASSET_LIST = {
         OBS_DAMKAR_EVAC: { useImage: false, src: './assets/img/obs_evakuasi.png', imgObj: null },
 
         // 3. GAMBAR KOIN & POWER-UPS
-        COIN_RUPIAH:     { useImage: true, src: './assets/img/coin_rupiah.png', imgObj: null },
+        COIN_RUPIAH:     { useImage: false, src: './assets/img/coin_rupiah.png', imgObj: null },
         PU_NASI:         { useImage: false, src: './assets/img/pu_nasi.png', imgObj: null },
         PU_KOPI:         { useImage: false, src: './assets/img/pu_kopi.png', imgObj: null },
         PU_HEALING:      { useImage: false, src: './assets/img/pu_healing.png', imgObj: null },
