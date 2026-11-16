@@ -87,4 +87,9 @@ export class InputHandler {
         this.keys.parryJustPressed = false;
         return parry;
     }
+
+    // Method yang dipanggil oleh Player.js baris 55 & 61
+    isCrouchDown() {
+        return this.keys.crouchHeld;
+    }
 }
