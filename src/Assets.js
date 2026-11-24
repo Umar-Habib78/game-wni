@@ -25,14 +25,14 @@ export const ASSET_LIST = {
         OBS_PARKIR:      { useImage: false, src: './assets/img/obs_parkir.png', imgObj: null },
         OBS_PUNGLI:      { useImage: false, src: './assets/img/obs_pungli.png', imgObj: null },
         OBS_POLICE:      { useImage: false, src: './assets/img/obs_police.png', imgObj: null },
-        OBS_TRUCK:       { useImage: false, src: './assets/img/obs_truck.png', imgObj: null },
+        OBS_TRUCK:       { useImage: true, src: './assets/img/obs_truck.png', imgObj: null },
         OBS_WATER:       { useImage: false, src: './assets/img/obs_water.png', imgObj: null },
         OBS_TEARGAS:     { useImage: false, src: './assets/img/obs_teargas.png', imgObj: null },
         OBS_MUSIBAH:     { useImage: false, src: './assets/img/obs_musibah.png', imgObj: null },
         OBS_DAMKAR_EVAC: { useImage: false, src: './assets/img/obs_evakuasi.png', imgObj: null },
 
         // 3. GAMBAR KOIN & POWER-UPS
-        COIN_RUPIAH:     { useImage: true, src: './assets/img/coin_rupiah.png', imgObj: null },
+        COIN_RUPIAH:     { useImage: true,  src: './assets/img/coin_rupiah.png', imgObj: null },
         PU_NASI:         { useImage: false, src: './assets/img/pu_nasi.png', imgObj: null },
         PU_KOPI:         { useImage: false, src: './assets/img/pu_kopi.png', imgObj: null },
         PU_HEALING:      { useImage: false, src: './assets/img/pu_healing.png', imgObj: null },
@@ -64,23 +64,66 @@ export const ASSET_LIST = {
     }
 };
 
-// FUNGSI SAKTI ANTI-BURIK & ANTI-GEPENG (Menjaga Proporsi Asli Gambar)
+// Otomatis memotong ruang kosong transparan di pinggir gambar agar ukuran objek maksimal & proporsional
+function trimTransparentMargins(img) {
+    try {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        if (!w || !h) return img;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        const data = ctx.getImageData(0, 0, w, h).data;
+        let minX = w, minY = h, maxX = -1, maxY = -1;
+
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const alpha = data[(y * w + x) * 4 + 3];
+                if (alpha > 15) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                }
+            }
+        }
+
+        if (maxX < minX || maxY < minY) return img;
+
+        const trimW = maxX - minX + 1;
+        const trimH = maxY - minY + 1;
+        const trimmed = document.createElement('canvas');
+        trimmed.width = trimW;
+        trimmed.height = trimH;
+        const tCtx = trimmed.getContext('2d');
+        tCtx.drawImage(canvas, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
+        return trimmed;
+    } catch (e) {
+        return img;
+    }
+}
+
+// FUNGSI RENDER GAMBAR HD HALUS & ANTI-GEPENG
 export function drawSprite(ctx, assetKey, x, y, targetW, targetH, alignBottom = true, scaleBoost = 1.15) {
     const item = ASSET_LIST.IMAGES[assetKey];
     if (!item || !item.useImage || !item.imgObj || !item.isLoaded) {
-        return false; // Kembalikan false agar otomatis menggambar kotak warna jika gambar belum siap
+        return false;
     }
 
-    const img = item.imgObj;
-    const nw = img.naturalWidth;
-    const nh = img.naturalHeight;
+    const src = item.renderSource || item.imgObj;
+    const nw = src.width || src.naturalWidth;
+    const nh = src.height || src.naturalHeight;
     if (!nw || !nh) return false;
 
     ctx.save();
-    // Matikan blur agar gambar tajam (Anti-Burik)
-    ctx.imageSmoothingEnabled = false;
+    // Aktifkan smoothing kualitas tinggi agar ilustrasi HD tidak bergerigi saat dikecilkan
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
-    // Hitung skala proporsional agar gambar tidak pernah gepeng/ketarik
     const boxW = targetW * scaleBoost;
     const boxH = targetH * scaleBoost;
     const scale = Math.min(boxW / nw, boxH / nh);
@@ -88,11 +131,10 @@ export function drawSprite(ctx, assetKey, x, y, targetW, targetH, alignBottom = 
     const drawW = nw * scale;
     const drawH = nh * scale;
 
-    // Tengahkan secara horizontal, dan paskan kaki gambar di garis bawah hitbox jika alignBottom = true
     const drawX = x + (targetW - drawW) / 2;
     const drawY = alignBottom ? (y + targetH - drawH) : (y + (targetH - drawH) / 2);
 
-    ctx.drawImage(img, drawX, drawY, drawW, drawH);
+    ctx.drawImage(src, drawX, drawY, drawW, drawH);
     ctx.restore();
     return true;
 }
@@ -186,9 +228,12 @@ export function initAssets() {
     for (const key in ASSET_LIST.IMAGES) {
         const item = ASSET_LIST.IMAGES[key];
         item.isLoaded = false;
+        item.renderSource = null;
         if (item.useImage) {
             item.imgObj = new Image();
             item.imgObj.onload = () => {
+                // Potong margin transparan secara otomatis untuk semua sprite (kecuali background)
+                item.renderSource = key.startsWith('BG_') ? item.imgObj : trimTransparentMargins(item.imgObj);
                 item.isLoaded = true;
             };
             item.imgObj.onerror = () => {

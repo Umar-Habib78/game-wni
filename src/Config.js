@@ -325,7 +325,6 @@ export const CONFIG = {
         '"Masih ngontrak ya?"'
     ],
 
-    // KALIMAT RENTETAN ARISAN KELUARGA / LEBARAN (KHUSUS PENGANGGURAN)
     ARISAN_VERBAL_TEXTS: [
         '"Kerja di mana sekarang?"',
         '"Kok di rumah terus?"',
@@ -379,7 +378,6 @@ export const CONFIG = {
             MENANG_GIVEAWAY: { id: 'MENANG_GIVEAWAY', category: 'TAKDIR', once: true,  label: '🏍️ TAKDIR: Menang Giveaway', color: '#e67e22', asset: 'PU_TAKDIR', weight: 6 },
             TAHAJUD:         { id: 'TAHAJUD',         category: 'TAKDIR', once: true,  label: '🕌 TAKDIR: Berkah Tahajud',  color: '#9b59b6', asset: 'PU_TAKDIR', weight: 4 },
 
-            // 2 ITEM SUPER LANGKA KHUSUS ENDING 3 (LPDP BRAIN DRAIN) DI ZONA PERKANTORAN
             TOEFL_650:       { id: 'TOEFL_650',       category: 'LPDP',   once: true,  label: '📄 Sertifikat TOEFL 650',    color: '#00d2d3', asset: 'PU_TAKDIR', weight: 2.5 },
             LOA_IVY:         { id: 'LOA_IVY',         category: 'LPDP',   once: true,  label: '✉️ LoA Kampus Ivy League',   color: '#feca57', asset: 'PU_TAKDIR', weight: 2.5 }
         }
@@ -406,7 +404,7 @@ export const CONFIG = {
     ],
 
     COIN: {
-        SIZE: 32,
+        SIZE: 38,
         SPAWN_MIN_TIME: 0.8,
         SPAWN_MAX_TIME: 1.8
     },
