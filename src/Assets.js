@@ -3,14 +3,14 @@ import { CONFIG } from './Config.js';
 export const ASSET_LIST = {
     IMAGES: {
         // 1. GAMBAR 8 AVATAR SPESIFIK (Jika false, otomatis cek PLAYER_RUN atau kotak warna)
-        AV_PEJUANG:      { useImage: false, src: './assets/img/av_pejuang.png', imgObj: null },
-        AV_MHS_RANTAU:   { useImage: false, src: './assets/img/av_mhs_rantau.png', imgObj: null },
-        AV_PENGANGGURAN: { useImage: false, src: './assets/img/av_pengangguran.png', imgObj: null },
-        AV_KULI:         { useImage: false, src: './assets/img/av_kuli.png', imgObj: null },
-        AV_MHS_ABADI:    { useImage: false, src: './assets/img/av_mhs_abadi.png', imgObj: null },
-        AV_DAMKAR:       { useImage: false, src: './assets/img/av_damkar.png', imgObj: null },
-        AV_POLISI:       { useImage: false, src: './assets/img/av_polisi.png', imgObj: null },
-        AV_KETUM:        { useImage: false, src: './assets/img/av_ketum.png', imgObj: null },
+        AV_PEJUANG: { useImage: true, src: './assets/img/av_pejuang.png', imgObj: null, frames: 30, removeWhiteBg: true },
+        AV_MHS_RANTAU:   { useImage: false, src: './assets/img/av_mhs_rantau.png', imgObj: null, frames: 8 },
+        AV_PENGANGGURAN: { useImage: false, src: './assets/img/av_pengangguran.png', imgObj: null, frames: 8 },
+        AV_KULI:         { useImage: false, src: './assets/img/av_kuli.png', imgObj: null, frames: 8 },
+        AV_MHS_ABADI:    { useImage: false, src: './assets/img/av_mhs_abadi.png', imgObj: null, frames: 8 },
+        AV_DAMKAR:       { useImage: false, src: './assets/img/av_damkar.png', imgObj: null, frames: 8 },
+        AV_POLISI:       { useImage: false, src: './assets/img/av_polisi.png', imgObj: null, frames: 8 },
+        AV_KETUM:        { useImage: false, src: './assets/img/av_ketum.png', imgObj: null, frames: 8 },
 
         // Pose Karakter Umum (Cadangan jika gambar per Avatar belum diisi)
         PLAYER_RUN:      { useImage: false, src: './assets/img/player_run.png', imgObj: null },
@@ -64,6 +64,105 @@ export const ASSET_LIST = {
     }
 };
 
+// Hapus background putih bagian luar saja (Flood Fill BFS + Anti-Halo pinggiran)
+function removeOuterWhiteBg(img, totalFrames = 1) {
+    try {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) return img;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        const visited = new Uint8Array(w * h);
+        const queue = new Int32Array(w * h);
+        let head = 0, tail = 0;
+
+        // Cek apakah piksel tergolong putih/abu-terang netral (bukan warna kulit/baju)
+        const isWhiteBg = (idx) => {
+            const p = idx * 4;
+            const r = data[p], g = data[p + 1], b = data[p + 2], a = data[p + 3];
+            if (a < 20) return true;
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            return r > 205 && g > 205 && b > 205 && (max - min) < 35;
+        };
+
+        const enqueue = (x, y) => {
+            if (x < 0 || x >= w || y < 0 || y >= h) return;
+            const idx = y * w + x;
+            if (visited[idx]) return;
+            if (isWhiteBg(idx)) {
+                visited[idx] = 1;
+                queue[tail++] = idx;
+            }
+        };
+
+        // Mulai banjir transparansi dari tepi atas-bawah dan pinggir tiap frame
+        for (let x = 0; x < w; x++) {
+            enqueue(x, 0);
+            enqueue(x, h - 1);
+        }
+        const frameW = w / totalFrames;
+        for (let f = 0; f < totalFrames; f++) {
+            const leftX = Math.floor(f * frameW);
+            const rightX = Math.min(w - 1, Math.floor((f + 1) * frameW) - 1);
+            for (let y = 0; y < h; y++) {
+                enqueue(leftX, y);
+                enqueue(rightX, y);
+            }
+        }
+
+        // Jalankan BFS Flood Fill
+        while (head < tail) {
+            const idx = queue[head++];
+            data[idx * 4 + 3] = 0; // Jadikan transparan
+
+            const x = idx % w;
+            const y = (idx - x) / w;
+            enqueue(x + 1, y);
+            enqueue(x - 1, y);
+            enqueue(x, y + 1);
+            enqueue(x, y - 1);
+        }
+
+        // Bersihkan sisa pinggiran putih tipis (1px anti-halo) di tepi outline hitam
+        for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+                const idx = y * w + x;
+                const p = idx * 4;
+                if (data[p + 3] === 0) continue;
+
+                const hasTransparentNeighbor =
+                    data[(idx - 1) * 4 + 3] === 0 ||
+                    data[(idx + 1) * 4 + 3] === 0 ||
+                    data[(idx - w) * 4 + 3] === 0 ||
+                    data[(idx + w) * 4 + 3] === 0;
+
+                if (hasTransparentNeighbor) {
+                    const r = data[p], g = data[p + 1], b = data[p + 2];
+                    const brightness = (r + g + b) / 3;
+                    const sat = Math.max(r, g, b) - Math.min(r, g, b);
+                    if (brightness > 150 && sat < 40) {
+                        data[p + 3] = 0;
+                    }
+                }
+            }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        return canvas;
+    } catch (e) {
+        return img;
+    }
+}
+
+
 // Otomatis memotong ruang kosong transparan di pinggir gambar agar ukuran objek maksimal & proporsional
 function trimTransparentMargins(img) {
     try {
@@ -105,6 +204,92 @@ function trimTransparentMargins(img) {
     } catch (e) {
         return img;
     }
+}
+
+function trimSpriteSheetVertical(img) {
+    try {
+        const w = img.width || img.naturalWidth;
+        const h = img.height || img.naturalHeight;
+        if (!w || !h) return img;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        const data = ctx.getImageData(0, 0, w, h).data;
+        let minY = h, maxY = -1;
+
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                if (data[(y * w + x) * 4 + 3] > 15) {
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                }
+            }
+        }
+
+        if (maxY < minY) return img;
+
+        const trimH = maxY - minY + 1;
+        const trimmed = document.createElement('canvas');
+        trimmed.width = w;
+        trimmed.height = trimH;
+        const tCtx = trimmed.getContext('2d');
+        tCtx.drawImage(canvas, 0, minY, w, trimH, 0, 0, w, trimH);
+        return trimmed;
+    } catch (e) {
+        return img;
+    }
+}
+
+// FUNGSI RENDER GAMBAR HD HALUS, ANTI-GEPENG & SUPPORT SPRITE SHEET
+export function drawSprite(
+    ctx,
+    assetKey,
+    x,
+    y,
+    targetW,
+    targetH,
+    alignBottom = true,
+    scaleBoost = 1.15,
+    frameIndex = 0,
+    fitByHeight = false
+) {
+    const item = ASSET_LIST.IMAGES[assetKey];
+    if (!item || !item.useImage || !item.imgObj || !item.isLoaded) {
+        return false;
+    }
+
+    const src = item.renderSource || item.imgObj;
+    const nw = src.width || src.naturalWidth;
+    const nh = src.height || src.naturalHeight;
+    if (!nw || !nh) return false;
+
+    const totalFrames = item.frames || 1;
+    const safeFrame = Math.abs(Math.floor(frameIndex)) % totalFrames;
+    const frameW = nw / totalFrames;
+    const frameH = nh;
+    const sx = safeFrame * frameW;
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    const boxW = targetW * scaleBoost;
+    const boxH = targetH * scaleBoost;
+    const scale = fitByHeight ? (boxH / frameH) : Math.min(boxW / frameW, boxH / frameH);
+
+    const drawW = frameW * scale;
+    const drawH = frameH * scale;
+
+    const drawX = x + (targetW - drawW) / 2;
+    const drawY = alignBottom ? (y + targetH - drawH) : (y + (targetH - drawH) / 2);
+
+    ctx.drawImage(src, sx, 0, frameW, frameH, drawX, drawY, drawW, drawH);
+    ctx.restore();
+    return true;
 }
 
 // FUNGSI RENDER GAMBAR HD HALUS & ANTI-GEPENG
@@ -232,8 +417,18 @@ export function initAssets() {
         if (item.useImage) {
             item.imgObj = new Image();
             item.imgObj.onload = () => {
-                // Potong margin transparan secara otomatis untuk semua sprite (kecuali background)
-                item.renderSource = key.startsWith('BG_') ? item.imgObj : trimTransparentMargins(item.imgObj);
+                let processed = item.imgObj;
+                if (item.removeWhiteBg) {
+                    processed = removeOuterWhiteBg(processed, item.frames || 1);
+                }
+
+                if (key.startsWith('BG_')) {
+                    item.renderSource = processed;
+                } else if (item.frames && item.frames > 1) {
+                    item.renderSource = trimSpriteSheetVertical(processed);
+                } else {
+                    item.renderSource = trimTransparentMargins(processed);
+                }
                 item.isLoaded = true;
             };
             item.imgObj.onerror = () => {

@@ -122,7 +122,8 @@ export class Game {
         const zoneSpeedMult = (zoneCfg.id === 'ZONA_2' && this.status.avatar.ignoreMacet) ? 1.0 : zoneCfg.speedMult;
         const effectiveSpeed = desilCfg.obsSpeed * zoneSpeedMult * speedMod;
 
-        this.player.update(dt, this.input);
+        // Ubah dari: this.player.update(dt, this.input);
+        this.player.update(dt, this.input, effectiveSpeed);
         
         this.stageManager.update(dt, desilCfg.obsSpeed * speedMod, this.status, this.floatingTexts, this.player, () => {
             this.checkGameOver();

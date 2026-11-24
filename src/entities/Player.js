@@ -8,12 +8,12 @@ export class Player {
         this.height = CONFIG.PLAYER.NORMAL_HEIGHT;
         this.x = CONFIG.PLAYER.START_X;
         this.y = CONFIG.GROUND_Y - this.height;
-        
+
         this.vy = 0;
         this.jumpCount = 0;
         this.maxJumps = CONFIG.PLAYER.MAX_JUMPS;
         this.isCrouching = false;
-        
+
         this.invulnerableTimer = 0;
 
         this.isParrying = false;
@@ -22,9 +22,18 @@ export class Player {
         this.parrySuccessFlag = false;
 
         this.slowTimer = 0;
+
+        // Variabel Animasi Sprite Sheet & Procedural (Salto, Squash & Stretch)
+        this.animTimer = 0;
+        this.currentFrame = 0;
+        this.isFlipping = false;
+        this.spinAngle = 0;
+        this.scaleX = 1;
+        this.scaleY = 1;
+        this.wasGrounded = true;
     }
 
-    update(dt, input) {
+    update(dt, input, currentSpeed = 260) {
         if (this.invulnerableTimer > 0) this.invulnerableTimer -= dt;
         if (this.parryCooldown > 0) this.parryCooldown -= dt;
 
@@ -71,6 +80,13 @@ export class Player {
             }
             this.vy = CONFIG.PLAYER.JUMP_FORCE;
             this.jumpCount++;
+
+            this.scaleX = 0.82;
+            this.scaleY = 1.22;
+            if (this.jumpCount === 2) {
+                this.isFlipping = true;
+                this.spinAngle = 0;
+            }
             playSound('SFX_JUMP');
         }
 
@@ -82,6 +98,33 @@ export class Player {
             this.y = groundLevel;
             this.vy = 0;
             this.jumpCount = 0;
+
+            if (!this.wasGrounded) {
+                this.scaleX = 1.24;
+                this.scaleY = 0.78;
+                this.isFlipping = false;
+                this.spinAngle = 0;
+            }
+        }
+        this.wasGrounded = this.isGrounded();
+
+        if (this.isFlipping) {
+            this.spinAngle += (Math.PI * 2) * (dt / 0.35);
+            if (this.spinAngle >= Math.PI * 2) {
+                this.spinAngle = 0;
+                this.isFlipping = false;
+            }
+        }
+
+        this.scaleX += (1 - this.scaleX) * Math.min(1, 14 * dt);
+        this.scaleY += (1 - this.scaleY) * Math.min(1, 14 * dt);
+
+        if (this.isGrounded() && !this.isCrouching && currentSpeed > 0) {
+            const fps = Math.max(7, Math.min(20, (currentSpeed / 260) * 11));
+            this.animTimer += dt * fps;
+            this.currentFrame = Math.floor(this.animTimer);
+        } else if (!this.isGrounded()) {
+            this.currentFrame = 0;
         }
     }
 
@@ -113,37 +156,52 @@ export class Player {
             return;
         }
 
-        // 1. Cek apakah ada gambar khusus pose (Parry / Crouch) atau gambar spesifik Avatar
-        let drawn = false;
-        if (this.isParrying) {
-            drawn = drawSprite(ctx, 'PLAYER_PARRY', this.x, this.y, this.width, this.height, true, 1.25);
+        ctx.save();
+
+        const pivotX = this.x + this.width / 2;
+        const pivotY = this.isFlipping ? (this.y + this.height / 2) : (this.y + this.height);
+        ctx.translate(pivotX, pivotY);
+
+        if (this.isFlipping) {
+            ctx.rotate(this.spinAngle);
         } else if (this.isCrouching) {
-            drawn = drawSprite(ctx, 'PLAYER_CROUCH', this.x, this.y, this.width, this.height, true, 1.2);
+            ctx.rotate(-0.22);
+            ctx.scale(this.scaleX * 1.15, this.scaleY * 0.56);
+        } else {
+            if (!this.isGrounded()) {
+                const tilt = Math.max(-0.2, Math.min(0.2, this.vy * 0.00025));
+                ctx.rotate(tilt);
+            }
+            ctx.scale(this.scaleX, this.scaleY);
         }
 
-        if (!drawn) {
-            // Cek gambar sesuai ID Avatar yang dipilih (misal AV_KULI, AV_DAMKAR), jika tidak ada pakai PLAYER_RUN
-            drawn = drawSprite(ctx, this.avatarId, this.x, this.y, this.width, this.height, true, 1.25) ||
-                    drawSprite(ctx, 'PLAYER_RUN', this.x, this.y, this.width, this.height, true, 1.25);
-        }
+        const drawH = CONFIG.PLAYER.NORMAL_HEIGHT;
+        const localX = -this.width / 2;
+        const localY = this.isFlipping ? (-drawH / 2) : (-drawH);
+        const alignBottom = !this.isFlipping;
 
-        // 2. Fallback Kotak Warna jika gambar belum diaktifkan
+        let drawn = drawSprite(ctx, this.avatarId, localX, localY, this.width, drawH, alignBottom, 1.25, this.currentFrame, true) ||
+                    drawSprite(ctx, 'PLAYER_RUN', localX, localY, this.width, drawH, alignBottom, 1.25, this.currentFrame, true);
+
         if (!drawn) {
             ctx.fillStyle = this.isCrouching ? CONFIG.PLAYER.CROUCH_COLOR : CONFIG.PLAYER.COLOR;
-            ctx.fillRect(this.x, this.y, this.width, this.height);
+            ctx.fillRect(localX, localY, this.width, drawH);
 
             ctx.fillStyle = '#1e272e';
-            ctx.fillRect(this.x + this.width - 14, this.y + 12, 8, 8);
+            ctx.fillRect(localX + this.width - 14, localY + 12, 8, 8);
         }
 
-        // Efek Perisai Biru/Emas saat menekan Parry
+        ctx.restore();
+
         if (this.isParrying) {
+            ctx.save();
             ctx.strokeStyle = '#00d2d3';
             ctx.lineWidth = 4;
             ctx.strokeRect(this.x - 8, this.y - 6, this.width + 24, this.height + 12);
 
             ctx.fillStyle = 'rgba(0, 210, 211, 0.28)';
             ctx.fillRect(this.x + this.width, this.y - 5, 22, this.height + 10);
+            ctx.restore();
         }
 
         if (this.parryCooldown > 0) {
