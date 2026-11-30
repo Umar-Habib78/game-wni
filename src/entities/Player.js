@@ -31,6 +31,7 @@ export class Player {
         this.scaleX = 1;
         this.scaleY = 1;
         this.wasGrounded = true;
+        this.slideParticles = [];
     }
 
     update(dt, input, currentSpeed = 260) {
@@ -119,12 +120,33 @@ export class Player {
         this.scaleX += (1 - this.scaleX) * Math.min(1, 14 * dt);
         this.scaleY += (1 - this.scaleY) * Math.min(1, 14 * dt);
 
+        // Update frame animasi lari & partikel debu saat sliding
         if (this.isGrounded() && !this.isCrouching && currentSpeed > 0) {
             const fps = Math.max(7, Math.min(20, (currentSpeed / 260) * 11));
             this.animTimer += dt * fps;
             this.currentFrame = Math.floor(this.animTimer);
+        } else if (this.isCrouching) {
+            this.currentFrame = 2; // Kunci di pose kaki melangkah agar terlihat menyelonjor saat slide
+            if (this.isGrounded() && Math.random() < 0.65) {
+                this.slideParticles.push({
+                    x: this.x + 10,
+                    y: CONFIG.GROUND_Y - 4 - Math.random() * 10,
+                    vx: -currentSpeed * 0.45 - Math.random() * 60,
+                    vy: -15 - Math.random() * 35,
+                    size: 5 + Math.random() * 6,
+                    alpha: 0.75
+                });
+            }
         } else if (!this.isGrounded()) {
             this.currentFrame = 0;
+        }
+
+        for (let i = this.slideParticles.length - 1; i >= 0; i--) {
+            const p = this.slideParticles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.alpha -= dt * 2.2;
+            if (p.alpha <= 0) this.slideParticles.splice(i, 1);
         }
     }
 
@@ -151,7 +173,18 @@ export class Player {
         return this.invulnerableTimer > 0;
     }
 
-    draw(ctx) {
+   draw(ctx) {
+        // Gambar efek debu aspal saat sliding
+        for (const p of this.slideParticles) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = '#dfe6e9';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
         if (this.isInvulnerable() && Math.floor(this.invulnerableTimer * 15) % 2 === 0) {
             return;
         }
@@ -159,14 +192,17 @@ export class Player {
         ctx.save();
 
         const pivotX = this.x + this.width / 2;
-        const pivotY = this.isFlipping ? (this.y + this.height / 2) : (this.y + this.height);
+        const pivotY = this.isFlipping
+            ? (this.y + this.height / 2)
+            : (this.isCrouching ? (this.y + this.height - 6) : (this.y + this.height));
         ctx.translate(pivotX, pivotY);
 
         if (this.isFlipping) {
             ctx.rotate(this.spinAngle);
         } else if (this.isCrouching) {
-            ctx.rotate(-0.22);
-            ctx.scale(this.scaleX * 1.15, this.scaleY * 0.56);
+            // Rebahkan karakter ke belakang seperti sliding tanpa mengepengkan badan
+            ctx.rotate(-1.12);
+            ctx.scale(0.95, 0.95);
         } else {
             if (!this.isGrounded()) {
                 const tilt = Math.max(-0.2, Math.min(0.2, this.vy * 0.00025));
