@@ -194,23 +194,6 @@ export const CONFIG = {
             desc: 'Mulai belum kerja (Gaji Rp 0, Koin 30%, peluang Keterima Kerja -50%). Damage Verbal 2x lipat, tapi Parry Verbal dapat uang receh! Konsekuensi Video: Jika 3 bulan berturut-turut belum dapat kerja, otomatis terkena Musibah [🗣️ Arisan Keluarga / Lebaran] (serangan verbal bertubi-tubi)!'
         },
         {
-            id: 'AV_KULI',
-            desil: 3,
-            tier: 'LOW',
-            name: 'Kuli Proyek Jawa',
-            color: '#ff9f43',
-            hp: 700,
-            mental: 140,
-            startsUnemployed: false,
-            canBackToNature: true,
-            salaryMult: 1.0,
-            incomeMult: 1.0,
-            kopiSpeedBoost: true,
-            noRainSalary: true,
-            gorenganDamageMult: 2.0,
-            desc: 'Fisik Badak (HP 700, MH 140)! Minum Kopi Sachet memicu Caffeine Rush (Speed +30% selama 8 detik). Upah tidak cair jika tanggal 1 jatuh di Zona Banjir (Zona 1), dan Gorengan Limbah mengurangi HP 2x lipat (-30 HP)!'
-        },
-        {
             id: 'AV_MHS_ABADI',
             desil: 6,
             tier: 'MID',

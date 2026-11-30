@@ -3,14 +3,13 @@ import { CONFIG } from './Config.js';
 export const ASSET_LIST = {
     IMAGES: {
         // 1. GAMBAR 8 AVATAR SPESIFIK (Ubah useImage jadi true & sesuaikan frames sesuai sprite sheet-nya)
-        AV_PEJUANG:      { useImage: true,  src: './assets/img/av_pejuang.png',      imgObj: null, frames: 30, removeWhiteBg: true },
-        AV_MHS_RANTAU:   { useImage: false, src: './assets/img/av_mhs_rantau.png',   imgObj: null, frames: 1 },
-        AV_PENGANGGURAN: { useImage: false, src: './assets/img/av_pengangguran.png', imgObj: null, frames: 1 },
-        AV_KULI:         { useImage: false, src: './assets/img/av_kuli.png',         imgObj: null, frames: 1 },
-        AV_MHS_ABADI:    { useImage: false, src: './assets/img/av_mhs_abadi.png',    imgObj: null, frames: 1 },
-        AV_DAMKAR:       { useImage: false, src: './assets/img/av_damkar.png',       imgObj: null, frames: 1 },
-        AV_POLISI:       { useImage: false, src: './assets/img/av_polisi.png',       imgObj: null, frames: 1 },
-        AV_KETUM:        { useImage: false, src: './assets/img/av_ketum.png',        imgObj: null, frames: 1 },
+        AV_PEJUANG:      { useImage: true,  src: './assets/img/av_pejuang.png',     imgObj: null, frames: 30, removeWhiteBg: true },
+        AV_MHS_RANTAU:   { useImage: true, src: './assets/img/av_mhs_rantau.png',   imgObj: null, frames: 30, removeWhiteBg: true },
+        AV_PENGANGGURAN: { useImage: true, src: './assets/img/av_pengangguran.png', imgObj: null, frames: 30, removeWhiteBg: true },
+        AV_MHS_ABADI:    { useImage: true, src: './assets/img/av_mhs_abadi.png',    imgObj: null, frames: 30, removeWhiteBg: true },
+        AV_DAMKAR:       { useImage: true, src: './assets/img/av_damkar.png',       imgObj: null, frames: 30, removeWhiteBg: true },
+        AV_POLISI:       { useImage: true, src: './assets/img/av_polisi.png',       imgObj: null, frames: 30, removeWhiteBg: true },
+        AV_KETUM:        { useImage: true, src: './assets/img/av_ketum.png',        imgObj: null, frames: 30, removeWhiteBg: true },
 
         // Pose Karakter Umum (Cadangan jika gambar per Avatar belum diisi)
         PLAYER_RUN:      { useImage: false, src: './assets/img/player_run.png',      imgObj: null },
