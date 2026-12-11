@@ -24,7 +24,7 @@ export const ASSET_LIST = {
         OBS_PARKIR:      { useImage: true,  src: './assets/img/obs_parkir.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 220 },
         OBS_POLICE:      { useImage: false, src: './assets/img/obs_police.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 220 },
 
-        // 2B. SPRITE SHEET LARI PAJAK & PARKIR (Auto-cari .png/.jpg/.jpeg & auto-deteksi frame!)
+        // 2B. SPRITE SHEET LARI PAJAK & PARKIR (Auto-cari .png/.jpg/.jpeg & auto-deteksi frame anti-belah!)
         OBS_TAX_RUN:     { useImage: true,  src: './assets/img/obs_tax_run.jpg',     imgObj: null, frames: 30, autoExtractBlackPadded: true, removeWhiteBg: true, maxH: 170 },
         OBS_PARKIR_RUN:  { useImage: true,  src: './assets/img/obs_parkir_run.jpg',  imgObj: null, frames: 30, autoExtractBlackPadded: true, removeWhiteBg: true, maxH: 170 },
 
@@ -117,7 +117,7 @@ function downscaleImage(img, maxDim = 256, maxH = null, totalFrames = 1) {
     return canvas;
 }
 
-// Auto-deteksi frame untuk strip bersekat hitam/transparan ATAU strip putih penuh (seperti av_polisi.png)
+// Auto-deteksi frame anti-belah: sekat pembatas selalu hitam/transparan penuh dari atas ke bawah (maxLum < 80)
 function extractBlackPaddedStrip(img, maxH = 170, defaultFrames = 30) {
     try {
         const nw = img.naturalWidth || img.width;
@@ -125,7 +125,7 @@ function extractBlackPaddedStrip(img, maxH = 170, defaultFrames = 30) {
         if (!nw || !nh) return { canvas: img, frames: 1 };
 
         const probeW = Math.min(nw, 4000);
-        const probeH = 20;
+        const probeH = 40;
         const probe = document.createElement('canvas');
         probe.width = probeW;
         probe.height = probeH;
@@ -138,30 +138,30 @@ function extractBlackPaddedStrip(img, maxH = 170, defaultFrames = 30) {
         let segStart = 0;
 
         for (let x = 0; x < probeW; x++) {
-            let brightCount = 0;
-            for (let y = 2; y < probeH - 2; y++) {
+            let maxLum = 0;
+            for (let y = 0; y < probeH; y++) {
                 const p = (y * probeW + x) * 4;
-                const a = data[p + 3];
-                const lum = (data[p] + data[p + 1] + data[p + 2]) / 3;
-                if (a > 120 && lum > 150) brightCount++;
+                if (data[p + 3] > 100) {
+                    const lum = (data[p] + data[p + 1] + data[p + 2]) / 3;
+                    if (lum > maxLum) maxLum = lum;
+                }
             }
-            const isContentCol = brightCount >= 3;
+            const isContentCol = maxLum > 80;
 
             if (isContentCol && !inFrame) {
                 inFrame = true;
                 segStart = x;
             } else if (!isContentCol && inFrame) {
                 inFrame = false;
-                if (x - segStart >= 3) {
+                if (x - segStart >= 4) {
                     segments.push({ start: segStart, end: x });
                 }
             }
         }
-        if (inFrame && probeW - segStart >= 3) {
+        if (inFrame && probeW - segStart >= 4) {
             segments.push({ start: segStart, end: probeW });
         }
 
-        // Jika tidak ada sekat hitam/transparan (strip putih mulus seperti avatar), langsung pakai defaultFrames
         if (segments.length <= 1) {
             return {
                 canvas: downscaleImage(img, 240, maxH, defaultFrames),
@@ -172,7 +172,7 @@ function extractBlackPaddedStrip(img, maxH = 170, defaultFrames = 30) {
         const origSegments = segments.map(seg => {
             const rawX = (seg.start / probeW) * nw;
             const rawW = ((seg.end - seg.start) / probeW) * nw;
-            const inset = Math.min(Math.floor(rawW * 0.04), 5);
+            const inset = Math.min(Math.floor(rawW * 0.02), 3);
             return {
                 sx: Math.max(0, Math.floor(rawX + inset)),
                 sw: Math.max(2, Math.floor(rawW - inset * 2))
