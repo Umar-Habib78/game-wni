@@ -1,5 +1,5 @@
 import { CONFIG } from '../Config.js';
-import { drawSprite, playSound } from '../Assets.js';
+import { ASSET_LIST, drawSprite, playSound } from '../Assets.js';
 
 export class TaxChaser {
     constructor() {
@@ -69,36 +69,38 @@ export class TaxChaser {
         const drawX = Math.max(10, chaserX);
 
         let bodyColor = '#eab543';
-        let alertText = '🚨 DIRJEN PAJAK (Jangan Nabrak!)';
-        let assetKey = 'OBS_TAX';
+        let staticKey = 'OBS_TAX';
+        let runKey = 'OBS_TAX_RUN';
 
         if (this.mode === 'PARKIR') {
             bodyColor = '#ff9f43';
-            alertText = '📢 "PARKIR! PARKIR!" (Jangan Keseringan Parry!)';
-            assetKey = 'OBS_PARKIR';
+            staticKey = 'OBS_PARKIR';
+            runKey = 'OBS_PARKIR_RUN';
         } else if (this.mode === 'PUNGLI') {
             bodyColor = '#5f27cd';
-            alertText = '👮 PUNGLI MENGEJAR! (Jangan Nabrak & Jangan Parry!)';
-            assetKey = 'OBS_PUNGLI';
+            staticKey = 'OBS_PUNGLI';
+            runKey = 'OBS_PUNGLI_RUN';
         } else if (this.mode === 'POLICE') {
             bodyColor = '#1e3799';
-            alertText = '🚓 BINTANG 5! POLISI MENGEJAR! (Ketangkep = PENJARA!)';
-            assetKey = 'OBS_POLICE';
+            staticKey = 'OBS_POLICE';
+            runKey = 'AV_POLISI';
             const isRed = Math.floor(this.sirenBlinkTimer * 12) % 2 === 0;
             ctx.fillStyle = isRed ? '#ff3f34' : '#00d2d3';
-            ctx.fillRect(drawX + 8, this.y - 12, this.width - 16, 9);
+            ctx.fillRect(drawX + 8, this.y - 12, this.width - 16, 8);
         }
 
         let spriteDrawn = false;
+        const runItem = ASSET_LIST.IMAGES[runKey];
 
-        if (this.mode === 'POLICE') {
-            // Polisi Bintang 5: pakai OBS_POLICE (hadap kanan), atau otomatis pakai animasi lari AV_POLISI 30 frame!
-            const runFrame = Math.floor(this.sirenBlinkTimer * 16);
-            spriteDrawn =
-                drawSprite(ctx, 'OBS_POLICE', drawX, this.y, this.width, this.height, true, 1.25, 0, false, false) ||
-                drawSprite(ctx, 'AV_POLISI', drawX, this.y, this.width, this.height, true, 1.25, runFrame, true, false);
-        } else {
-            // TAX, PARKIR, PUNGLI: sprite aslinya hadap kiri -> di-flip jadi hadap kanan + efek lari condong & memantul
+        // Prioritas 1: Pakai sprite sheet lari (hadap kanan, mulus seperti avatar) kalau sudah diisi
+        if (runItem && runItem.useImage && runItem.isLoaded) {
+            const fps = (runItem.frames || 1) >= 20 ? 16 : 12;
+            const runFrame = Math.floor(this.sirenBlinkTimer * fps);
+            spriteDrawn = drawSprite(ctx, runKey, drawX, this.y, this.width, this.height, true, 1.25, runFrame, true, false);
+        }
+
+        // Prioritas 2 (Cadangan sementara): Flip gambar diam hadap kiri -> kanan + efek lari
+        if (!spriteDrawn && this.mode !== 'POLICE') {
             const runBounce = Math.abs(Math.sin(this.sirenBlinkTimer * 16)) * 7;
             const leanTilt = 0.08 + Math.sin(this.sirenBlinkTimer * 16) * 0.04;
 
@@ -107,7 +109,7 @@ export class TaxChaser {
             ctx.rotate(leanTilt);
             spriteDrawn = drawSprite(
                 ctx,
-                assetKey,
+                staticKey,
                 -this.width / 2,
                 -this.height,
                 this.width,
@@ -116,7 +118,7 @@ export class TaxChaser {
                 1.25,
                 0,
                 false,
-                true // flipX = true -> balik badan hadap kanan mengejar player!
+                true
             );
             ctx.restore();
         }
@@ -129,22 +131,16 @@ export class TaxChaser {
             ctx.strokeRect(drawX, this.y, this.width, this.height);
         }
 
-        // Teks peringatan dengan outline gelap biar kebaca jelas
-        ctx.save();
-        ctx.font = 'bold 12px Courier New';
-        ctx.textAlign = 'left';
-        ctx.lineWidth = 3.5;
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
-        ctx.strokeText(alertText, drawX, this.y - 18);
-        ctx.fillStyle = '#ff5252';
-        ctx.fillText(alertText, drawX, this.y - 18);
-        ctx.restore();
-
+        // Hanya tampilkan bar jarak kabur tipis di atas pengejar (tanpa teks merah yang mengganggu)
+        const barW = 70;
+        const barX = drawX + (this.width - barW) / 2;
+        const barY = this.y - 22;
         const progress = Math.max(0, Math.min(1, this.distance / CONFIG.CHASER.SAFE_ESCAPE_DISTANCE));
-        ctx.fillStyle = '#1e272e';
-        ctx.fillRect(drawX, this.y - 34, 130, 8);
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+        ctx.fillRect(barX - 1, barY - 1, barW + 2, 9);
         ctx.fillStyle = progress > 0.6 ? '#2ed573' : '#ff5252';
-        ctx.fillRect(drawX, this.y - 34, 130 * progress, 8);
+        ctx.fillRect(barX, barY, barW * progress, 7);
     }
 
     reset() {

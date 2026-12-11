@@ -16,7 +16,7 @@ export const ASSET_LIST = {
         PLAYER_CROUCH:   { useImage: false, src: './assets/img/player_crouch.png',   imgObj: null },
         PLAYER_PARRY:    { useImage: false, src: './assets/img/player_parry.png',    imgObj: null },
 
-        // 2. GAMBAR OBSTACLE & PENGEJAR
+        // 2. GAMBAR OBSTACLE & PENGEJAR (DIAM HADAP KIRI)
         OBS_GROUND:      { useImage: true,  src: './assets/img/obs_ground.png',      imgObj: null, removeBgMode: 'black-and-white', maxDim: 280 },
         OBS_LOW_PORTAL:  { useImage: true,  src: './assets/img/obs_kabel.jpeg',      imgObj: null, frames: 4, sliceGrid2x2: true, removeBgMode: 'white-soft', maxH: 460 },
         OBS_VERBAL:      { useImage: true,  src: './assets/img/obs_verbal.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 300 },
@@ -24,6 +24,12 @@ export const ASSET_LIST = {
         OBS_PARKIR:      { useImage: false, src: './assets/img/obs_parkir.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 220 },
         OBS_PUNGLI:      { useImage: false, src: './assets/img/obs_pungli.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 220 },
         OBS_POLICE:      { useImage: false, src: './assets/img/obs_police.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 220 },
+
+        // 2B. SPRITE SHEET LARI TRIO PENGEJAR (HADAP KANAN) -> Ubah useImage: true & sesuaikan frames kalau file sudah jadi!
+        OBS_TAX_RUN:     { useImage: false, src: './assets/img/obs_tax_run.png',     imgObj: null, frames: 30, removeWhiteBg: true, maxH: 170 },
+        OBS_PARKIR_RUN:  { useImage: false, src: './assets/img/obs_parkir_run.png',  imgObj: null, frames: 30, removeWhiteBg: true, maxH: 170 },
+        OBS_PUNGLI_RUN:  { useImage: false, src: './assets/img/obs_pungli_run.png',  imgObj: null, frames: 30, removeWhiteBg: true, maxH: 170 },
+
         OBS_TRUCK:       { useImage: true,  src: './assets/img/obs_truck.png',       imgObj: null, maxDim: 300 },
         OBS_WATER:       { useImage: true,  src: './assets/img/obs_water.jpeg',      imgObj: null, removeWhiteBg: true, maxDim: 260 },
         OBS_TEARGAS:     { useImage: true,  src: './assets/img/obs_teargas.jpeg',    imgObj: null, removeWhiteBg: true, maxDim: 200 },
@@ -39,7 +45,7 @@ export const ASSET_LIST = {
         PU_BANSOS:       { useImage: true,  src: './assets/img/pu_bansos.jpeg',      imgObj: null, removeWhiteBg: true, maxDim: 140 },
         PU_TAKDIR:       { useImage: true,  src: './assets/img/pu_takdir.jpeg',      imgObj: null, removeBgMode: 'white-soft', maxDim: 150 },
 
-        // 4. GAMBAR BACKGROUND 4 ZONA TEMPAT (Auto-scale pas tinggi arena 502px biar 60fps enteng!)
+        // 4. GAMBAR BACKGROUND 4 ZONA TEMPAT
         BG_ZONA_1:       { useImage: true,  src: './assets/img/bg_zona1.jpeg',       imgObj: null },
         BG_ZONA_2:       { useImage: true,  src: './assets/img/bg_zona2.jpeg',       imgObj: null },
         BG_ZONA_3:       { useImage: true,  src: './assets/img/bg_zona3.jpeg',       imgObj: null },
@@ -63,7 +69,6 @@ export const ASSET_LIST = {
     }
 };
 
-// Kecilkan gambar raksasa SEBELUM diproses agar loading instan & FPS tidak drop
 function downscaleImage(img, maxDim = 256, maxH = null, totalFrames = 1) {
     const nw = img.naturalWidth || img.width;
     const nh = img.naturalHeight || img.height;
@@ -99,7 +104,6 @@ function downscaleImage(img, maxDim = 256, maxH = null, totalFrames = 1) {
     return canvas;
 }
 
-// Potong grid 2x2 obs_kabel.jpeg sekaligus downscale ke ukuran pas layar
 function sliceGrid2x2ToHorizontal(img, maxFrameH = 460) {
     try {
         const w = img.naturalWidth || img.width;
@@ -146,7 +150,6 @@ function sliceGrid2x2ToHorizontal(img, maxFrameH = 460) {
     }
 }
 
-// Hapus background luar (sekarang super cepat karena ukuran gambar sudah optimal)
 function removeOuterBg(img, totalFrames = 1, mode = 'white') {
     try {
         const w = img.width || img.naturalWidth;
@@ -356,7 +359,6 @@ function trimSpriteSheetVertical(img) {
     }
 }
 
-// FUNGSI RENDER GAMBAR CEPAT, ANTI-GEPENG, SUPPORT SPRITE SHEET & FLIP HORIZONTAL
 export function drawSprite(
     ctx,
     assetKey,
@@ -411,7 +413,11 @@ export function drawSprite(
     return true;
 }
 
+// ===== SISTEM AUDIO PROCEDURAL (SFX NENDANG + BGM CHIPTUNE OTOMATIS) =====
 let audioCtx = null;
+let bgmTimer = null;
+let bgmStep = 0;
+
 function getAudioContext() {
     if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -423,12 +429,114 @@ function getAudioContext() {
     return audioCtx;
 }
 
+function playNoiseBurst(ctx, duration = 0.12, gainVal = 0.14, delay = 0) {
+    const bufferSize = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const output = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+        output[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const gain = ctx.createGain();
+    const now = ctx.currentTime + delay;
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    noise.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+}
+
+export function startBGM() {
+    stopBGM();
+    const item = ASSET_LIST.AUDIO.BGM_MAIN;
+    if (item && item.useAudio && item.audioObj) {
+        if (CONFIG.SETTINGS.audioEnabled) {
+            item.audioObj.currentTime = 0;
+            item.audioObj.play().catch(() => {});
+        }
+        return;
+    }
+
+    // Melodi & bassline retro arcade (A Minor - energik & satir)
+    const melody = [
+        440, 0, 523.25, 587.33, 659.25, 0, 587.33, 523.25,
+        493.88, 0, 440, 392, 440, 523.25, 493.88, 0,
+        440, 0, 523.25, 659.25, 783.99, 0, 659.25, 587.33,
+        523.25, 587.33, 659.25, 493.88, 440, 0, 0, 0
+    ];
+    const bass = [
+        110, 110, 164.81, 110, 130.81, 130.81, 196, 130.81,
+        123.47, 123.47, 164.81, 123.47, 110, 130.81, 123.47, 98,
+        110, 110, 164.81, 110, 146.83, 146.83, 220, 146.83,
+        130.81, 146.83, 164.81, 123.47, 110, 110, 164.81, 110
+    ];
+
+    bgmStep = 0;
+    bgmTimer = setInterval(() => {
+        if (!CONFIG.SETTINGS.audioEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx || ctx.state !== 'running') return;
+
+        const now = ctx.currentTime;
+        const idx = bgmStep % melody.length;
+
+        const mFreq = melody[idx];
+        if (mFreq > 0) {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(mFreq, now);
+            g.gain.setValueAtTime(0.022, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.14);
+        }
+
+        const bFreq = bass[idx];
+        if (bFreq > 0) {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(bFreq, now);
+            g.gain.setValueAtTime(0.045, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+        }
+
+        // Hi-hat ringan di tiap ketukan ganjil biar terasa ngebut
+        if (bgmStep % 2 === 1) {
+            playNoiseBurst(ctx, 0.025, 0.015, 0);
+        }
+
+        bgmStep++;
+    }, 155);
+}
+
+export function stopBGM() {
+    if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+    }
+    const item = ASSET_LIST.AUDIO.BGM_MAIN;
+    if (item && item.audioObj) {
+        item.audioObj.pause();
+    }
+}
+
 function playSynthSFX(audioKey) {
     const ctx = getAudioContext();
     if (!ctx) return;
 
     const now = ctx.currentTime;
-    const tone = (freqStart, freqEnd, duration, type = 'sine', gainVal = 0.12, delay = 0) => {
+    const tone = (freqStart, freqEnd, duration, type = 'sine', gainVal = 0.14, delay = 0) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = type;
@@ -446,52 +554,64 @@ function playSynthSFX(audioKey) {
 
     switch (audioKey) {
         case 'SFX_JUMP':
-            tone(220, 520, 0.14, 'sine', 0.12);
+            tone(240, 620, 0.12, 'triangle', 0.14);
+            tone(180, 420, 0.09, 'sine', 0.08, 0.02);
             break;
         case 'SFX_COIN':
-            tone(987, 987, 0.06, 'sine', 0.1);
-            tone(1318, 1318, 0.14, 'sine', 0.1, 0.06);
+            tone(987.77, 987.77, 0.06, 'square', 0.07);
+            tone(1318.5, 1318.5, 0.16, 'square', 0.07, 0.055);
             break;
         case 'SFX_PARRY_OK':
-            tone(880, 1760, 0.18, 'triangle', 0.18);
-            tone(1320, 2200, 0.15, 'sine', 0.12, 0.03);
+            // Efek dentingan pedang/parry anime yang renyah!
+            playNoiseBurst(ctx, 0.06, 0.16, 0);
+            tone(1174.6, 2349.3, 0.14, 'triangle', 0.18, 0);
+            tone(1760, 2637, 0.22, 'sine', 0.14, 0.02);
             break;
         case 'SFX_PARRY_MISS':
-            tone(180, 90, 0.2, 'sawtooth', 0.09);
+            tone(190, 85, 0.18, 'sawtooth', 0.1);
             break;
         case 'SFX_HIT':
-            tone(150, 45, 0.22, 'sawtooth', 0.16);
+            // Benturan keras + suara low thump
+            playNoiseBurst(ctx, 0.14, 0.22, 0);
+            tone(140, 38, 0.22, 'sawtooth', 0.2);
+            tone(95, 30, 0.2, 'square', 0.12, 0.02);
             break;
         case 'SFX_POWERUP':
-            tone(440, 660, 0.1, 'triangle', 0.12);
-            tone(660, 880, 0.15, 'triangle', 0.12, 0.1);
+            tone(523.25, 659.25, 0.08, 'triangle', 0.13, 0);
+            tone(659.25, 1046.5, 0.16, 'triangle', 0.14, 0.08);
             break;
         case 'SFX_PAYDAY':
         case 'SFX_BANSOS':
-            tone(523, 523, 0.08, 'triangle', 0.12, 0);
-            tone(659, 659, 0.08, 'triangle', 0.12, 0.08);
-            tone(784, 1046, 0.2, 'triangle', 0.14, 0.16);
+            tone(523.25, 523.25, 0.07, 'square', 0.08, 0);
+            tone(659.25, 659.25, 0.07, 'square', 0.08, 0.07);
+            tone(783.99, 1046.5, 0.22, 'triangle', 0.15, 0.14);
             break;
         case 'SFX_LEVELUP':
         case 'SFX_TAKDIR':
-            tone(440, 440, 0.09, 'sine', 0.13, 0);
-            tone(554, 554, 0.09, 'sine', 0.13, 0.09);
-            tone(659, 659, 0.09, 'sine', 0.13, 0.18);
-            tone(880, 880, 0.28, 'sine', 0.15, 0.27);
+            tone(523.25, 523.25, 0.09, 'triangle', 0.14, 0);
+            tone(659.25, 659.25, 0.09, 'triangle', 0.14, 0.09);
+            tone(783.99, 783.99, 0.09, 'triangle', 0.14, 0.18);
+            tone(1046.5, 1046.5, 0.32, 'sine', 0.17, 0.27);
             break;
         case 'SFX_MUSIBAH':
-            tone(300, 140, 0.35, 'sawtooth', 0.15, 0);
-            tone(220, 95, 0.4, 'sawtooth', 0.15, 0.2);
+            playNoiseBurst(ctx, 0.18, 0.16, 0);
+            tone(280, 120, 0.35, 'sawtooth', 0.16, 0);
+            tone(210, 82, 0.45, 'sawtooth', 0.16, 0.18);
             break;
         case 'SFX_TAX_SIREN':
-            tone(650, 920, 0.18, 'square', 0.08, 0);
-            tone(920, 650, 0.18, 'square', 0.08, 0.18);
-            tone(650, 920, 0.18, 'square', 0.08, 0.36);
+            tone(680, 960, 0.16, 'square', 0.08, 0);
+            tone(960, 680, 0.16, 'square', 0.08, 0.16);
+            tone(680, 960, 0.16, 'square', 0.08, 0.32);
             break;
         case 'SFX_GAMEOVER':
-            tone(392, 370, 0.2, 'sawtooth', 0.12, 0);
-            tone(349, 330, 0.2, 'sawtooth', 0.12, 0.2);
-            tone(311, 261, 0.45, 'sawtooth', 0.14, 0.4);
+            // Impact berat + "Wah-wah-wah-waaaah" dramatis!
+            playNoiseBurst(ctx, 0.22, 0.24, 0);
+            tone(110, 40, 0.35, 'sawtooth', 0.22, 0);
+            tone(392.0, 380.0, 0.24, 'sawtooth', 0.13, 0.12);
+            tone(369.99, 355.0, 0.24, 'sawtooth', 0.13, 0.38);
+            tone(349.23, 335.0, 0.24, 'sawtooth', 0.13, 0.64);
+            tone(329.63, 240.0, 0.72, 'sawtooth', 0.16, 0.90);
+            tone(164.81, 120.0, 0.72, 'triangle', 0.16, 0.90);
             break;
     }
 }
@@ -504,11 +624,9 @@ export function initAssets() {
         if (item.useImage) {
             item.imgObj = new Image();
             item.imgObj.onload = () => {
-                // Jalankan pemrosesan ringan tanpa memblokir urutan render awal
                 let processed = item.imgObj;
 
                 if (key.startsWith('BG_')) {
-                    // Pre-scale background sekali saja ke tinggi pas arena (502px)
                     const bgTargetH = CONFIG.GROUND_Y - 118;
                     item.renderSource = downscaleImage(processed, 1920, bgTargetH, 1);
                     item.isLoaded = true;

@@ -29,8 +29,9 @@ export class PowerUp {
 
         const isNegative = ['GORENGAN', 'FOMO', 'KUOTA'].includes(this.config.id);
         const isSpecial = this.config.category === 'TAKDIR' || this.config.category === 'LPDP';
+        // Item dengan gambar unik sendiri (Nasi, Kopi, Healing, Cuti, Bansos) tidak perlu teks lagi
+        const hasUniqueIcon = ['NASI', 'KOPI', 'HEALING', 'CUTI', 'BANSOS'].includes(this.config.id);
 
-        // Aura pembeda di belakang sprite agar item jebakan (Gorengan/FOMO/Kuota) & Takdir langsung dikenali
         ctx.save();
         if (isNegative) {
             const pulseR = this.size * 0.72 + Math.sin(this.bobTimer * 2) * 3;
@@ -65,7 +66,6 @@ export class PowerUp {
             ctx.strokeRect(this.x, drawY, this.size, this.size);
         }
 
-        // Tanda silang kecil merah di pojok item negatif biar makin anti-ketipu
         if (isNegative) {
             ctx.save();
             ctx.fillStyle = '#ff3f34';
@@ -79,18 +79,21 @@ export class PowerUp {
             ctx.restore();
         }
 
-        // Label dengan outline gelap supaya selalu tajam di semua zona
-        ctx.save();
-        ctx.font = 'bold 12px Courier New';
-        ctx.textAlign = 'center';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = 3.5;
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
-        const labelColor = isNegative ? '#ff6b6b' : (isSpecial ? '#feca57' : '#ffffff');
-        ctx.strokeText(this.config.label, centerX, drawY - 12);
-        ctx.fillStyle = labelColor;
-        ctx.fillText(this.config.label, centerX, drawY - 12);
-        ctx.restore();
+        // Hanya tampilkan label singkat untuk item spesial (Takdir/LPDP) & item yang berbagi ikon
+        if (!hasUniqueIcon || !spriteDrawn) {
+            ctx.save();
+            ctx.font = 'bold 11px Courier New';
+            ctx.textAlign = 'center';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
+            const labelColor = isNegative ? '#ff6b6b' : (isSpecial ? '#feca57' : '#ffffff');
+            const shortLabel = this.config.label.replace('TAKDIR: ', '');
+            ctx.strokeText(shortLabel, centerX, drawY - 12);
+            ctx.fillStyle = labelColor;
+            ctx.fillText(shortLabel, centerX, drawY - 12);
+            ctx.restore();
+        }
     }
 
     getHitbox() {

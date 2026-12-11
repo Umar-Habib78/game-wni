@@ -1,5 +1,5 @@
 import { CONFIG } from '../Config.js';
-import { initAssets, playSound } from '../Assets.js';
+import { initAssets, playSound, startBGM, stopBGM } from '../Assets.js';
 import { InputHandler } from './InputHandler.js';
 import { ScoreManager } from './ScoreManager.js';
 import { StatusManager } from './StatusManager.js';
@@ -40,6 +40,14 @@ export class Game {
         this.activeEnding = null;
         this.deathReason = '';
 
+        // Efek dramatis (Screen Shake, Flash Layar, & Animasi Game Over)
+        this.shakeTimer = 0;
+        this.shakeDuration = 0.25;
+        this.shakeIntensity = 0;
+        this.flashAlpha = 0;
+        this.flashColor = '#ff3f34';
+        this.gameOverTimer = 0;
+
         window.addEventListener('keydown', (e) => {
             if (this.isPausedInMenu) return;
 
@@ -47,28 +55,53 @@ export class Game {
                 this.startNewRun(this.selectedAvatar);
             }
             if ((this.isGameOver || this.activeEnding) && e.code === 'KeyM') {
+                stopBGM();
                 this.menuManager.showMenu();
             }
             if (!this.isGameOver && !this.activeEnding && e.code === 'KeyP') {
-                this.isGameOver = true;
                 const d = this.status.currentDesil;
-                this.deathReason = CONFIG.SURRENDER_QUOTES[d] || 'Memilih Pasrah Menghadapi Realita WNI';
-                playSound('SFX_GAMEOVER');
+                const quote = CONFIG.SURRENDER_QUOTES[d] || 'Memilih Pasrah Menghadapi Realita WNI';
+                this.triggerGameOver(quote);
             }
 
             if (!this.isGameOver && !this.activeEnding) {
                 if (e.code === 'Digit1') {
                     this.activeEnding = CONFIG.ENDINGS.TYPES.ENDING_1;
+                    stopBGM();
                     playSound('SFX_TAKDIR');
                 } else if (e.code === 'Digit2') {
                     this.activeEnding = CONFIG.ENDINGS.TYPES.ENDING_2;
+                    stopBGM();
                     playSound('SFX_TAKDIR');
                 } else if (e.code === 'Digit3') {
                     this.activeEnding = CONFIG.ENDINGS.TYPES.ENDING_3;
+                    stopBGM();
                     playSound('SFX_TAKDIR');
                 }
             }
         });
+    }
+
+    triggerScreenShake(intensity = 10, duration = 0.22) {
+        this.shakeIntensity = Math.max(this.shakeIntensity, intensity);
+        this.shakeDuration = Math.max(this.shakeDuration, duration);
+        this.shakeTimer = Math.max(this.shakeTimer, duration);
+    }
+
+    triggerFlash(color = '#ff3f34', alpha = 0.35) {
+        this.flashColor = color;
+        this.flashAlpha = Math.max(this.flashAlpha, alpha);
+    }
+
+    triggerGameOver(reason) {
+        if (this.isGameOver) return;
+        this.isGameOver = true;
+        this.deathReason = reason;
+        this.gameOverTimer = 0;
+        this.triggerScreenShake(18, 0.48);
+        this.triggerFlash('#ff2e2e', 0.65);
+        stopBGM();
+        playSound('SFX_GAMEOVER');
     }
 
     start() {
@@ -90,6 +123,10 @@ export class Game {
         this.isGameOver = false;
         this.activeEnding = null;
         this.isPausedInMenu = false;
+        this.shakeTimer = 0;
+        this.flashAlpha = 0;
+        this.gameOverTimer = 0;
+        startBGM();
     }
 
     gameLoop(timestamp) {
@@ -108,9 +145,22 @@ export class Game {
     update(dt) {
         this.input.update();
 
+        // Update efek visual kamera (tetap jalan meski sudah Game Over)
+        if (this.shakeTimer > 0) {
+            this.shakeTimer = Math.max(0, this.shakeTimer - dt);
+            if (this.shakeTimer === 0) this.shakeIntensity = 0;
+        }
+        if (this.flashAlpha > 0) {
+            this.flashAlpha = Math.max(0, this.flashAlpha - dt * 1.9);
+        }
+
         if (this.isGameOver || this.activeEnding) {
-            if (this.input.consumeJump()) {
+            this.gameOverTimer += dt;
+            // Jeda 0.8 detik agar tidak kepencet restart tanpa sengaja saat sedang melompat
+            if (this.gameOverTimer > 0.8 && this.input.consumeJump()) {
                 this.startNewRun(this.selectedAvatar);
+            } else {
+                this.input.consumeJump();
             }
             return;
         }
@@ -122,7 +172,6 @@ export class Game {
         const zoneSpeedMult = (zoneCfg.id === 'ZONA_2' && this.status.avatar.ignoreMacet) ? 1.0 : zoneCfg.speedMult;
         const effectiveSpeed = desilCfg.obsSpeed * zoneSpeedMult * speedMod;
 
-        // Ubah dari: this.player.update(dt, this.input);
         this.player.update(dt, this.input, effectiveSpeed);
         
         this.stageManager.update(dt, desilCfg.obsSpeed * speedMod, this.status, this.floatingTexts, this.player, () => {
@@ -142,6 +191,7 @@ export class Game {
         this.status.update(dt, {
             onAsetDisita: () => {
                 this.spawnFloatingText(this.player.x, this.player.y - 25, '🏦 ASET DISITA: -Rp 500.000', '#ff5252');
+                this.triggerScreenShake(6, 0.16);
                 playSound('SFX_HIT');
             },
             onJudolTick: (penalty) => {
@@ -168,14 +218,14 @@ export class Game {
                             this.taxChaser.reset();
                             return;
                         }
-                        this.isGameOver = true;
-                        this.deathReason = '⛓️ DIPENJARA POLISI! (Tertangkap Saat Status Buronan Bintang 5)';
-                        playSound('SFX_GAMEOVER');
+                        this.triggerGameOver('⛓️ DIPENJARA POLISI! (Tertangkap Saat Status Buronan Bintang 5)');
                         return;
                     }
                     if (caughtMode === 'TAX') this.status.payTax(3);
                     else if (caughtMode === 'PARKIR') this.status.payParkir();
                     else if (caughtMode === 'PUNGLI') this.status.payPungli(3);
+                    this.triggerScreenShake(10, 0.25);
+                    this.triggerFlash('#ff5252', 0.35);
                     this.spawnFloatingText(this.player.x, this.player.y - 20, 'KETANGKEP! 💸', '#ff5252');
                     this.checkGameOver();
                 },
@@ -213,6 +263,7 @@ export class Game {
         const triggeredEnding = this.status.checkEndingCondition();
         if (triggeredEnding) {
             this.activeEnding = triggeredEnding;
+            stopBGM();
             playSound('SFX_TAKDIR');
         }
     }
@@ -265,6 +316,8 @@ export class Game {
                 obs.deflect();
                 this.player.onParrySuccess();
                 this.taxChaser.onPlayerParried();
+                this.triggerScreenShake(4, 0.1);
+                this.triggerFlash('#00d2d3', 0.18);
 
                 const mhReward = (obs.type === 'VERBAL' && this.status.avatar.parryMentalReward)
                     ? this.status.avatar.parryMentalReward
@@ -342,6 +395,8 @@ export class Game {
                         this.spawnFloatingText(this.player.x, this.player.y - 20, '🤲 DITOLAK DOA ORTU!', '#ffffff');
                     } else {
                         this.status.applyMusibah(obs.musibahConfig, this);
+                        this.triggerScreenShake(12, 0.3);
+                        this.triggerFlash('#a55eea', 0.35);
                         this.spawnFloatingText(this.player.x, this.player.y - 25, `${obs.musibahConfig.icon} MUSIBAH!`, '#ff5252');
                         this.checkGameOver();
                     }
@@ -401,6 +456,8 @@ export class Game {
                     this.player.triggerInvulnerability();
                     this.player.applyHitSlowdown();
                     this.taxChaser.onPlayerSlowed();
+                    this.triggerScreenShake(9, 0.22);
+                    this.triggerFlash('#ff3f34', 0.28);
 
                     const dmgLabel = obs.type === 'VERBAL' ? `-${dmgDealt} 🧠` : `-${dmgDealt} ❤️`;
                     this.spawnFloatingText(this.player.x, this.player.y - 20, dmgLabel, '#ff5252');
@@ -414,14 +471,22 @@ export class Game {
 
     checkGameOver() {
         if (this.status.checkDeathOrRevive()) {
-            this.isGameOver = true;
-            this.deathReason = this.status.lastDamageReason;
-            playSound('SFX_GAMEOVER');
+            this.triggerGameOver(this.status.lastDamageReason);
         }
     }
 
     draw() {
         this.ctx.clearRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+
+        // Terapkan guncangan layar (Screen Shake) pada dunia game
+        this.ctx.save();
+        if (this.shakeTimer > 0) {
+            const ratio = this.shakeTimer / this.shakeDuration;
+            const mag = this.shakeIntensity * ratio;
+            const dx = (Math.random() * 2 - 1) * mag;
+            const dy = (Math.random() * 2 - 1) * mag;
+            this.ctx.translate(dx, dy);
+        }
 
         this.stageManager.drawBackground(this.ctx);
 
@@ -472,6 +537,17 @@ export class Game {
             this.ctx.strokeStyle = '#ffffff';
             this.ctx.lineWidth = 3;
             this.ctx.strokeRect(this.player.x - 6, this.player.y - 6, this.player.width + 12, this.player.height + 12);
+        }
+
+        this.ctx.restore();
+
+        // Efek kilatan warna saat kena damage / parry / tumbang
+        if (this.flashAlpha > 0) {
+            this.ctx.save();
+            this.ctx.globalAlpha = this.flashAlpha;
+            this.ctx.fillStyle = this.flashColor;
+            this.ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+            this.ctx.restore();
         }
 
         this.drawHUD();
@@ -636,25 +712,78 @@ export class Game {
     }
 
     drawGameOver() {
-        this.ctx.fillStyle = 'rgba(0, 0, 0, 0.88)';
+        const fade = Math.min(1, this.gameOverTimer / 0.45);
+        const cx = CONFIG.CANVAS_WIDTH / 2;
+        const cy = CONFIG.CANVAS_HEIGHT / 2;
+
+        this.ctx.save();
+        this.ctx.globalAlpha = fade;
+
+        // Latar gelap + vignette merah dramatis ala "WASTED"
+        const vig = this.ctx.createRadialGradient(cx, cy, 120, cx, cy, 780);
+        vig.addColorStop(0, 'rgba(18, 12, 16, 0.86)');
+        vig.addColorStop(1, 'rgba(95, 8, 12, 0.95)');
+        this.ctx.fillStyle = vig;
         this.ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
 
+        // Kartu laporan "Berita Duka / Realita" di tengah
+        const cardW = 860;
+        const cardH = 380;
+        const cardX = cx - cardW / 2;
+        const cardY = cy - cardH / 2 + 15;
+
+        this.ctx.fillStyle = 'rgba(20, 24, 30, 0.94)';
+        this.ctx.fillRect(cardX, cardY, cardW, cardH);
+        this.ctx.strokeStyle = '#ff4757';
+        this.ctx.lineWidth = 3;
+        this.ctx.strokeRect(cardX, cardY, cardW, cardH);
+
+        // Pita merah atas kartu
+        this.ctx.fillStyle = '#ff4757';
+        this.ctx.fillRect(cardX, cardY, cardW, 64);
+
+        // Judul besar + efek drop-in
+        const dropOffset = (1 - fade) * -28;
         this.ctx.textAlign = 'center';
-        this.ctx.fillStyle = '#ff5252';
-        this.ctx.font = 'bold 46px Courier New';
-        this.ctx.fillText('GAGAL BERTAHAN HIDUP!', CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 - 70);
-
-        this.ctx.fillStyle = '#feca57';
-        this.ctx.font = 'bold 19px Courier New';
-        this.ctx.fillText(`Penyebab: ${this.deathReason}`, CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 - 20);
-
         this.ctx.fillStyle = '#ffffff';
-        this.ctx.font = '20px Courier New';
-        this.ctx.fillText(`Tumbang pada: ${this.scoreManager.getFormattedDate()} (${this.scoreManager.daysPassed} Hari Bertahan)`, CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 + 25);
-        this.ctx.fillText(`Avatar: ${this.selectedAvatar.name} | Kasta Akhir: DESIL ${this.status.currentDesil} | Saldo: ${this.status.formatRupiah(this.status.rupiah)}`, CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 + 60);
-        
+        this.ctx.font = 'bold 36px Courier New';
+        this.ctx.fillText('💀 TUMBANG DI REALITA WNI 💀', cx, cardY + 45 + dropOffset);
+
+        // Kotak penyebab kekalahan
+        this.ctx.fillStyle = 'rgba(255, 71, 87, 0.14)';
+        this.ctx.fillRect(cardX + 40, cardY + 84, cardW - 80, 68);
+        this.ctx.fillStyle = '#feca57';
+        this.ctx.font = 'bold 17px Courier New';
+        this.wrapText(`Penyebab: ${this.deathReason}`, cx, cardY + 114, cardW - 110, 24);
+
+        // Ringkasan statistik rapi
+        this.ctx.fillStyle = '#dfe6e9';
+        this.ctx.font = 'bold 18px Courier New';
+        this.ctx.fillText(
+            `📅 Tumbang: ${this.scoreManager.getFormattedDate()}  (${this.scoreManager.daysPassed} Hari Bertahan)`,
+            cx,
+            cardY + 195
+        );
+
+        this.ctx.fillStyle = '#2ed573';
+        this.ctx.font = 'bold 19px Courier New';
+        this.ctx.fillText(
+            `👤 ${this.selectedAvatar.name}  |  📊 DESIL ${this.status.currentDesil}  |  💵 ${this.status.formatRupiah(this.status.rupiah)}`,
+            cx,
+            cardY + 235
+        );
+
+        // Garis pemisah tipis
+        this.ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        this.ctx.fillRect(cardX + 60, cardY + 268, cardW - 120, 2);
+
+        // Teks aksi berkedip halus
+        const pulseAlpha = 0.65 + Math.sin(this.gameOverTimer * 5) * 0.35;
+        this.ctx.globalAlpha = fade * pulseAlpha;
         this.ctx.fillStyle = '#00d2d3';
-        this.ctx.font = 'bold 20px Courier New';
-        this.ctx.fillText('Tekan [R]: Main Lagi | Tekan [M]: Kembali ke Home Menu & Ganti Avatar', CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 + 115);
+        this.ctx.font = 'bold 19px Courier New';
+        this.ctx.fillText('[R / Space]: Coba Bertahan Lagi   |   [M]: Kembali ke Menu', cx, cardY + 322);
+
+        this.ctx.restore();
     }
 }
