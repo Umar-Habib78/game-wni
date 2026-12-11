@@ -585,10 +585,6 @@ export class Game {
         this.ctx.font = 'bold 18px Courier New';
         this.ctx.fillText(CONFIG.CREDITS.TITLE, CONFIG.CANVAS_WIDTH / 2, 26);
 
-        this.ctx.fillStyle = '#ced6e0';
-        this.ctx.font = '11px Courier New';
-        this.ctx.fillText(CONFIG.CREDITS.AUTHOR, CONFIG.CANVAS_WIDTH / 2, 42);
-
         this.ctx.fillStyle = this.status.stars >= 4 ? '#ff5252' : '#feca57';
         this.ctx.font = 'bold 17px Courier New';
         this.ctx.fillText(`Wanted: ${this.status.getStarString()}`, CONFIG.CANVAS_WIDTH / 2, 68);

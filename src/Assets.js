@@ -16,7 +16,7 @@ export const ASSET_LIST = {
         PLAYER_CROUCH:   { useImage: false, src: './assets/img/player_crouch.png',   imgObj: null },
         PLAYER_PARRY:    { useImage: false, src: './assets/img/player_parry.png',    imgObj: null },
 
-        // 2. GAMBAR OBSTACLE & PENGEJAR (Sisa Pajak, Parkir, & Polisi Bintang 5)
+        // 2. GAMBAR OBSTACLE & PENGEJAR (Auto-cari .png / .jpg / .jpeg)
         OBS_GROUND:      { useImage: true,  src: './assets/img/obs_ground.png',      imgObj: null, removeBgMode: 'black-and-white', maxDim: 280 },
         OBS_LOW_PORTAL:  { useImage: true,  src: './assets/img/obs_kabel.jpeg',      imgObj: null, frames: 4, sliceGrid2x2: true, removeBgMode: 'white-soft', maxH: 460 },
         OBS_VERBAL:      { useImage: true,  src: './assets/img/obs_verbal.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 300 },
@@ -24,9 +24,9 @@ export const ASSET_LIST = {
         OBS_PARKIR:      { useImage: true,  src: './assets/img/obs_parkir.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 220 },
         OBS_POLICE:      { useImage: false, src: './assets/img/obs_police.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 220 },
 
-        // 2B. SPRITE SHEET LARI PAJAK & PARKIR (Auto-potong blok hitam & auto-deteksi jumlah frame!)
-        OBS_TAX_RUN:     { useImage: true,  src: './assets/img/obs_tax_run.jpg',     imgObj: null, autoExtractBlackPadded: true, removeWhiteBg: true, maxH: 170 },
-        OBS_PARKIR_RUN:  { useImage: true,  src: './assets/img/obs_parkir_run.jpg',  imgObj: null, autoExtractBlackPadded: true, removeWhiteBg: true, maxH: 170 },
+        // 2B. SPRITE SHEET LARI PAJAK & PARKIR (Auto-cari .png/.jpg/.jpeg & auto-deteksi frame!)
+        OBS_TAX_RUN:     { useImage: true,  src: './assets/img/obs_tax_run.jpg',     imgObj: null, frames: 30, autoExtractBlackPadded: true, removeWhiteBg: true, maxH: 170 },
+        OBS_PARKIR_RUN:  { useImage: true,  src: './assets/img/obs_parkir_run.jpg',  imgObj: null, frames: 30, autoExtractBlackPadded: true, removeWhiteBg: true, maxH: 170 },
 
         OBS_TRUCK:       { useImage: true,  src: './assets/img/obs_truck.png',       imgObj: null, maxDim: 300 },
         OBS_WATER:       { useImage: true,  src: './assets/img/obs_water.jpeg',      imgObj: null, removeWhiteBg: true, maxDim: 260 },
@@ -43,7 +43,6 @@ export const ASSET_LIST = {
         PU_BANSOS:       { useImage: true,  src: './assets/img/pu_bansos.jpeg',      imgObj: null, removeWhiteBg: true, maxDim: 140 },
         PU_TAKDIR:       { useImage: true,  src: './assets/img/pu_takdir.jpeg',      imgObj: null, removeBgMode: 'white-soft', maxDim: 150 },
 
-        // Slot opsional item negatif & bonus (otomatis pakai ikon vektor khusus di PowerUp.js selama useImage: false)
         PU_GORENGAN:     { useImage: false, src: './assets/img/pu_gorengan.jpeg',    imgObj: null, removeWhiteBg: true, maxDim: 140 },
         PU_FOMO:         { useImage: false, src: './assets/img/pu_fomo.jpeg',        imgObj: null, removeWhiteBg: true, maxDim: 140 },
         PU_KUOTA:        { useImage: false, src: './assets/img/pu_kuota.jpeg',       imgObj: null, removeWhiteBg: true, maxDim: 140 },
@@ -73,6 +72,15 @@ export const ASSET_LIST = {
         SFX_GAMEOVER:   { useAudio: false, src: './assets/audio/sfx_gameover.wav',      audioObj: null }
     }
 };
+
+const EXT_CANDIDATES = ['.png', '.jpg', '.jpeg'];
+function getFallbackSrcs(src) {
+    const match = src.match(/^(.*)\.(png|jpg|jpeg)$/i);
+    if (!match) return [src];
+    const base = match[1];
+    const currentExt = '.' + match[2].toLowerCase();
+    return [src, ...EXT_CANDIDATES.filter(ext => ext !== currentExt).map(ext => base + ext)];
+}
 
 function downscaleImage(img, maxDim = 256, maxH = null, totalFrames = 1) {
     const nw = img.naturalWidth || img.width;
@@ -109,16 +117,15 @@ function downscaleImage(img, maxDim = 256, maxH = null, totalFrames = 1) {
     return canvas;
 }
 
-// Auto-deteksi & ekstrak frame putih dari strip yang punya sekat hitam (obs_tax_run.jpg & obs_parkir_run.jpg)
-function extractBlackPaddedStrip(img, maxH = 170) {
+// Auto-deteksi frame untuk strip bersekat hitam/transparan ATAU strip putih penuh (seperti av_polisi.png)
+function extractBlackPaddedStrip(img, maxH = 170, defaultFrames = 30) {
     try {
         const nw = img.naturalWidth || img.width;
         const nh = img.naturalHeight || img.height;
         if (!nw || !nh) return { canvas: img, frames: 1 };
 
-        // Scan ringan pakai probe canvas kecil agar aman dari batas ukuran canvas browser
         const probeW = Math.min(nw, 4000);
-        const probeH = 12;
+        const probeH = 20;
         const probe = document.createElement('canvas');
         probe.width = probeW;
         probe.height = probeH;
@@ -131,36 +138,41 @@ function extractBlackPaddedStrip(img, maxH = 170) {
         let segStart = 0;
 
         for (let x = 0; x < probeW; x++) {
-            let sum = 0;
-            for (let y = 0; y < probeH; y++) {
+            let brightCount = 0;
+            for (let y = 2; y < probeH - 2; y++) {
                 const p = (y * probeW + x) * 4;
-                sum += (data[p] + data[p + 1] + data[p + 2]) / 3;
+                const a = data[p + 3];
+                const lum = (data[p] + data[p + 1] + data[p + 2]) / 3;
+                if (a > 120 && lum > 150) brightCount++;
             }
-            const isContentCol = (sum / probeH) > 38;
+            const isContentCol = brightCount >= 3;
 
             if (isContentCol && !inFrame) {
                 inFrame = true;
                 segStart = x;
             } else if (!isContentCol && inFrame) {
                 inFrame = false;
-                if (x - segStart >= 4) {
+                if (x - segStart >= 3) {
                     segments.push({ start: segStart, end: x });
                 }
             }
         }
-        if (inFrame && probeW - segStart >= 4) {
+        if (inFrame && probeW - segStart >= 3) {
             segments.push({ start: segStart, end: probeW });
         }
 
-        if (segments.length === 0) {
-            return { canvas: downscaleImage(img, 240, maxH, 1), frames: 1 };
+        // Jika tidak ada sekat hitam/transparan (strip putih mulus seperti avatar), langsung pakai defaultFrames
+        if (segments.length <= 1) {
+            return {
+                canvas: downscaleImage(img, 240, maxH, defaultFrames),
+                frames: defaultFrames
+            };
         }
 
-        // Hitung ukuran seragam tiap frame setelah memangkas sedikit pinggiran kompresi JPEG
         const origSegments = segments.map(seg => {
             const rawX = (seg.start / probeW) * nw;
             const rawW = ((seg.end - seg.start) / probeW) * nw;
-            const inset = Math.min(Math.floor(rawW * 0.04), 6);
+            const inset = Math.min(Math.floor(rawW * 0.04), 5);
             return {
                 sx: Math.max(0, Math.floor(rawX + inset)),
                 sw: Math.max(2, Math.floor(rawW - inset * 2))
@@ -170,7 +182,7 @@ function extractBlackPaddedStrip(img, maxH = 170) {
         const maxOrigW = Math.max(...origSegments.map(s => s.sw));
         const scale = Math.min(1, maxH / nh);
         const cellH = Math.max(1, Math.round(nh * scale));
-        const cellW = Math.max(1, Math.round(maxOrigW * scale)) + 4; // +4px margin putih agar flood-fill selalu rapi
+        const cellW = Math.max(1, Math.round(maxOrigW * scale)) + 4;
 
         const strip = document.createElement('canvas');
         strip.width = cellW * origSegments.length;
@@ -189,7 +201,7 @@ function extractBlackPaddedStrip(img, maxH = 170) {
 
         return { canvas: strip, frames: origSegments.length };
     } catch (e) {
-        return { canvas: img, frames: 1 };
+        return { canvas: downscaleImage(img, 240, maxH, defaultFrames), frames: defaultFrames };
     }
 }
 
@@ -254,16 +266,6 @@ function removeOuterBg(img, totalFrames = 1, mode = 'white') {
         const imgData = ctx.getImageData(0, 0, w, h);
         const data = imgData.data;
 
-        if (mode === 'black-and-white') {
-            const c1 = data[3];
-            const c2 = data[(w - 1) * 4 + 3];
-            const c3 = data[((h - 1) * w) * 4 + 3];
-            const c4 = data[((h - 1) * w + (w - 1)) * 4 + 3];
-            if (c1 < 20 && c2 < 20 && c3 < 20 && c4 < 20) {
-                return canvas;
-            }
-        }
-
         const visited = new Uint8Array(w * h);
         const queue = new Int32Array(w * h);
         let head = 0, tail = 0;
@@ -271,7 +273,7 @@ function removeOuterBg(img, totalFrames = 1, mode = 'white') {
         const isBgPixel = (idx) => {
             const p = idx * 4;
             const r = data[p], g = data[p + 1], b = data[p + 2], a = data[p + 3];
-            if (a < 20) return true;
+            if (a < 25) return true;
             const max = Math.max(r, g, b);
             const min = Math.min(r, g, b);
 
@@ -279,8 +281,8 @@ function removeOuterBg(img, totalFrames = 1, mode = 'white') {
                 return min > 168;
             }
             if (mode === 'black-and-white') {
-                const isPureBlack = r < 20 && g < 20 && b < 20;
-                const isWhite = r > 220 && g > 220 && b > 220 && (max - min) < 28;
+                const isPureBlack = r < 14 && g < 14 && b < 14;
+                const isWhite = r > 218 && g > 218 && b > 218 && (max - min) < 26;
                 return isPureBlack || isWhite;
             }
             return r > 205 && g > 205 && b > 205 && (max - min) < 35;
@@ -339,7 +341,7 @@ function removeOuterBg(img, totalFrames = 1, mode = 'white') {
             enqueue(x, y - 1);
         }
 
-        if (mode === 'white') {
+        if (mode === 'white' || mode === 'black-and-white') {
             for (let y = 1; y < h - 1; y++) {
                 for (let x = 1; x < w - 1; x++) {
                     const idx = y * w + x;
@@ -502,7 +504,7 @@ export function drawSprite(
     return true;
 }
 
-// ===== SISTEM AUDIO PROCEDURAL (SFX NENDANG + BGM CHIPTUNE OTOMATIS) =====
+// ===== SISTEM AUDIO PROCEDURAL (SFX + BGM CHIPTUNE OTOMATIS) =====
 let audioCtx = null;
 let bgmTimer = null;
 let bgmStep = 0;
@@ -706,6 +708,9 @@ export function initAssets() {
         item.isLoaded = false;
         item.renderSource = null;
         if (item.useImage) {
+            const candidates = getFallbackSrcs(item.src);
+            let attemptIdx = 0;
+
             item.imgObj = new Image();
             item.imgObj.onload = () => {
                 let processed = item.imgObj;
@@ -718,7 +723,7 @@ export function initAssets() {
                 }
 
                 if (item.autoExtractBlackPadded) {
-                    const extracted = extractBlackPaddedStrip(processed, item.maxH || 170);
+                    const extracted = extractBlackPaddedStrip(processed, item.maxH || 170, item.frames || 30);
                     processed = extracted.canvas;
                     item.frames = extracted.frames;
                 } else if (item.sliceGrid2x2) {
@@ -745,10 +750,15 @@ export function initAssets() {
                 item.isLoaded = true;
             };
             item.imgObj.onerror = () => {
-                console.warn(`[Assets] Gambar gagal dimuat: ${item.src} -> Otomatis memakai kotak warna.`);
-                item.isLoaded = false;
+                attemptIdx++;
+                if (attemptIdx < candidates.length) {
+                    item.imgObj.src = candidates[attemptIdx];
+                } else {
+                    console.warn(`[Assets] Gambar tidak ditemukan: ${item.src} (sudah coba .png/.jpg/.jpeg)`);
+                    item.isLoaded = false;
+                }
             };
-            item.imgObj.src = item.src;
+            item.imgObj.src = candidates[0];
         }
     }
     for (const key in ASSET_LIST.AUDIO) {

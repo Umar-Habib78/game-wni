@@ -81,21 +81,19 @@ export class TaxChaser {
             runKey = 'AV_POLISI';
             const isRed = Math.floor(this.sirenBlinkTimer * 12) % 2 === 0;
             ctx.fillStyle = isRed ? '#ff3f34' : '#00d2d3';
-            ctx.fillRect(drawX + 8, this.y - 12, this.width - 16, 8);
+            ctx.fillRect(drawX + 8, this.y - 34, this.width - 16, 7);
         }
 
         let spriteDrawn = false;
         const runItem = ASSET_LIST.IMAGES[runKey];
 
-        // Pakai sprite sheet lari (hadap kanan, tempo otomatis mengikuti jumlah frame agar mulus!)
         if (runItem && runItem.useImage && runItem.isLoaded) {
             const totalF = runItem.frames || 1;
-            const fps = Math.max(12, Math.min(24, Math.round(totalF * 0.85)));
+            const fps = Math.max(14, Math.min(24, Math.round(totalF * 0.85)));
             const runFrame = Math.floor(this.sirenBlinkTimer * fps);
             spriteDrawn = drawSprite(ctx, runKey, drawX, this.y, this.width, this.height, true, 1.25, runFrame, true, false);
         }
 
-        // Cadangan otomatis jika sprite run gagal termuat
         if (!spriteDrawn && this.mode !== 'POLICE') {
             const runBounce = Math.abs(Math.sin(this.sirenBlinkTimer * 16)) * 7;
             const leanTilt = 0.08 + Math.sin(this.sirenBlinkTimer * 16) * 0.04;
@@ -115,10 +113,10 @@ export class TaxChaser {
             ctx.strokeRect(drawX, this.y, this.width, this.height);
         }
 
-        // Bar jarak kabur tipis di atas pengejar
+        // Bar jarak kabur ditaruh bersih di atas kepala (tidak menutupi wajah)
         const barW = 70;
         const barX = drawX + (this.width - barW) / 2;
-        const barY = this.y - 22;
+        const barY = this.y - 44;
         const progress = Math.max(0, Math.min(1, this.distance / CONFIG.CHASER.SAFE_ESCAPE_DISTANCE));
 
         ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
