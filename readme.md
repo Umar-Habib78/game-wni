@@ -40,4 +40,4 @@ Buka link http://localhost:5173 yang muncul di terminal.
 (Alternatif: project ini juga dapat langsung dijalankan menggunakan ekstensi Live Server di VS Code tanpa perlu proses build.)
 
 Demo Online
-Link: (isi dengan link Vercel setelah deploy)
+Link: https://game-wni.vercel.app/
