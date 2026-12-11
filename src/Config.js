@@ -5,7 +5,7 @@ export const CONFIG = {
 
     CREDITS: {
         TITLE: 'WNI: FAR FROM SEJAHTERA',
-        AUTHOR: 'Created by Septian Eko Prasetyo, S.Pd., M.Eng. | Modified by [Nama Kamu - NIM]'
+        AUTHOR: 'Rizqo Umar Habibi'
     },
 
     SETTINGS: {

@@ -2,48 +2,49 @@ import { CONFIG } from './Config.js';
 
 export const ASSET_LIST = {
     IMAGES: {
-        // 1. GAMBAR 8 AVATAR SPESIFIK (Ubah useImage jadi true & sesuaikan frames sesuai sprite sheet-nya)
-        AV_PEJUANG:      { useImage: true,  src: './assets/img/av_pejuang.png',     imgObj: null, frames: 30, removeWhiteBg: true },
-        AV_MHS_RANTAU:   { useImage: true, src: './assets/img/av_mhs_rantau.png',   imgObj: null, frames: 30, removeWhiteBg: true },
-        AV_PENGANGGURAN: { useImage: true, src: './assets/img/av_pengangguran.png', imgObj: null, frames: 30, removeWhiteBg: true },
-        AV_MHS_ABADI:    { useImage: true, src: './assets/img/av_mhs_abadi.png',    imgObj: null, frames: 30, removeWhiteBg: true },
-        AV_DAMKAR:       { useImage: true, src: './assets/img/av_damkar.png',       imgObj: null, frames: 30, removeWhiteBg: true },
-        AV_POLISI:       { useImage: true, src: './assets/img/av_polisi.png',       imgObj: null, frames: 30, removeWhiteBg: true },
-        AV_KETUM:        { useImage: true, src: './assets/img/av_ketum.png',        imgObj: null, frames: 30, removeWhiteBg: true },
+        // 1. GAMBAR 7 AVATAR SPESIFIK (Sprite sheet 30 frame)
+        AV_PEJUANG:      { useImage: true,  src: './assets/img/av_pejuang.png',      imgObj: null, frames: 30, removeWhiteBg: true },
+        AV_MHS_RANTAU:   { useImage: true,  src: './assets/img/av_mhs_rantau.png',   imgObj: null, frames: 30, removeWhiteBg: true },
+        AV_PENGANGGURAN: { useImage: true,  src: './assets/img/av_pengangguran.png', imgObj: null, frames: 30, removeWhiteBg: true },
+        AV_MHS_ABADI:    { useImage: true,  src: './assets/img/av_mhs_abadi.png',    imgObj: null, frames: 30, removeWhiteBg: true },
+        AV_DAMKAR:       { useImage: true,  src: './assets/img/av_damkar.png',       imgObj: null, frames: 30, removeWhiteBg: true },
+        AV_POLISI:       { useImage: true,  src: './assets/img/av_polisi.png',       imgObj: null, frames: 30, removeWhiteBg: true },
+        AV_KETUM:        { useImage: true,  src: './assets/img/av_ketum.png',        imgObj: null, frames: 30, removeWhiteBg: true },
 
-        // Pose Karakter Umum (Cadangan jika gambar per Avatar belum diisi)
+        // Pose Karakter Umum (Cadangan)
         PLAYER_RUN:      { useImage: false, src: './assets/img/player_run.png',      imgObj: null },
         PLAYER_CROUCH:   { useImage: false, src: './assets/img/player_crouch.png',   imgObj: null },
         PLAYER_PARRY:    { useImage: false, src: './assets/img/player_parry.png',    imgObj: null },
 
         // 2. GAMBAR OBSTACLE & PENGEJAR
-        OBS_GROUND:      { useImage: false, src: './assets/img/obs_ground.png',      imgObj: null },
-        OBS_LOW_PORTAL:  { useImage: false, src: './assets/img/obs_kabel.png',       imgObj: null },
-        OBS_VERBAL:      { useImage: false, src: './assets/img/obs_verbal.png',      imgObj: null },
-        OBS_TAX:         { useImage: false, src: './assets/img/obs_tax.png',         imgObj: null },
-        OBS_PARKIR:      { useImage: false, src: './assets/img/obs_parkir.png',      imgObj: null },
-        OBS_PUNGLI:      { useImage: false, src: './assets/img/obs_pungli.png',      imgObj: null },
-        OBS_POLICE:      { useImage: false, src: './assets/img/obs_police.png',      imgObj: null },
+        // Catatan: kalau gambar lubang terbaru lu yang pakai cone ada di obs_ground.jpeg, ganti .png jadi .jpeg di baris ini
+        OBS_GROUND:      { useImage: true,  src: './assets/img/obs_ground.png',      imgObj: null, removeBgMode: 'black-and-white' },
+        OBS_LOW_PORTAL:  { useImage: true,  src: './assets/img/obs_kabel.jpeg',      imgObj: null, frames: 4, sliceGrid2x2: true, removeBgMode: 'white-soft' },
+        OBS_VERBAL:      { useImage: true,  src: './assets/img/obs_verbal.jpeg',     imgObj: null, removeWhiteBg: true },
+        OBS_TAX:         { useImage: true,  src: './assets/img/obs_tax.jpeg',        imgObj: null, removeWhiteBg: true },
+        OBS_PARKIR:      { useImage: false, src: './assets/img/obs_parkir.jpeg',     imgObj: null, removeWhiteBg: true },
+        OBS_PUNGLI:      { useImage: false, src: './assets/img/obs_pungli.jpeg',     imgObj: null, removeWhiteBg: true },
+        OBS_POLICE:      { useImage: false, src: './assets/img/obs_police.jpeg',     imgObj: null, removeWhiteBg: true },
         OBS_TRUCK:       { useImage: true,  src: './assets/img/obs_truck.png',       imgObj: null },
-        OBS_WATER:       { useImage: false, src: './assets/img/obs_water.png',       imgObj: null },
-        OBS_TEARGAS:     { useImage: false, src: './assets/img/obs_teargas.png',     imgObj: null },
-        OBS_MUSIBAH:     { useImage: false, src: './assets/img/obs_musibah.png',     imgObj: null },
-        OBS_DAMKAR_EVAC: { useImage: false, src: './assets/img/obs_evakuasi.png',    imgObj: null },
+        OBS_WATER:       { useImage: true,  src: './assets/img/obs_water.jpeg',      imgObj: null, removeWhiteBg: true },
+        OBS_TEARGAS:     { useImage: true,  src: './assets/img/obs_teargas.jpeg',    imgObj: null, removeWhiteBg: true },
+        OBS_MUSIBAH:     { useImage: true,  src: './assets/img/obs_musibah.jpeg',    imgObj: null, removeBgMode: 'white-soft' },
+        OBS_DAMKAR_EVAC: { useImage: true,  src: './assets/img/obs_evakuasi.jpeg',   imgObj: null, removeWhiteBg: true },
 
         // 3. GAMBAR KOIN & POWER-UPS
         COIN_RUPIAH:     { useImage: true,  src: './assets/img/coin_rupiah.png',     imgObj: null },
-        PU_NASI:         { useImage: false, src: './assets/img/pu_nasi.png',         imgObj: null },
-        PU_KOPI:         { useImage: false, src: './assets/img/pu_kopi.png',         imgObj: null },
-        PU_HEALING:      { useImage: false, src: './assets/img/pu_healing.png',      imgObj: null },
-        PU_CUTI:         { useImage: false, src: './assets/img/pu_cuti.png',         imgObj: null },
-        PU_BANSOS:       { useImage: false, src: './assets/img/pu_bansos.png',       imgObj: null },
-        PU_TAKDIR:       { useImage: false, src: './assets/img/pu_takdir.png',       imgObj: null },
+        PU_NASI:         { useImage: true,  src: './assets/img/pu_nasi.jpeg',        imgObj: null, removeBgMode: 'white-soft' },
+        PU_KOPI:         { useImage: true,  src: './assets/img/pu_kopi.jpeg',        imgObj: null, removeBgMode: 'white-soft' },
+        PU_HEALING:      { useImage: true,  src: './assets/img/pu_healing.jpeg',     imgObj: null, removeWhiteBg: true },
+        PU_CUTI:         { useImage: true,  src: './assets/img/pu_cuti.jpeg',        imgObj: null, removeBgMode: 'white-soft' },
+        PU_BANSOS:       { useImage: true,  src: './assets/img/pu_bansos.jpeg',      imgObj: null, removeWhiteBg: true },
+        PU_TAKDIR:       { useImage: true,  src: './assets/img/pu_takdir.jpeg',      imgObj: null, removeBgMode: 'white-soft' },
 
         // 4. GAMBAR BACKGROUND 4 ZONA TEMPAT
-        BG_ZONA_1:       { useImage: false, src: './assets/img/bg_zona1.png',        imgObj: null },
-        BG_ZONA_2:       { useImage: false, src: './assets/img/bg_zona2.png',        imgObj: null },
-        BG_ZONA_3:       { useImage: false, src: './assets/img/bg_zona3.png',        imgObj: null },
-        BG_ZONA_4:       { useImage: false, src: './assets/img/bg_zona4.png',        imgObj: null }
+        BG_ZONA_1:       { useImage: true,  src: './assets/img/bg_zona1.jpeg',       imgObj: null },
+        BG_ZONA_2:       { useImage: true,  src: './assets/img/bg_zona2.jpeg',       imgObj: null },
+        BG_ZONA_3:       { useImage: true,  src: './assets/img/bg_zona3.jpeg',       imgObj: null },
+        BG_ZONA_4:       { useImage: true,  src: './assets/img/bg_zona4.jpeg',       imgObj: null }
     },
     AUDIO: {
         BGM_MAIN:       { useAudio: false, src: './assets/audio/bgm_main.mp3',          audioObj: null, loop: true },
@@ -63,8 +64,51 @@ export const ASSET_LIST = {
     }
 };
 
-// Hapus background putih bagian luar saja (Flood Fill BFS agar putih mata/baju aman)
-function removeOuterWhiteBg(img, totalFrames = 1) {
+// Memotong grid 2x2 obs_kabel.jpeg (membuang judul & garis kotak) jadi sprite sheet horizontal 4 frame
+function sliceGrid2x2ToHorizontal(img) {
+    try {
+        const w = img.width || img.naturalWidth;
+        const h = img.height || img.naturalHeight;
+        if (!w || !h) return img;
+
+        // Koordinat persen area dalam 4 kotak panel (menghindari border abu-abu & teks FRAME 1-4)
+        const panels = [
+            { x: 0.038, y: 0.046, w: 0.442, h: 0.436 }, // Frame 1 (Kiri Atas)
+            { x: 0.520, y: 0.046, w: 0.442, h: 0.436 }, // Frame 2 (Kanan Atas)
+            { x: 0.038, y: 0.524, w: 0.442, h: 0.436 }, // Frame 3 (Kiri Bawah)
+            { x: 0.520, y: 0.524, w: 0.442, h: 0.436 }  // Frame 4 (Kanan Bawah)
+        ];
+
+        const frameW = Math.floor(w * panels[0].w);
+        const frameH = Math.floor(h * panels[0].h);
+
+        const strip = document.createElement('canvas');
+        strip.width = frameW * 4;
+        strip.height = frameH;
+        const ctx = strip.getContext('2d');
+
+        panels.forEach((p, idx) => {
+            ctx.drawImage(
+                img,
+                Math.floor(w * p.x),
+                Math.floor(h * p.y),
+                frameW,
+                frameH,
+                idx * frameW,
+                0,
+                frameW,
+                frameH
+            );
+        });
+
+        return strip;
+    } catch (e) {
+        return img;
+    }
+}
+
+// Hapus background luar (mendukung mode 'white', 'white-soft' untuk efek glow/uap, dan 'black-and-white' untuk lubang)
+function removeOuterBg(img, totalFrames = 1, mode = 'white') {
     try {
         const w = img.width || img.naturalWidth;
         const h = img.height || img.naturalHeight;
@@ -78,16 +122,39 @@ function removeOuterWhiteBg(img, totalFrames = 1) {
 
         const imgData = ctx.getImageData(0, 0, w, h);
         const data = imgData.data;
+
+        // Jika PNG sudah transparan di keempat sudut (bukan JPEG solid), lewati penghapusan background
+        if (mode === 'black-and-white') {
+            const c1 = data[3];
+            const c2 = data[(w - 1) * 4 + 3];
+            const c3 = data[((h - 1) * w) * 4 + 3];
+            const c4 = data[((h - 1) * w + (w - 1)) * 4 + 3];
+            if (c1 < 20 && c2 < 20 && c3 < 20 && c4 < 20) {
+                return canvas;
+            }
+        }
+
         const visited = new Uint8Array(w * h);
         const queue = new Int32Array(w * h);
         let head = 0, tail = 0;
 
-        const isWhiteBg = (idx) => {
+        const isBgPixel = (idx) => {
             const p = idx * 4;
             const r = data[p], g = data[p + 1], b = data[p + 2], a = data[p + 3];
             if (a < 20) return true;
             const max = Math.max(r, g, b);
             const min = Math.min(r, g, b);
+
+            if (mode === 'white-soft') {
+                // Menjangkau putih polos + area glow/uap terang tanpa menembus outline gelap
+                return min > 168;
+            }
+            if (mode === 'black-and-white') {
+                const isPureBlack = r < 18 && g < 18 && b < 18;
+                const isWhite = r > 220 && g > 220 && b > 220 && (max - min) < 28;
+                return isPureBlack || isWhite;
+            }
+            // Mode default 'white' (sama dengan bawaan avatar)
             return r > 205 && g > 205 && b > 205 && (max - min) < 35;
         };
 
@@ -95,7 +162,7 @@ function removeOuterWhiteBg(img, totalFrames = 1) {
             if (x < 0 || x >= w || y < 0 || y >= h) return;
             const idx = y * w + x;
             if (visited[idx]) return;
-            if (isWhiteBg(idx)) {
+            if (isBgPixel(idx)) {
                 visited[idx] = 1;
                 queue[tail++] = idx;
             }
@@ -117,7 +184,25 @@ function removeOuterWhiteBg(img, totalFrames = 1) {
 
         while (head < tail) {
             const idx = queue[head++];
-            data[idx * 4 + 3] = 0;
+            const p = idx * 4;
+
+            if (mode === 'white-soft') {
+                const r = data[p], g = data[p + 1], b = data[p + 2];
+                const min = Math.min(r, g, b);
+                if (min >= 242) {
+                    data[p + 3] = 0;
+                } else {
+                    // Konversi pinggiran uap/cahaya putih jadi alpha transparan halus
+                    const t = Math.max(0, Math.min(1, (242 - min) / (242 - 168)));
+                    const safeT = Math.max(0.08, t);
+                    data[p]     = Math.max(0, Math.min(255, Math.round((r - 255 * (1 - t)) / safeT)));
+                    data[p + 1] = Math.max(0, Math.min(255, Math.round((g - 255 * (1 - t)) / safeT)));
+                    data[p + 2] = Math.max(0, Math.min(255, Math.round((b - 255 * (1 - t)) / safeT)));
+                    data[p + 3] = Math.round(t * 255);
+                }
+            } else {
+                data[p + 3] = 0;
+            }
 
             const x = idx % w;
             const y = (idx - x) / w;
@@ -127,25 +212,27 @@ function removeOuterWhiteBg(img, totalFrames = 1) {
             enqueue(x, y - 1);
         }
 
-        // Bersihkan sisa garis tipis putih 1px di tepi outline hitam
-        for (let y = 1; y < h - 1; y++) {
-            for (let x = 1; x < w - 1; x++) {
-                const idx = y * w + x;
-                const p = idx * 4;
-                if (data[p + 3] === 0) continue;
+        // Bersihkan sisa garis tipis putih 1px di tepi outline (khusus mode 'white')
+        if (mode === 'white') {
+            for (let y = 1; y < h - 1; y++) {
+                for (let x = 1; x < w - 1; x++) {
+                    const idx = y * w + x;
+                    const p = idx * 4;
+                    if (data[p + 3] === 0) continue;
 
-                const hasTransparentNeighbor =
-                    data[(idx - 1) * 4 + 3] === 0 ||
-                    data[(idx + 1) * 4 + 3] === 0 ||
-                    data[(idx - w) * 4 + 3] === 0 ||
-                    data[(idx + w) * 4 + 3] === 0;
+                    const hasTransparentNeighbor =
+                        data[(idx - 1) * 4 + 3] === 0 ||
+                        data[(idx + 1) * 4 + 3] === 0 ||
+                        data[(idx - w) * 4 + 3] === 0 ||
+                        data[(idx + w) * 4 + 3] === 0;
 
-                if (hasTransparentNeighbor) {
-                    const r = data[p], g = data[p + 1], b = data[p + 2];
-                    const brightness = (r + g + b) / 3;
-                    const sat = Math.max(r, g, b) - Math.min(r, g, b);
-                    if (brightness > 150 && sat < 40) {
-                        data[p + 3] = 0;
+                    if (hasTransparentNeighbor) {
+                        const r = data[p], g = data[p + 1], b = data[p + 2];
+                        const brightness = (r + g + b) / 3;
+                        const sat = Math.max(r, g, b) - Math.min(r, g, b);
+                        if (brightness > 150 && sat < 40) {
+                            data[p + 3] = 0;
+                        }
                     }
                 }
             }
@@ -158,7 +245,7 @@ function removeOuterWhiteBg(img, totalFrames = 1) {
     }
 }
 
-// Otomatis memotong ruang kosong transparan untuk sprite 1 frame (koin, truk, dll)
+// Otomatis memotong ruang kosong transparan untuk sprite 1 frame
 function trimTransparentMargins(img) {
     try {
         const w = img.width || img.naturalWidth;
@@ -177,7 +264,7 @@ function trimTransparentMargins(img) {
         for (let y = 0; y < h; y++) {
             for (let x = 0; x < w; x++) {
                 const alpha = data[(y * w + x) * 4 + 3];
-                if (alpha > 15) {
+                if (alpha > 18) {
                     if (x < minX) minX = x;
                     if (x > maxX) maxX = x;
                     if (y < minY) minY = y;
@@ -219,7 +306,7 @@ function trimSpriteSheetVertical(img) {
 
         for (let y = 0; y < h; y++) {
             for (let x = 0; x < w; x++) {
-                if (data[(y * w + x) * 4 + 3] > 15) {
+                if (data[(y * w + x) * 4 + 3] > 18) {
                     if (y < minY) minY = y;
                     if (y > maxY) maxY = y;
                 }
@@ -382,8 +469,14 @@ export function initAssets() {
             item.imgObj = new Image();
             item.imgObj.onload = () => {
                 let processed = item.imgObj;
-                if (item.removeWhiteBg) {
-                    processed = removeOuterWhiteBg(processed, item.frames || 1);
+
+                if (item.sliceGrid2x2) {
+                    processed = sliceGrid2x2ToHorizontal(processed);
+                }
+
+                const bgMode = item.removeBgMode || (item.removeWhiteBg ? 'white' : null);
+                if (bgMode) {
+                    processed = removeOuterBg(processed, item.frames || 1, bgMode);
                 }
 
                 if (key.startsWith('BG_')) {

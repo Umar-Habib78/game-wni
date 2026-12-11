@@ -72,7 +72,8 @@ export class StageManager {
         const effectiveSpeed = baseSpeed * zoneSpeedMult;
 
         this.roadLineOffset = (this.roadLineOffset + effectiveSpeed * dt) % 120;
-        this.bgScrollX = (this.bgScrollX + effectiveSpeed * 0.25 * dt) % 400;
+        // Parallax scroll tak terbatas agar perulangan latar mulus tanpa patah
+        this.bgScrollX += effectiveSpeed * 0.25 * dt;
 
         if (zCfg.hpDrainPerTick > 0 || zCfg.mentalDrainPerTick > 0) {
             this.hazardTimer += dt;
@@ -106,12 +107,52 @@ export class StageManager {
         const bgAsset = ASSET_LIST.IMAGES[zCfg.bgAsset];
 
         let bgDrawn = false;
-        // Pastikan gambar benar-benar sudah selesai dimuat (isLoaded) dan punya ukuran valid sebelum digambar
         if (bgAsset && bgAsset.useImage && bgAsset.imgObj && bgAsset.isLoaded && bgAsset.imgObj.naturalWidth > 0) {
             try {
+                const bgImg = bgAsset.renderSource || bgAsset.imgObj;
+                const nw = bgImg.naturalWidth || bgImg.width;
+                const nh = bgImg.naturalHeight || bgImg.height;
+
+                // Mulai tepat di bawah HUD (Y=118) sampai batas aspal (GROUND_Y=620) agar proporsional & tidak terpotong HUD
+                const topY = 118;
+                const bgH = CONFIG.GROUND_Y - topY;
+                const tileW = Math.ceil((bgH / nh) * nw);
+
+                // Mirror-tiling parallax: gambar normal -> cermin -> normal biar tidak ada garis sambungan kasar
+                const cycleW = tileW * 2;
+                const scroll = ((this.bgScrollX % cycleW) + cycleW) % cycleW;
+                let tileIdx = Math.floor(scroll / tileW);
+                let drawX = -(scroll % tileW);
+
                 ctx.save();
-                ctx.imageSmoothingEnabled = false;
-                ctx.drawImage(bgAsset.imgObj, 0, 0, CONFIG.CANVAS_WIDTH, CONFIG.GROUND_Y);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+
+                while (drawX < CONFIG.CANVAS_WIDTH) {
+                    ctx.save();
+                    if (tileIdx % 2 === 1) {
+                        ctx.translate(drawX + tileW, topY);
+                        ctx.scale(-1, 1);
+                        ctx.drawImage(bgImg, 0, 0, tileW + 1, bgH);
+                    } else {
+                        ctx.drawImage(bgImg, drawX, topY, tileW + 1, bgH);
+                    }
+                    ctx.restore();
+                    drawX += tileW;
+                    tileIdx++;
+                }
+
+                // Sedikit redupkan background tipis biar sprite karakter, koin, & obstacle tetap kontras dan mudah dibaca
+                ctx.fillStyle = 'rgba(10, 14, 20, 0.16)';
+                ctx.fillRect(0, topY, CONFIG.CANVAS_WIDTH, bgH);
+
+                // Gradasi bayangan halus di pertemuan latar & aspal
+                const groundBlend = ctx.createLinearGradient(0, CONFIG.GROUND_Y - 26, 0, CONFIG.GROUND_Y);
+                groundBlend.addColorStop(0, 'rgba(0, 0, 0, 0)');
+                groundBlend.addColorStop(1, 'rgba(0, 0, 0, 0.48)');
+                ctx.fillStyle = groundBlend;
+                ctx.fillRect(0, CONFIG.GROUND_Y - 26, CONFIG.CANVAS_WIDTH, 26);
+
                 ctx.restore();
                 bgDrawn = true;
             } catch (e) {
@@ -129,6 +170,7 @@ export class StageManager {
             this.drawParallaxDecor(ctx, zCfg);
         }
 
+        // Lapisan jalan aspal tempat karakter berlari
         ctx.fillStyle = zCfg.groundColor;
         ctx.fillRect(0, CONFIG.GROUND_Y, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT - CONFIG.GROUND_Y);
 
@@ -143,7 +185,8 @@ export class StageManager {
 
     drawParallaxDecor(ctx, zCfg) {
         ctx.save();
-        for (let x = -this.bgScrollX; x < CONFIG.CANVAS_WIDTH + 400; x += 200) {
+        const fallbackScroll = this.bgScrollX % 400;
+        for (let x = -fallbackScroll; x < CONFIG.CANVAS_WIDTH + 400; x += 200) {
             if (zCfg.id === 'ZONA_1') {
                 ctx.fillStyle = 'rgba(15, 20, 28, 0.55)';
                 ctx.fillRect(x + 20, CONFIG.GROUND_Y - 120, 90, 120);
