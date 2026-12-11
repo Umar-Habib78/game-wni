@@ -3,13 +3,13 @@ import { CONFIG } from './Config.js';
 export const ASSET_LIST = {
     IMAGES: {
         // 1. GAMBAR 7 AVATAR SPESIFIK (Sprite sheet 30 frame)
-        AV_PEJUANG:      { useImage: true,  src: './assets/img/av_pejuang.png',      imgObj: null, frames: 30, removeWhiteBg: true },
-        AV_MHS_RANTAU:   { useImage: true,  src: './assets/img/av_mhs_rantau.png',   imgObj: null, frames: 30, removeWhiteBg: true },
-        AV_PENGANGGURAN: { useImage: true,  src: './assets/img/av_pengangguran.png', imgObj: null, frames: 30, removeWhiteBg: true },
-        AV_MHS_ABADI:    { useImage: true,  src: './assets/img/av_mhs_abadi.png',    imgObj: null, frames: 30, removeWhiteBg: true },
-        AV_DAMKAR:       { useImage: true,  src: './assets/img/av_damkar.png',       imgObj: null, frames: 30, removeWhiteBg: true },
-        AV_POLISI:       { useImage: true,  src: './assets/img/av_polisi.png',       imgObj: null, frames: 30, removeWhiteBg: true },
-        AV_KETUM:        { useImage: true,  src: './assets/img/av_ketum.png',        imgObj: null, frames: 30, removeWhiteBg: true },
+        AV_PEJUANG:      { useImage: true,  src: './assets/img/av_pejuang.png',      imgObj: null, frames: 30, removeWhiteBg: true, maxH: 170 },
+        AV_MHS_RANTAU:   { useImage: true,  src: './assets/img/av_mhs_rantau.png',   imgObj: null, frames: 30, removeWhiteBg: true, maxH: 170 },
+        AV_PENGANGGURAN: { useImage: true,  src: './assets/img/av_pengangguran.png', imgObj: null, frames: 30, removeWhiteBg: true, maxH: 170 },
+        AV_MHS_ABADI:    { useImage: true,  src: './assets/img/av_mhs_abadi.png',    imgObj: null, frames: 30, removeWhiteBg: true, maxH: 170 },
+        AV_DAMKAR:       { useImage: true,  src: './assets/img/av_damkar.png',       imgObj: null, frames: 30, removeWhiteBg: true, maxH: 170 },
+        AV_POLISI:       { useImage: true,  src: './assets/img/av_polisi.png',       imgObj: null, frames: 30, removeWhiteBg: true, maxH: 170 },
+        AV_KETUM:        { useImage: true,  src: './assets/img/av_ketum.png',        imgObj: null, frames: 30, removeWhiteBg: true, maxH: 170 },
 
         // Pose Karakter Umum (Cadangan)
         PLAYER_RUN:      { useImage: false, src: './assets/img/player_run.png',      imgObj: null },
@@ -17,30 +17,29 @@ export const ASSET_LIST = {
         PLAYER_PARRY:    { useImage: false, src: './assets/img/player_parry.png',    imgObj: null },
 
         // 2. GAMBAR OBSTACLE & PENGEJAR
-        // Catatan: kalau gambar lubang terbaru lu yang pakai cone ada di obs_ground.jpeg, ganti .png jadi .jpeg di baris ini
-        OBS_GROUND:      { useImage: true,  src: './assets/img/obs_ground.png',      imgObj: null, removeBgMode: 'black-and-white' },
-        OBS_LOW_PORTAL:  { useImage: true,  src: './assets/img/obs_kabel.jpeg',      imgObj: null, frames: 4, sliceGrid2x2: true, removeBgMode: 'white-soft' },
-        OBS_VERBAL:      { useImage: true,  src: './assets/img/obs_verbal.jpeg',     imgObj: null, removeWhiteBg: true },
-        OBS_TAX:         { useImage: true,  src: './assets/img/obs_tax.jpeg',        imgObj: null, removeWhiteBg: true },
-        OBS_PARKIR:      { useImage: false, src: './assets/img/obs_parkir.jpeg',     imgObj: null, removeWhiteBg: true },
-        OBS_PUNGLI:      { useImage: false, src: './assets/img/obs_pungli.jpeg',     imgObj: null, removeWhiteBg: true },
-        OBS_POLICE:      { useImage: false, src: './assets/img/obs_police.jpeg',     imgObj: null, removeWhiteBg: true },
-        OBS_TRUCK:       { useImage: true,  src: './assets/img/obs_truck.png',       imgObj: null },
-        OBS_WATER:       { useImage: true,  src: './assets/img/obs_water.jpeg',      imgObj: null, removeWhiteBg: true },
-        OBS_TEARGAS:     { useImage: true,  src: './assets/img/obs_teargas.jpeg',    imgObj: null, removeWhiteBg: true },
-        OBS_MUSIBAH:     { useImage: true,  src: './assets/img/obs_musibah.jpeg',    imgObj: null, removeBgMode: 'white-soft' },
-        OBS_DAMKAR_EVAC: { useImage: true,  src: './assets/img/obs_evakuasi.jpeg',   imgObj: null, removeWhiteBg: true },
+        OBS_GROUND:      { useImage: true,  src: './assets/img/obs_ground.png',      imgObj: null, removeBgMode: 'black-and-white', maxDim: 280 },
+        OBS_LOW_PORTAL:  { useImage: true,  src: './assets/img/obs_kabel.jpeg',      imgObj: null, frames: 4, sliceGrid2x2: true, removeBgMode: 'white-soft', maxH: 460 },
+        OBS_VERBAL:      { useImage: true,  src: './assets/img/obs_verbal.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 300 },
+        OBS_TAX:         { useImage: true,  src: './assets/img/obs_tax.jpeg',        imgObj: null, removeWhiteBg: true, maxDim: 220 },
+        OBS_PARKIR:      { useImage: false, src: './assets/img/obs_parkir.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 220 },
+        OBS_PUNGLI:      { useImage: false, src: './assets/img/obs_pungli.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 220 },
+        OBS_POLICE:      { useImage: false, src: './assets/img/obs_police.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 220 },
+        OBS_TRUCK:       { useImage: true,  src: './assets/img/obs_truck.png',       imgObj: null, maxDim: 300 },
+        OBS_WATER:       { useImage: true,  src: './assets/img/obs_water.jpeg',      imgObj: null, removeWhiteBg: true, maxDim: 260 },
+        OBS_TEARGAS:     { useImage: true,  src: './assets/img/obs_teargas.jpeg',    imgObj: null, removeWhiteBg: true, maxDim: 200 },
+        OBS_MUSIBAH:     { useImage: true,  src: './assets/img/obs_musibah.jpeg',    imgObj: null, removeBgMode: 'white-soft', maxDim: 200 },
+        OBS_DAMKAR_EVAC: { useImage: true,  src: './assets/img/obs_evakuasi.jpeg',   imgObj: null, removeWhiteBg: true, maxDim: 280 },
 
         // 3. GAMBAR KOIN & POWER-UPS
-        COIN_RUPIAH:     { useImage: true,  src: './assets/img/coin_rupiah.png',     imgObj: null },
-        PU_NASI:         { useImage: true,  src: './assets/img/pu_nasi.jpeg',        imgObj: null, removeBgMode: 'white-soft' },
-        PU_KOPI:         { useImage: true,  src: './assets/img/pu_kopi.jpeg',        imgObj: null, removeBgMode: 'white-soft' },
-        PU_HEALING:      { useImage: true,  src: './assets/img/pu_healing.jpeg',     imgObj: null, removeWhiteBg: true },
-        PU_CUTI:         { useImage: true,  src: './assets/img/pu_cuti.jpeg',        imgObj: null, removeBgMode: 'white-soft' },
-        PU_BANSOS:       { useImage: true,  src: './assets/img/pu_bansos.jpeg',      imgObj: null, removeWhiteBg: true },
-        PU_TAKDIR:       { useImage: true,  src: './assets/img/pu_takdir.jpeg',      imgObj: null, removeBgMode: 'white-soft' },
+        COIN_RUPIAH:     { useImage: true,  src: './assets/img/coin_rupiah.png',     imgObj: null, maxDim: 120 },
+        PU_NASI:         { useImage: true,  src: './assets/img/pu_nasi.jpeg',        imgObj: null, removeBgMode: 'white-soft', maxDim: 140 },
+        PU_KOPI:         { useImage: true,  src: './assets/img/pu_kopi.jpeg',        imgObj: null, removeBgMode: 'white-soft', maxDim: 140 },
+        PU_HEALING:      { useImage: true,  src: './assets/img/pu_healing.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 140 },
+        PU_CUTI:         { useImage: true,  src: './assets/img/pu_cuti.jpeg',        imgObj: null, removeBgMode: 'white-soft', maxDim: 140 },
+        PU_BANSOS:       { useImage: true,  src: './assets/img/pu_bansos.jpeg',      imgObj: null, removeWhiteBg: true, maxDim: 140 },
+        PU_TAKDIR:       { useImage: true,  src: './assets/img/pu_takdir.jpeg',      imgObj: null, removeBgMode: 'white-soft', maxDim: 150 },
 
-        // 4. GAMBAR BACKGROUND 4 ZONA TEMPAT
+        // 4. GAMBAR BACKGROUND 4 ZONA TEMPAT (Auto-scale pas tinggi arena 502px biar 60fps enteng!)
         BG_ZONA_1:       { useImage: true,  src: './assets/img/bg_zona1.jpeg',       imgObj: null },
         BG_ZONA_2:       { useImage: true,  src: './assets/img/bg_zona2.jpeg',       imgObj: null },
         BG_ZONA_3:       { useImage: true,  src: './assets/img/bg_zona3.jpeg',       imgObj: null },
@@ -64,36 +63,76 @@ export const ASSET_LIST = {
     }
 };
 
-// Memotong grid 2x2 obs_kabel.jpeg (membuang judul & garis kotak) jadi sprite sheet horizontal 4 frame
-function sliceGrid2x2ToHorizontal(img) {
+// Kecilkan gambar raksasa SEBELUM diproses agar loading instan & FPS tidak drop
+function downscaleImage(img, maxDim = 256, maxH = null, totalFrames = 1) {
+    const nw = img.naturalWidth || img.width;
+    const nh = img.naturalHeight || img.height;
+    if (!nw || !nh) return img;
+
+    let targetW = nw;
+    let targetH = nh;
+
+    if (totalFrames > 1 && maxH) {
+        const scale = Math.min(1, maxH / nh);
+        const frameW = Math.max(1, Math.round((nw / totalFrames) * scale));
+        targetW = frameW * totalFrames;
+        targetH = Math.max(1, Math.round(nh * scale));
+    } else if (maxH) {
+        const scale = Math.min(1, maxH / nh);
+        targetW = Math.max(1, Math.round(nw * scale));
+        targetH = Math.max(1, Math.round(nh * scale));
+    } else {
+        const scale = Math.min(1, maxDim / Math.max(nw, nh));
+        targetW = Math.max(1, Math.round(nw * scale));
+        targetH = Math.max(1, Math.round(nh * scale));
+    }
+
+    if (targetW === nw && targetH === nh) return img;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+    return canvas;
+}
+
+// Potong grid 2x2 obs_kabel.jpeg sekaligus downscale ke ukuran pas layar
+function sliceGrid2x2ToHorizontal(img, maxFrameH = 460) {
     try {
-        const w = img.width || img.naturalWidth;
-        const h = img.height || img.naturalHeight;
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
         if (!w || !h) return img;
 
-        // Koordinat persen area dalam 4 kotak panel (menghindari border abu-abu & teks FRAME 1-4)
         const panels = [
-            { x: 0.038, y: 0.046, w: 0.442, h: 0.436 }, // Frame 1 (Kiri Atas)
-            { x: 0.520, y: 0.046, w: 0.442, h: 0.436 }, // Frame 2 (Kanan Atas)
-            { x: 0.038, y: 0.524, w: 0.442, h: 0.436 }, // Frame 3 (Kiri Bawah)
-            { x: 0.520, y: 0.524, w: 0.442, h: 0.436 }  // Frame 4 (Kanan Bawah)
+            { x: 0.038, y: 0.046, w: 0.442, h: 0.436 },
+            { x: 0.520, y: 0.046, w: 0.442, h: 0.436 },
+            { x: 0.038, y: 0.524, w: 0.442, h: 0.436 },
+            { x: 0.520, y: 0.524, w: 0.442, h: 0.436 }
         ];
 
-        const frameW = Math.floor(w * panels[0].w);
-        const frameH = Math.floor(h * panels[0].h);
+        const rawW = Math.floor(w * panels[0].w);
+        const rawH = Math.floor(h * panels[0].h);
+        const scale = Math.min(1, maxFrameH / rawH);
+        const frameW = Math.max(1, Math.round(rawW * scale));
+        const frameH = Math.max(1, Math.round(rawH * scale));
 
         const strip = document.createElement('canvas');
         strip.width = frameW * 4;
         strip.height = frameH;
         const ctx = strip.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
 
         panels.forEach((p, idx) => {
             ctx.drawImage(
                 img,
                 Math.floor(w * p.x),
                 Math.floor(h * p.y),
-                frameW,
-                frameH,
+                rawW,
+                rawH,
                 idx * frameW,
                 0,
                 frameW,
@@ -107,7 +146,7 @@ function sliceGrid2x2ToHorizontal(img) {
     }
 }
 
-// Hapus background luar (mendukung mode 'white', 'white-soft' untuk efek glow/uap, dan 'black-and-white' untuk lubang)
+// Hapus background luar (sekarang super cepat karena ukuran gambar sudah optimal)
 function removeOuterBg(img, totalFrames = 1, mode = 'white') {
     try {
         const w = img.width || img.naturalWidth;
@@ -117,13 +156,12 @@ function removeOuterBg(img, totalFrames = 1, mode = 'white') {
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
         ctx.drawImage(img, 0, 0);
 
         const imgData = ctx.getImageData(0, 0, w, h);
         const data = imgData.data;
 
-        // Jika PNG sudah transparan di keempat sudut (bukan JPEG solid), lewati penghapusan background
         if (mode === 'black-and-white') {
             const c1 = data[3];
             const c2 = data[(w - 1) * 4 + 3];
@@ -146,15 +184,13 @@ function removeOuterBg(img, totalFrames = 1, mode = 'white') {
             const min = Math.min(r, g, b);
 
             if (mode === 'white-soft') {
-                // Menjangkau putih polos + area glow/uap terang tanpa menembus outline gelap
                 return min > 168;
             }
             if (mode === 'black-and-white') {
-                const isPureBlack = r < 18 && g < 18 && b < 18;
+                const isPureBlack = r < 20 && g < 20 && b < 20;
                 const isWhite = r > 220 && g > 220 && b > 220 && (max - min) < 28;
                 return isPureBlack || isWhite;
             }
-            // Mode default 'white' (sama dengan bawaan avatar)
             return r > 205 && g > 205 && b > 205 && (max - min) < 35;
         };
 
@@ -192,7 +228,6 @@ function removeOuterBg(img, totalFrames = 1, mode = 'white') {
                 if (min >= 242) {
                     data[p + 3] = 0;
                 } else {
-                    // Konversi pinggiran uap/cahaya putih jadi alpha transparan halus
                     const t = Math.max(0, Math.min(1, (242 - min) / (242 - 168)));
                     const safeT = Math.max(0.08, t);
                     data[p]     = Math.max(0, Math.min(255, Math.round((r - 255 * (1 - t)) / safeT)));
@@ -212,7 +247,6 @@ function removeOuterBg(img, totalFrames = 1, mode = 'white') {
             enqueue(x, y - 1);
         }
 
-        // Bersihkan sisa garis tipis putih 1px di tepi outline (khusus mode 'white')
         if (mode === 'white') {
             for (let y = 1; y < h - 1; y++) {
                 for (let x = 1; x < w - 1; x++) {
@@ -245,7 +279,6 @@ function removeOuterBg(img, totalFrames = 1, mode = 'white') {
     }
 }
 
-// Otomatis memotong ruang kosong transparan untuk sprite 1 frame
 function trimTransparentMargins(img) {
     try {
         const w = img.width || img.naturalWidth;
@@ -255,7 +288,7 @@ function trimTransparentMargins(img) {
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
         ctx.drawImage(img, 0, 0);
 
         const data = ctx.getImageData(0, 0, w, h).data;
@@ -263,8 +296,7 @@ function trimTransparentMargins(img) {
 
         for (let y = 0; y < h; y++) {
             for (let x = 0; x < w; x++) {
-                const alpha = data[(y * w + x) * 4 + 3];
-                if (alpha > 18) {
+                if (data[(y * w + x) * 4 + 3] > 18) {
                     if (x < minX) minX = x;
                     if (x > maxX) maxX = x;
                     if (y < minY) minY = y;
@@ -280,15 +312,13 @@ function trimTransparentMargins(img) {
         const trimmed = document.createElement('canvas');
         trimmed.width = trimW;
         trimmed.height = trimH;
-        const tCtx = trimmed.getContext('2d');
-        tCtx.drawImage(canvas, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
+        trimmed.getContext('2d').drawImage(canvas, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
         return trimmed;
     } catch (e) {
         return img;
     }
 }
 
-// Khusus Sprite Sheet: hanya potong margin kosong atas & bawah agar lebar per frame tetap presisi
 function trimSpriteSheetVertical(img) {
     try {
         const w = img.width || img.naturalWidth;
@@ -298,7 +328,7 @@ function trimSpriteSheetVertical(img) {
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
         ctx.drawImage(img, 0, 0);
 
         const data = ctx.getImageData(0, 0, w, h).data;
@@ -319,15 +349,14 @@ function trimSpriteSheetVertical(img) {
         const trimmed = document.createElement('canvas');
         trimmed.width = w;
         trimmed.height = trimH;
-        const tCtx = trimmed.getContext('2d');
-        tCtx.drawImage(canvas, 0, minY, w, trimH, 0, 0, w, trimH);
+        trimmed.getContext('2d').drawImage(canvas, 0, minY, w, trimH, 0, 0, w, trimH);
         return trimmed;
     } catch (e) {
         return img;
     }
 }
 
-// FUNGSI RENDER GAMBAR HD HALUS, ANTI-GEPENG & SUPPORT SPRITE SHEET
+// FUNGSI RENDER GAMBAR CEPAT, ANTI-GEPENG, SUPPORT SPRITE SHEET & FLIP HORIZONTAL
 export function drawSprite(
     ctx,
     assetKey,
@@ -338,7 +367,8 @@ export function drawSprite(
     alignBottom = true,
     scaleBoost = 1.15,
     frameIndex = 0,
-    fitByHeight = false
+    fitByHeight = false,
+    flipX = false
 ) {
     const item = ASSET_LIST.IMAGES[assetKey];
     if (!item || !item.useImage || !item.imgObj || !item.isLoaded) {
@@ -356,10 +386,6 @@ export function drawSprite(
     const frameH = nh;
     const sx = safeFrame * frameW;
 
-    ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-
     const boxW = targetW * scaleBoost;
     const boxH = targetH * scaleBoost;
     const scale = fitByHeight ? (boxH / frameH) : Math.min(boxW / frameW, boxH / frameH);
@@ -370,7 +396,17 @@ export function drawSprite(
     const drawX = x + (targetW - drawW) / 2;
     const drawY = alignBottom ? (y + targetH - drawH) : (y + (targetH - drawH) / 2);
 
-    ctx.drawImage(src, sx, 0, frameW, frameH, drawX, drawY, drawW, drawH);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+
+    if (flipX) {
+        ctx.translate(drawX + drawW / 2, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(src, sx, 0, frameW, frameH, -drawW / 2, drawY, drawW, drawH);
+    } else {
+        ctx.drawImage(src, sx, 0, frameW, frameH, drawX, drawY, drawW, drawH);
+    }
+
     ctx.restore();
     return true;
 }
@@ -468,10 +504,26 @@ export function initAssets() {
         if (item.useImage) {
             item.imgObj = new Image();
             item.imgObj.onload = () => {
+                // Jalankan pemrosesan ringan tanpa memblokir urutan render awal
                 let processed = item.imgObj;
 
+                if (key.startsWith('BG_')) {
+                    // Pre-scale background sekali saja ke tinggi pas arena (502px)
+                    const bgTargetH = CONFIG.GROUND_Y - 118;
+                    item.renderSource = downscaleImage(processed, 1920, bgTargetH, 1);
+                    item.isLoaded = true;
+                    return;
+                }
+
                 if (item.sliceGrid2x2) {
-                    processed = sliceGrid2x2ToHorizontal(processed);
+                    processed = sliceGrid2x2ToHorizontal(processed, item.maxH || 460);
+                } else {
+                    processed = downscaleImage(
+                        processed,
+                        item.maxDim || 240,
+                        item.maxH || null,
+                        item.frames || 1
+                    );
                 }
 
                 const bgMode = item.removeBgMode || (item.removeWhiteBg ? 'white' : null);
@@ -479,9 +531,7 @@ export function initAssets() {
                     processed = removeOuterBg(processed, item.frames || 1, bgMode);
                 }
 
-                if (key.startsWith('BG_')) {
-                    item.renderSource = processed;
-                } else if (item.frames && item.frames > 1) {
+                if (item.frames && item.frames > 1) {
                     item.renderSource = trimSpriteSheetVertical(processed);
                 } else {
                     item.renderSource = trimTransparentMargins(processed);

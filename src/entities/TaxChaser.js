@@ -89,7 +89,37 @@ export class TaxChaser {
             ctx.fillRect(drawX + 8, this.y - 12, this.width - 16, 9);
         }
 
-        const spriteDrawn = drawSprite(ctx, assetKey, drawX, this.y, this.width, this.height, true, 1.25);
+        let spriteDrawn = false;
+
+        if (this.mode === 'POLICE') {
+            // Polisi Bintang 5: pakai OBS_POLICE (hadap kanan), atau otomatis pakai animasi lari AV_POLISI 30 frame!
+            const runFrame = Math.floor(this.sirenBlinkTimer * 16);
+            spriteDrawn =
+                drawSprite(ctx, 'OBS_POLICE', drawX, this.y, this.width, this.height, true, 1.25, 0, false, false) ||
+                drawSprite(ctx, 'AV_POLISI', drawX, this.y, this.width, this.height, true, 1.25, runFrame, true, false);
+        } else {
+            // TAX, PARKIR, PUNGLI: sprite aslinya hadap kiri -> di-flip jadi hadap kanan + efek lari condong & memantul
+            const runBounce = Math.abs(Math.sin(this.sirenBlinkTimer * 16)) * 7;
+            const leanTilt = 0.08 + Math.sin(this.sirenBlinkTimer * 16) * 0.04;
+
+            ctx.save();
+            ctx.translate(drawX + this.width / 2, this.y + this.height - runBounce);
+            ctx.rotate(leanTilt);
+            spriteDrawn = drawSprite(
+                ctx,
+                assetKey,
+                -this.width / 2,
+                -this.height,
+                this.width,
+                this.height,
+                true,
+                1.25,
+                0,
+                false,
+                true // flipX = true -> balik badan hadap kanan mengejar player!
+            );
+            ctx.restore();
+        }
 
         if (!spriteDrawn) {
             ctx.fillStyle = bodyColor;
@@ -99,10 +129,16 @@ export class TaxChaser {
             ctx.strokeRect(drawX, this.y, this.width, this.height);
         }
 
-        ctx.fillStyle = '#ff5252';
+        // Teks peringatan dengan outline gelap biar kebaca jelas
+        ctx.save();
         ctx.font = 'bold 12px Courier New';
         ctx.textAlign = 'left';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
+        ctx.strokeText(alertText, drawX, this.y - 18);
+        ctx.fillStyle = '#ff5252';
         ctx.fillText(alertText, drawX, this.y - 18);
+        ctx.restore();
 
         const progress = Math.max(0, Math.min(1, this.distance / CONFIG.CHASER.SAFE_ESCAPE_DISTANCE));
         ctx.fillStyle = '#1e272e';
@@ -114,5 +150,6 @@ export class TaxChaser {
     reset() {
         this.active = false;
         this.distance = CONFIG.CHASER.START_DISTANCE;
+        this.sirenBlinkTimer = 0;
     }
 }
