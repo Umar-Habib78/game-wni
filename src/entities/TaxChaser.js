@@ -25,14 +25,14 @@ export class TaxChaser {
 
     onPlayerSlowed() {
         if (!this.active) return;
-        if (['TAX', 'PUNGLI', 'POLICE'].includes(this.mode)) {
+        if (['TAX', 'POLICE'].includes(this.mode)) {
             this.distance -= CONFIG.CHASER.HIT_PENALTY_GAIN;
         }
     }
 
     onPlayerParried() {
         if (!this.active) return;
-        if (['PARKIR', 'PUNGLI', 'POLICE'].includes(this.mode)) {
+        if (['PARKIR', 'POLICE'].includes(this.mode)) {
             this.distance -= CONFIG.CHASER.PARRY_PENALTY_GAIN;
         }
     }
@@ -43,7 +43,6 @@ export class TaxChaser {
 
         let retreatSpeed = CONFIG.CHASER.TAX_RETREAT_SPEED;
         if (this.mode === 'PARKIR') retreatSpeed = CONFIG.CHASER.PARKIR_RETREAT_SPEED;
-        if (this.mode === 'PUNGLI') retreatSpeed = CONFIG.CHASER.PUNGLI_RETREAT_SPEED;
         if (this.mode === 'POLICE') retreatSpeed = CONFIG.CHASER.POLICE_RETREAT_SPEED;
 
         this.distance += retreatSpeed * dt;
@@ -76,10 +75,6 @@ export class TaxChaser {
             bodyColor = '#ff9f43';
             staticKey = 'OBS_PARKIR';
             runKey = 'OBS_PARKIR_RUN';
-        } else if (this.mode === 'PUNGLI') {
-            bodyColor = '#5f27cd';
-            staticKey = 'OBS_PUNGLI';
-            runKey = 'OBS_PUNGLI_RUN';
         } else if (this.mode === 'POLICE') {
             bodyColor = '#1e3799';
             staticKey = 'OBS_POLICE';
@@ -92,14 +87,15 @@ export class TaxChaser {
         let spriteDrawn = false;
         const runItem = ASSET_LIST.IMAGES[runKey];
 
-        // Prioritas 1: Pakai sprite sheet lari (hadap kanan, mulus seperti avatar) kalau sudah diisi
+        // Pakai sprite sheet lari (hadap kanan, tempo otomatis mengikuti jumlah frame agar mulus!)
         if (runItem && runItem.useImage && runItem.isLoaded) {
-            const fps = (runItem.frames || 1) >= 20 ? 16 : 12;
+            const totalF = runItem.frames || 1;
+            const fps = Math.max(12, Math.min(24, Math.round(totalF * 0.85)));
             const runFrame = Math.floor(this.sirenBlinkTimer * fps);
             spriteDrawn = drawSprite(ctx, runKey, drawX, this.y, this.width, this.height, true, 1.25, runFrame, true, false);
         }
 
-        // Prioritas 2 (Cadangan sementara): Flip gambar diam hadap kiri -> kanan + efek lari
+        // Cadangan otomatis jika sprite run gagal termuat
         if (!spriteDrawn && this.mode !== 'POLICE') {
             const runBounce = Math.abs(Math.sin(this.sirenBlinkTimer * 16)) * 7;
             const leanTilt = 0.08 + Math.sin(this.sirenBlinkTimer * 16) * 0.04;
@@ -107,19 +103,7 @@ export class TaxChaser {
             ctx.save();
             ctx.translate(drawX + this.width / 2, this.y + this.height - runBounce);
             ctx.rotate(leanTilt);
-            spriteDrawn = drawSprite(
-                ctx,
-                staticKey,
-                -this.width / 2,
-                -this.height,
-                this.width,
-                this.height,
-                true,
-                1.25,
-                0,
-                false,
-                true
-            );
+            spriteDrawn = drawSprite(ctx, staticKey, -this.width / 2, -this.height, this.width, this.height, true, 1.25, 0, false, true);
             ctx.restore();
         }
 
@@ -131,7 +115,7 @@ export class TaxChaser {
             ctx.strokeRect(drawX, this.y, this.width, this.height);
         }
 
-        // Hanya tampilkan bar jarak kabur tipis di atas pengejar (tanpa teks merah yang mengganggu)
+        // Bar jarak kabur tipis di atas pengejar
         const barW = 70;
         const barX = drawX + (this.width - barW) / 2;
         const barY = this.y - 22;

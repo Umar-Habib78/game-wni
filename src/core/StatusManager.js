@@ -43,22 +43,19 @@ export class StatusManager {
         this.pandemiActive = false;
         this.pandemiTickTimer = 0;
 
-        // Variabel Khusus Avatar & Video Update
         this.kopiRushTimer = 0;
         this.bansosTakenCount = 0;
         this.privilegeStripped = false;
-        this.unemployedMonthsCounter = 0; // Pengangguran: Tiap 3 bulan belum kerja -> Arisan Keluarga!
+        this.unemployedMonthsCounter = 0;
 
-        // Variabel Evakuasi Petugas Damkar (Dari Video)
-        this.damkarRescueTimer = 0;       // Berhenti diam 5 detik saat evakuasi
+        this.damkarRescueTimer = 0;
         this.damkarDrainAccum = 0;
-        this.damkarEvacCount = 0;         // 5x Evakuasi -> Viral "Damkar Selalu Cepat"!
+        this.damkarEvacCount = 0;
 
-        // Variabel Pelacak 3 Ending
-        this.backToNatureTimer = 0;       // Hitung mundur 10 menit (600 detik) tanpa Keterima Kerja di D1-D3
+        this.backToNatureTimer = 0;
         this.verbalParryTotal = 0;
-        this.hasToefl = false;            // Dokumen 1 LPDP
-        this.hasLoa = false;              // Dokumen 2 LPDP
+        this.hasToefl = false;
+        this.hasLoa = false;
 
         this.monthsSinceLastPayday = 0;
 
@@ -83,7 +80,6 @@ export class StatusManager {
     }
 
     getPlayerSpeedMultiplier() {
-        // Jika Damkar sedang melakukan Evakuasi 5 detik, karakter berhenti berlari di tempat!
         if (this.damkarRescueTimer > 0) return 0;
 
         let mult = this.avatar.avatarSpeedMult || 1.0;
@@ -93,7 +89,6 @@ export class StatusManager {
         return mult;
     }
 
-    // Memulai Evakuasi Warga selama 5 detik (Khusus Damkar)
     startDamkarEvacuation(taskLabel) {
         this.damkarRescueTimer = 5.0;
         this.damkarDrainAccum = 0;
@@ -101,13 +96,10 @@ export class StatusManager {
         playSound('SFX_POWERUP');
     }
 
-    // Mengecek apakah salah satu dari 3 Ending Satir sudah terpenuhi!
     checkEndingCondition() {
-        // 1. ENDING 3: Jalur LPDP ("Brain Drain") -> Punya Sertifikat TOEFL 650 + LoA Ivy League
         if (this.hasToefl && this.hasLoa) {
             return CONFIG.ENDINGS.TYPES.ENDING_3;
         }
-        // 2. ENDING 2: Back to Nature -> Desil 1-3, belum pernah ambil Keterima Kerja selama 10 menit, MH >= 80%, & pernah Parry Verbal
         if (
             this.avatar.canBackToNature &&
             this.currentDesil <= 3 &&
@@ -118,7 +110,6 @@ export class StatusManager {
         ) {
             return CONFIG.ENDINGS.TYPES.ENDING_2;
         }
-        // 3. ENDING 1: Pindah Warga Negara -> Mencapai Desil 10 dengan saldo >= Rp 100 Miliar
         if (this.currentDesil === 10 && this.rupiah >= CONFIG.ENDINGS.EXODUS_MONEY_REQ) {
             return CONFIG.ENDINGS.TYPES.ENDING_1;
         }
@@ -132,7 +123,6 @@ export class StatusManager {
         this.avatar.immuneVerbal = false;
         this.avatar.immuneMoneyMusibah = false;
         this.avatar.ignoreMacet = false;
-        this.avatar.confiscatePungli = false;
         this.avatar.bansosTripleCash = false;
         this.avatar.noTakdir = true;
         this.isUnemployed = true;
@@ -343,7 +333,7 @@ export class StatusManager {
                 if (gameRef) {
                     gameRef.taxChaser.reset();
                     gameRef.spawner.obstacles.forEach(o => {
-                        if (['TAX_OFFICER', 'PARKIR', 'PUNGLI'].includes(o.type)) o.markedForDeletion = true;
+                        if (['TAX_OFFICER', 'PARKIR'].includes(o.type)) o.markedForDeletion = true;
                     });
                 }
                 this.showNotification('🤝 TAKDIR: Orang Dalam! (Semua Pengejar & Bintang Polisi Dihapus!)', 3.5);
@@ -436,7 +426,6 @@ export class StatusManager {
     }
 
     applyPowerUp(typeConfig, gameRef = null) {
-        // Cek Dokumen Spesial Ending LPDP (TOEFL 650 & LoA Ivy League)
         if (typeConfig.category === 'LPDP') {
             playSound('SFX_TAKDIR');
             if (typeConfig.id === 'TOEFL_650') {
@@ -624,7 +613,6 @@ export class StatusManager {
         if (pinjolCut > 0) this.spendRupiah(pinjolCut);
 
         if (this.isUnemployed || this.salaryMultiplier <= 0) {
-            // Mekanik Video untuk Pengangguran Santuy: Bertahan > 3 bulan tanpa kerja memicu Arisan Keluarga / Lebaran!
             if (this.avatar.arisanEventEvery3Months) {
                 this.unemployedMonthsCounter++;
                 if (this.unemployedMonthsCounter >= 3) {
@@ -684,22 +672,6 @@ export class StatusManager {
         const fee = this.getDesilConfig().coinValue * 6;
         this.spendRupiah(fee);
         this.showNotification(`📢 KENA PALAK KANG PARKIR! "Prittt! Bayar ${this.formatRupiah(fee)}!"`, 3.0);
-    }
-
-    payPungli(multiplier = 1) {
-        const fee = Math.floor(this.getDesilConfig().taxBase * 0.7) * multiplier;
-        this.spendRupiah(fee);
-        if (!this.isImmune()) {
-            this.mentalHealth = Math.max(0, this.mentalHealth - (5 * multiplier));
-            this.lastDamageReason = 'Kena Mental Akibat Diperas Oknum Pungli';
-        }
-        if (multiplier === 1) {
-            const starReduced = this.reduceStar(1);
-            const starNote = starReduced ? ` | Uang Damai: Bintang Turun Jadi ${this.stars}⭐!` : '';
-            this.showNotification(`👮 BAYAR UPETI PUNGLI: -${this.formatRupiah(fee)}${starNote}`, 2.5);
-        } else {
-            this.showNotification(`👮 KETANGKEP OKNUM PUNGLI (${multiplier}X): -${this.formatRupiah(fee)}!`, 3.0);
-        }
     }
 
     isImmune() {
@@ -831,12 +803,10 @@ export class StatusManager {
         if (this.tahajudTimer > 0) this.tahajudTimer = Math.max(0, this.tahajudTimer - dt);
         if (this.kopiRushTimer > 0) this.kopiRushTimer = Math.max(0, this.kopiRushTimer - dt);
 
-        // Pelacak waktu bertahan tanpa kerja di Desil 1-3 untuk Ending 2 (Back to Nature)
         if (this.avatar.canBackToNature && !this.hasEverWorked && this.currentDesil <= 3) {
             this.backToNatureTimer += dt;
         }
 
-        // Logika Evakuasi 5 Detik Petugas Damkar (-10 HP & -10 MH tiap detik!)
         if (this.damkarRescueTimer > 0) {
             this.damkarRescueTimer = Math.max(0, this.damkarRescueTimer - dt);
             this.damkarDrainAccum += dt;
@@ -848,7 +818,6 @@ export class StatusManager {
                 if (callbacks.onDamkarDrain) callbacks.onDamkarDrain();
                 if (callbacks.onTickDamage) callbacks.onTickDamage();
             }
-            // Jika berhasil selamat melewati 5 detik evakuasi
             if (this.damkarRescueTimer === 0 && this.hp > 0 && this.mentalHealth > 0) {
                 this.damkarEvacCount++;
                 if (this.damkarEvacCount >= 5) {

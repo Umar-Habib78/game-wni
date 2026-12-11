@@ -39,12 +39,6 @@ export class Obstacle {
             this.y = CONFIG.GROUND_Y - this.height;
             this.color = '#ff9f43';
             this.label = 'KANG PARKIR';
-        } else if (this.type === 'PUNGLI') {
-            this.width = 52;
-            this.height = 95;
-            this.y = CONFIG.GROUND_Y - this.height;
-            this.color = '#5f27cd';
-            this.label = 'OKNUM PUNGLI';
         } else if (this.type === 'WATER_TRUCK') {
             this.width = 115;
             this.height = 85;
@@ -145,7 +139,6 @@ export class Obstacle {
             VERBAL: 'OBS_VERBAL',
             TAX_OFFICER: 'OBS_TAX',
             PARKIR: 'OBS_PARKIR',
-            PUNGLI: 'OBS_PUNGLI',
             WATER_TRUCK: 'OBS_TRUCK',
             WATER_JET: 'OBS_WATER',
             TEAR_GAS: 'OBS_TEARGAS',
@@ -176,7 +169,7 @@ export class Obstacle {
         } else if (this.type === 'DAMKAR_EVAC') {
             spriteDrawn = drawSprite(ctx, 'OBS_DAMKAR_EVAC', this.x - 20, this.y, this.width + 40, this.height, true, 1.95);
         } else {
-            const alignBottom = ['TAX_OFFICER', 'PARKIR', 'PUNGLI'].includes(this.type);
+            const alignBottom = ['TAX_OFFICER', 'PARKIR'].includes(this.type);
             spriteDrawn = drawSprite(ctx, assetMap[this.type], this.x, this.y, this.width, this.height, alignBottom, 1.25);
         }
 
@@ -199,7 +192,6 @@ export class Obstacle {
             ctx.strokeRect(this.x, this.y, this.width, this.height);
         }
 
-        // Tampilan bersih: hanya tampilkan kalimat sindiran di dalam gelembung Verbal & jenis Musibah (karena 12 musibah pakai 1 ikon awan)
         const centerX = this.x + this.width / 2;
 
         if (this.type === 'VERBAL') {

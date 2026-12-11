@@ -7,12 +7,11 @@ export class ObstacleSpawner {
         this.spawnTimer = 1.5;
     }
 
-    // Rentetan serangan verbal bertubi-tubi saat Pengangguran kena Arisan Keluarga / Lebaran!
     triggerArisanBarrage(baseSpeed) {
         const texts = CONFIG.ARISAN_VERBAL_TEXTS;
         texts.forEach((txt, idx) => {
             const vObs = new Obstacle('VERBAL', baseSpeed, null, txt);
-            vObs.x = CONFIG.CANVAS_WIDTH + 60 + idx * 240; // Berbaris rapi untuk di-Parry beruntun!
+            vObs.x = CONFIG.CANVAS_WIDTH + 60 + idx * 240;
             this.obstacles.push(vObs);
         });
     }
@@ -80,7 +79,6 @@ export class ObstacleSpawner {
     }
 
     spawnObstacle(speed, isChaserActive, status, zoneConfig) {
-        // Peluang khusus muncul panggilan Evakuasi Warga untuk Petugas Damkar
         if (status && status.avatar.hasDamkarRescue && Math.random() < 0.22) {
             this.obstacles.push(new Obstacle('DAMKAR_EVAC', speed));
             return;
@@ -96,19 +94,17 @@ export class ObstacleSpawner {
         const rand = Math.random();
         let type = 'GROUND';
 
-        if (!isChaserActive && rand > 0.88) {
+        if (!isChaserActive && rand > 0.86) {
             type = 'TAX_OFFICER';
-        } else if (!isChaserActive && !zoneConfig.noParkir && rand > 0.78) {
+        } else if (!isChaserActive && !zoneConfig.noParkir && rand > 0.74) {
             type = 'PARKIR';
-        } else if (!isChaserActive && rand > 0.70) {
-            type = 'PUNGLI';
-        } else if (rand > 0.55) {
+        } else if (rand > 0.58) {
             type = 'WATER_TRUCK';
-        } else if (!zoneConfig.noLowPortal && rand > 0.40) {
+        } else if (!zoneConfig.noLowPortal && rand > 0.42) {
             type = 'LOW_PORTAL';
-        } else if (rand > 0.26) {
+        } else if (rand > 0.28) {
             type = 'TEAR_GAS';
-        } else if (rand > 0.13) {
+        } else if (rand > 0.14) {
             type = 'VERBAL';
         } else {
             type = 'GROUND';

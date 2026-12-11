@@ -16,19 +16,17 @@ export const ASSET_LIST = {
         PLAYER_CROUCH:   { useImage: false, src: './assets/img/player_crouch.png',   imgObj: null },
         PLAYER_PARRY:    { useImage: false, src: './assets/img/player_parry.png',    imgObj: null },
 
-        // 2. GAMBAR OBSTACLE & PENGEJAR (DIAM HADAP KIRI)
+        // 2. GAMBAR OBSTACLE & PENGEJAR (Sisa Pajak, Parkir, & Polisi Bintang 5)
         OBS_GROUND:      { useImage: true,  src: './assets/img/obs_ground.png',      imgObj: null, removeBgMode: 'black-and-white', maxDim: 280 },
         OBS_LOW_PORTAL:  { useImage: true,  src: './assets/img/obs_kabel.jpeg',      imgObj: null, frames: 4, sliceGrid2x2: true, removeBgMode: 'white-soft', maxH: 460 },
         OBS_VERBAL:      { useImage: true,  src: './assets/img/obs_verbal.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 300 },
         OBS_TAX:         { useImage: true,  src: './assets/img/obs_tax.jpeg',        imgObj: null, removeWhiteBg: true, maxDim: 220 },
-        OBS_PARKIR:      { useImage: false, src: './assets/img/obs_parkir.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 220 },
-        OBS_PUNGLI:      { useImage: false, src: './assets/img/obs_pungli.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 220 },
+        OBS_PARKIR:      { useImage: true,  src: './assets/img/obs_parkir.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 220 },
         OBS_POLICE:      { useImage: false, src: './assets/img/obs_police.jpeg',     imgObj: null, removeWhiteBg: true, maxDim: 220 },
 
-        // 2B. SPRITE SHEET LARI TRIO PENGEJAR (HADAP KANAN) -> Ubah useImage: true & sesuaikan frames kalau file sudah jadi!
-        OBS_TAX_RUN:     { useImage: false, src: './assets/img/obs_tax_run.png',     imgObj: null, frames: 30, removeWhiteBg: true, maxH: 170 },
-        OBS_PARKIR_RUN:  { useImage: false, src: './assets/img/obs_parkir_run.png',  imgObj: null, frames: 30, removeWhiteBg: true, maxH: 170 },
-        OBS_PUNGLI_RUN:  { useImage: false, src: './assets/img/obs_pungli_run.png',  imgObj: null, frames: 30, removeWhiteBg: true, maxH: 170 },
+        // 2B. SPRITE SHEET LARI PAJAK & PARKIR (Auto-potong blok hitam & auto-deteksi jumlah frame!)
+        OBS_TAX_RUN:     { useImage: true,  src: './assets/img/obs_tax_run.jpg',     imgObj: null, autoExtractBlackPadded: true, removeWhiteBg: true, maxH: 170 },
+        OBS_PARKIR_RUN:  { useImage: true,  src: './assets/img/obs_parkir_run.jpg',  imgObj: null, autoExtractBlackPadded: true, removeWhiteBg: true, maxH: 170 },
 
         OBS_TRUCK:       { useImage: true,  src: './assets/img/obs_truck.png',       imgObj: null, maxDim: 300 },
         OBS_WATER:       { useImage: true,  src: './assets/img/obs_water.jpeg',      imgObj: null, removeWhiteBg: true, maxDim: 260 },
@@ -44,6 +42,13 @@ export const ASSET_LIST = {
         PU_CUTI:         { useImage: true,  src: './assets/img/pu_cuti.jpeg',        imgObj: null, removeBgMode: 'white-soft', maxDim: 140 },
         PU_BANSOS:       { useImage: true,  src: './assets/img/pu_bansos.jpeg',      imgObj: null, removeWhiteBg: true, maxDim: 140 },
         PU_TAKDIR:       { useImage: true,  src: './assets/img/pu_takdir.jpeg',      imgObj: null, removeBgMode: 'white-soft', maxDim: 150 },
+
+        // Slot opsional item negatif & bonus (otomatis pakai ikon vektor khusus di PowerUp.js selama useImage: false)
+        PU_GORENGAN:     { useImage: false, src: './assets/img/pu_gorengan.jpeg',    imgObj: null, removeWhiteBg: true, maxDim: 140 },
+        PU_FOMO:         { useImage: false, src: './assets/img/pu_fomo.jpeg',        imgObj: null, removeWhiteBg: true, maxDim: 140 },
+        PU_KUOTA:        { useImage: false, src: './assets/img/pu_kuota.jpeg',       imgObj: null, removeWhiteBg: true, maxDim: 140 },
+        PU_AMPLOP:       { useImage: false, src: './assets/img/pu_amplop.jpeg',      imgObj: null, removeWhiteBg: true, maxDim: 140 },
+        PU_LEMBUR:       { useImage: false, src: './assets/img/pu_lembur.jpeg',      imgObj: null, removeWhiteBg: true, maxDim: 140 },
 
         // 4. GAMBAR BACKGROUND 4 ZONA TEMPAT
         BG_ZONA_1:       { useImage: true,  src: './assets/img/bg_zona1.jpeg',       imgObj: null },
@@ -102,6 +107,90 @@ function downscaleImage(img, maxDim = 256, maxH = null, totalFrames = 1) {
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, targetW, targetH);
     return canvas;
+}
+
+// Auto-deteksi & ekstrak frame putih dari strip yang punya sekat hitam (obs_tax_run.jpg & obs_parkir_run.jpg)
+function extractBlackPaddedStrip(img, maxH = 170) {
+    try {
+        const nw = img.naturalWidth || img.width;
+        const nh = img.naturalHeight || img.height;
+        if (!nw || !nh) return { canvas: img, frames: 1 };
+
+        // Scan ringan pakai probe canvas kecil agar aman dari batas ukuran canvas browser
+        const probeW = Math.min(nw, 4000);
+        const probeH = 12;
+        const probe = document.createElement('canvas');
+        probe.width = probeW;
+        probe.height = probeH;
+        const pCtx = probe.getContext('2d', { willReadFrequently: true });
+        pCtx.drawImage(img, 0, 0, probeW, probeH);
+        const data = pCtx.getImageData(0, 0, probeW, probeH).data;
+
+        const segments = [];
+        let inFrame = false;
+        let segStart = 0;
+
+        for (let x = 0; x < probeW; x++) {
+            let sum = 0;
+            for (let y = 0; y < probeH; y++) {
+                const p = (y * probeW + x) * 4;
+                sum += (data[p] + data[p + 1] + data[p + 2]) / 3;
+            }
+            const isContentCol = (sum / probeH) > 38;
+
+            if (isContentCol && !inFrame) {
+                inFrame = true;
+                segStart = x;
+            } else if (!isContentCol && inFrame) {
+                inFrame = false;
+                if (x - segStart >= 4) {
+                    segments.push({ start: segStart, end: x });
+                }
+            }
+        }
+        if (inFrame && probeW - segStart >= 4) {
+            segments.push({ start: segStart, end: probeW });
+        }
+
+        if (segments.length === 0) {
+            return { canvas: downscaleImage(img, 240, maxH, 1), frames: 1 };
+        }
+
+        // Hitung ukuran seragam tiap frame setelah memangkas sedikit pinggiran kompresi JPEG
+        const origSegments = segments.map(seg => {
+            const rawX = (seg.start / probeW) * nw;
+            const rawW = ((seg.end - seg.start) / probeW) * nw;
+            const inset = Math.min(Math.floor(rawW * 0.04), 6);
+            return {
+                sx: Math.max(0, Math.floor(rawX + inset)),
+                sw: Math.max(2, Math.floor(rawW - inset * 2))
+            };
+        });
+
+        const maxOrigW = Math.max(...origSegments.map(s => s.sw));
+        const scale = Math.min(1, maxH / nh);
+        const cellH = Math.max(1, Math.round(nh * scale));
+        const cellW = Math.max(1, Math.round(maxOrigW * scale)) + 4; // +4px margin putih agar flood-fill selalu rapi
+
+        const strip = document.createElement('canvas');
+        strip.width = cellW * origSegments.length;
+        strip.height = cellH;
+        const sCtx = strip.getContext('2d');
+        sCtx.fillStyle = '#ffffff';
+        sCtx.fillRect(0, 0, strip.width, strip.height);
+        sCtx.imageSmoothingEnabled = true;
+        sCtx.imageSmoothingQuality = 'high';
+
+        origSegments.forEach((seg, i) => {
+            const drawW = Math.max(1, Math.round(seg.sw * scale));
+            const dx = i * cellW + Math.floor((cellW - drawW) / 2);
+            sCtx.drawImage(img, seg.sx, 0, seg.sw, nh, dx, 0, drawW, cellH);
+        });
+
+        return { canvas: strip, frames: origSegments.length };
+    } catch (e) {
+        return { canvas: img, frames: 1 };
+    }
 }
 
 function sliceGrid2x2ToHorizontal(img, maxFrameH = 460) {
@@ -460,7 +549,6 @@ export function startBGM() {
         return;
     }
 
-    // Melodi & bassline retro arcade (A Minor - energik & satir)
     const melody = [
         440, 0, 523.25, 587.33, 659.25, 0, 587.33, 523.25,
         493.88, 0, 440, 392, 440, 523.25, 493.88, 0,
@@ -511,7 +599,6 @@ export function startBGM() {
             osc.stop(now + 0.15);
         }
 
-        // Hi-hat ringan di tiap ketukan ganjil biar terasa ngebut
         if (bgmStep % 2 === 1) {
             playNoiseBurst(ctx, 0.025, 0.015, 0);
         }
@@ -562,7 +649,6 @@ function playSynthSFX(audioKey) {
             tone(1318.5, 1318.5, 0.16, 'square', 0.07, 0.055);
             break;
         case 'SFX_PARRY_OK':
-            // Efek dentingan pedang/parry anime yang renyah!
             playNoiseBurst(ctx, 0.06, 0.16, 0);
             tone(1174.6, 2349.3, 0.14, 'triangle', 0.18, 0);
             tone(1760, 2637, 0.22, 'sine', 0.14, 0.02);
@@ -571,7 +657,6 @@ function playSynthSFX(audioKey) {
             tone(190, 85, 0.18, 'sawtooth', 0.1);
             break;
         case 'SFX_HIT':
-            // Benturan keras + suara low thump
             playNoiseBurst(ctx, 0.14, 0.22, 0);
             tone(140, 38, 0.22, 'sawtooth', 0.2);
             tone(95, 30, 0.2, 'square', 0.12, 0.02);
@@ -604,7 +689,6 @@ function playSynthSFX(audioKey) {
             tone(680, 960, 0.16, 'square', 0.08, 0.32);
             break;
         case 'SFX_GAMEOVER':
-            // Impact berat + "Wah-wah-wah-waaaah" dramatis!
             playNoiseBurst(ctx, 0.22, 0.24, 0);
             tone(110, 40, 0.35, 'sawtooth', 0.22, 0);
             tone(392.0, 380.0, 0.24, 'sawtooth', 0.13, 0.12);
@@ -633,7 +717,11 @@ export function initAssets() {
                     return;
                 }
 
-                if (item.sliceGrid2x2) {
+                if (item.autoExtractBlackPadded) {
+                    const extracted = extractBlackPaddedStrip(processed, item.maxH || 170);
+                    processed = extracted.canvas;
+                    item.frames = extracted.frames;
+                } else if (item.sliceGrid2x2) {
                     processed = sliceGrid2x2ToHorizontal(processed, item.maxH || 460);
                 } else {
                     processed = downscaleImage(

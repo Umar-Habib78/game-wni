@@ -40,7 +40,6 @@ export class Game {
         this.activeEnding = null;
         this.deathReason = '';
 
-        // Efek dramatis (Screen Shake, Flash Layar, & Animasi Game Over)
         this.shakeTimer = 0;
         this.shakeDuration = 0.25;
         this.shakeIntensity = 0;
@@ -145,7 +144,6 @@ export class Game {
     update(dt) {
         this.input.update();
 
-        // Update efek visual kamera (tetap jalan meski sudah Game Over)
         if (this.shakeTimer > 0) {
             this.shakeTimer = Math.max(0, this.shakeTimer - dt);
             if (this.shakeTimer === 0) this.shakeIntensity = 0;
@@ -156,7 +154,6 @@ export class Game {
 
         if (this.isGameOver || this.activeEnding) {
             this.gameOverTimer += dt;
-            // Jeda 0.8 detik agar tidak kepencet restart tanpa sengaja saat sedang melompat
             if (this.gameOverTimer > 0.8 && this.input.consumeJump()) {
                 this.startNewRun(this.selectedAvatar);
             } else {
@@ -223,7 +220,6 @@ export class Game {
                     }
                     if (caughtMode === 'TAX') this.status.payTax(3);
                     else if (caughtMode === 'PARKIR') this.status.payParkir();
-                    else if (caughtMode === 'PUNGLI') this.status.payPungli(3);
                     this.triggerScreenShake(10, 0.25);
                     this.triggerFlash('#ff5252', 0.35);
                     this.spawnFloatingText(this.player.x, this.player.y - 20, 'KETANGKEP! 💸', '#ff5252');
@@ -346,25 +342,23 @@ export class Game {
                 continue;
             }
 
-            if (['TAX_OFFICER', 'PARKIR', 'PUNGLI'].includes(obs.type) && !obs.taxHandled) {
+            if (['TAX_OFFICER', 'PARKIR'].includes(obs.type) && !obs.taxHandled) {
                 if (obs.x + obs.width < pBox.x) {
                     obs.taxHandled = true;
                     if (this.status.avatar.immuneChasers) continue;
 
-                    if (obs.type === 'TAX_OFFICER' || obs.type === 'PUNGLI') {
-                        const reason = obs.type === 'TAX_OFFICER' ? 'Ngemplang Pajak!' : 'Kabur dari Pungli!';
-                        const mode = obs.type === 'TAX_OFFICER' ? 'TAX' : 'PUNGLI';
-                        const reached5 = this.status.addStar(1, reason);
+                    if (obs.type === 'TAX_OFFICER') {
+                        const reached5 = this.status.addStar(1, 'Ngemplang Pajak!');
                         if (reached5) {
                             this.taxChaser.startChase('POLICE');
                             this.spawnFloatingText(this.player.x, this.player.y - 25, '⭐⭐⭐⭐⭐ POLISI MENGEJAR!', '#ff3f34');
                         } else {
-                            this.taxChaser.startChase(mode);
-                            this.spawnFloatingText(this.player.x, this.player.y - 20, `DIKEJAR ${mode}! (+1 ⭐)`, '#ff5252');
+                            this.taxChaser.startChase('TAX');
+                            this.spawnFloatingText(this.player.x, this.player.y - 20, 'DIKEJAR PAJAK! (+1 ⭐)', '#ff5252');
                         }
                     } else {
                         this.taxChaser.startChase('PARKIR');
-                        this.spawnFloatingText(this.player.x, this.player.y - 20, `DIKEJAR PARKIR! 🚨`, '#ff5252');
+                        this.spawnFloatingText(this.player.x, this.player.y - 20, 'DIKEJAR PARKIR! 🚨', '#ff5252');
                     }
                     continue;
                 }
@@ -403,31 +397,18 @@ export class Game {
                     continue;
                 }
 
-                if (obs.type === 'TAX_OFFICER' || obs.type === 'PUNGLI') {
+                if (obs.type === 'TAX_OFFICER') {
                     if (!obs.taxHandled) {
                         obs.taxHandled = true;
                         obs.markedForDeletion = true;
-
-                        if (obs.type === 'PUNGLI' && this.status.avatar.confiscatePungli) {
-                            const seized = this.status.earnRupiah(desilCfg.coinValue * 5);
-                            this.status.showNotification(`🚓 RAZIA PUNGLI! Menyita Barang Bukti Uang Pungli: +${this.status.formatRupiah(seized)}!`, 3.0);
-                            this.spawnFloatingText(this.player.x, this.player.y - 25, `🚓 SITA PUNGLI +${this.status.formatRupiah(seized)}!`, '#2ed573');
-                            playSound('SFX_COIN');
-                            continue;
-                        }
 
                         if (this.status.avatar.immuneChasers) {
                             this.spawnFloatingText(this.player.x, this.player.y - 20, '🤝 BEBAS APARAT!', '#feca57');
                             continue;
                         }
 
-                        if (obs.type === 'TAX_OFFICER') {
-                            this.status.payTax(1);
-                            this.spawnFloatingText(this.player.x, this.player.y - 20, 'BAYAR PAJAK (-1 ⭐)', '#2ed573');
-                        } else {
-                            this.status.payPungli(1);
-                            this.spawnFloatingText(this.player.x, this.player.y - 20, 'UANG DAMAI PUNGLI (-1 ⭐)', '#2ed573');
-                        }
+                        this.status.payTax(1);
+                        this.spawnFloatingText(this.player.x, this.player.y - 20, 'BAYAR PAJAK (-1 ⭐)', '#2ed573');
                         this.checkGameOver();
                     }
                 } else if (obs.type === 'PARKIR') {
@@ -478,7 +459,6 @@ export class Game {
     draw() {
         this.ctx.clearRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
 
-        // Terapkan guncangan layar (Screen Shake) pada dunia game
         this.ctx.save();
         if (this.shakeTimer > 0) {
             const ratio = this.shakeTimer / this.shakeDuration;
@@ -541,7 +521,6 @@ export class Game {
 
         this.ctx.restore();
 
-        // Efek kilatan warna saat kena damage / parry / tumbang
         if (this.flashAlpha > 0) {
             this.ctx.save();
             this.ctx.globalAlpha = this.flashAlpha;
@@ -719,14 +698,12 @@ export class Game {
         this.ctx.save();
         this.ctx.globalAlpha = fade;
 
-        // Latar gelap + vignette merah dramatis ala "WASTED"
         const vig = this.ctx.createRadialGradient(cx, cy, 120, cx, cy, 780);
         vig.addColorStop(0, 'rgba(18, 12, 16, 0.86)');
         vig.addColorStop(1, 'rgba(95, 8, 12, 0.95)');
         this.ctx.fillStyle = vig;
         this.ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
 
-        // Kartu laporan "Berita Duka / Realita" di tengah
         const cardW = 860;
         const cardH = 380;
         const cardX = cx - cardW / 2;
@@ -738,25 +715,21 @@ export class Game {
         this.ctx.lineWidth = 3;
         this.ctx.strokeRect(cardX, cardY, cardW, cardH);
 
-        // Pita merah atas kartu
         this.ctx.fillStyle = '#ff4757';
         this.ctx.fillRect(cardX, cardY, cardW, 64);
 
-        // Judul besar + efek drop-in
         const dropOffset = (1 - fade) * -28;
         this.ctx.textAlign = 'center';
         this.ctx.fillStyle = '#ffffff';
         this.ctx.font = 'bold 36px Courier New';
         this.ctx.fillText('💀 TUMBANG DI REALITA WNI 💀', cx, cardY + 45 + dropOffset);
 
-        // Kotak penyebab kekalahan
         this.ctx.fillStyle = 'rgba(255, 71, 87, 0.14)';
         this.ctx.fillRect(cardX + 40, cardY + 84, cardW - 80, 68);
         this.ctx.fillStyle = '#feca57';
         this.ctx.font = 'bold 17px Courier New';
         this.wrapText(`Penyebab: ${this.deathReason}`, cx, cardY + 114, cardW - 110, 24);
 
-        // Ringkasan statistik rapi
         this.ctx.fillStyle = '#dfe6e9';
         this.ctx.font = 'bold 18px Courier New';
         this.ctx.fillText(
@@ -773,11 +746,9 @@ export class Game {
             cardY + 235
         );
 
-        // Garis pemisah tipis
         this.ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
         this.ctx.fillRect(cardX + 60, cardY + 268, cardW - 120, 2);
 
-        // Teks aksi berkedip halus
         const pulseAlpha = 0.65 + Math.sin(this.gameOverTimer * 5) * 0.35;
         this.ctx.globalAlpha = fade * pulseAlpha;
         this.ctx.fillStyle = '#00d2d3';

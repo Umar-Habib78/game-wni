@@ -5,7 +5,7 @@ export const CONFIG = {
 
     CREDITS: {
         TITLE: 'WNI: FAR FROM SEJAHTERA',
-        AUTHOR: 'Rizqo Umar Habibi'
+        AUTHOR: 'Created by Septian Eko Prasetyo, S.Pd., M.Eng. | Modified by [Nama Kamu - NIM]'
     },
 
     SETTINGS: {
@@ -242,11 +242,10 @@ export const CONFIG = {
             salaryMult: 1.0,
             incomeMult: 1.0,
             immuneChasers: true,
-            confiscatePungli: true,
             noTakdir: true,
             viralCut20Pct: true,
             bansosDemotesToD1: true,
-            desc: 'Kebal semua pengejaran & penjara! Tabrak Oknum Pungli menyita uang (+5x koin)! Tanpa Takdir. Kena Verbal "Viral di Medsos!" potong saldo -20%. Ambil Bansos di Desil mana pun: langsung dipecat ke Desil 1, semua kekebalan hilang, & gaji Rp 0!'
+            desc: 'Kebal semua pengejaran & penjara! Bebas razia Dirjen Pajak & Kang Parkir! Tanpa Takdir. Kena Verbal "Viral di Medsos!" potong saldo -20%. Ambil Bansos di Desil mana pun: langsung dipecat ke Desil 1, semua kekebalan hilang, & gaji Rp 0!'
         },
         {
             id: 'AV_KETUM',
@@ -292,7 +291,6 @@ export const CONFIG = {
         SAFE_ESCAPE_DISTANCE: 210,
         TAX_RETREAT_SPEED: 24,
         PARKIR_RETREAT_SPEED: 8,
-        PUNGLI_RETREAT_SPEED: 12,
         POLICE_RETREAT_SPEED: 10,
         HIT_PENALTY_GAIN: 55,
         PARRY_PENALTY_GAIN: 45
@@ -338,16 +336,16 @@ export const CONFIG = {
         SPAWN_MIN_TIME: 4.0,
         SPAWN_MAX_TIME: 7.5,
         TYPES: {
-            NASI:     { id: 'NASI',     category: 'REGULAR', label: '🍱 Nasi Padang',     hp: 25,  mental: 0,   coinMult: 0,  color: '#ff6b6b', asset: 'PU_NASI',    weight: 20 },
-            KOPI:     { id: 'KOPI',     category: 'REGULAR', label: '☕ Kopi Sachet',     hp: 15,  mental: 0,   coinMult: 0,  color: '#cd6133', asset: 'PU_KOPI',    weight: 22 },
-            HEALING:  { id: 'HEALING',  category: 'REGULAR', label: '🏖️ Healing',         hp: 0,   mental: 20,  coinMult: 0,  color: '#48dbfb', asset: 'PU_HEALING', weight: 16 },
-            CUTI:     { id: 'CUTI',     category: 'REGULAR', label: '🛌 Cuti ACC',        hp: 0,   mental: 35,  coinMult: 0,  color: '#1dd1a1', asset: 'PU_CUTI',    weight: 12 },
-            BANSOS:   { id: 'BANSOS',   category: 'REGULAR', label: '📦 BANSOS!',         hp: 0,   mental: 0,   coinMult: 0,  color: '#feca57', asset: 'PU_BANSOS',  weight: 8  },
-            AMPLOP:   { id: 'AMPLOP',   category: 'REGULAR', label: '✉️ Amplop Cair',     hp: 0,   mental: 0,   coinMult: 10, color: '#2ed573', asset: 'PU_BANSOS',  weight: 15 },
-            LEMBUR:   { id: 'LEMBUR',   category: 'REGULAR', label: '💼 Lemburan',        hp: -15, mental: -15, coinMult: 25, color: '#ff9f43', asset: 'PU_KOPI',    weight: 13 },
-            GORENGAN: { id: 'GORENGAN', category: 'REGULAR', label: '☠️ Gorengan Limbah', hp: -15, mental: 0,   coinMult: 0,  color: '#576574', asset: 'PU_NASI',    weight: 10 },
-            FOMO:     { id: 'FOMO',     category: 'REGULAR', label: '📱 Scroll FOMO',     hp: 0,   mental: -20, coinMult: 0,  color: '#ee5253', asset: 'PU_HEALING', weight: 10 },
-            KUOTA:    { id: 'KUOTA',    category: 'REGULAR', label: '🌐 Kuota Habis',     hp: 0,   mental: -5,  coinMult: -8, color: '#8395a7', asset: 'PU_CUTI',    weight: 10 },
+            NASI:     { id: 'NASI',     category: 'REGULAR', label: '🍱 Nasi Padang',     hp: 25,  mental: 0,   coinMult: 0,  color: '#ff6b6b', asset: 'PU_NASI',     weight: 20 },
+            KOPI:     { id: 'KOPI',     category: 'REGULAR', label: '☕ Kopi Sachet',     hp: 15,  mental: 0,   coinMult: 0,  color: '#cd6133', asset: 'PU_KOPI',     weight: 22 },
+            HEALING:  { id: 'HEALING',  category: 'REGULAR', label: '🏖️ Healing',         hp: 0,   mental: 20,  coinMult: 0,  color: '#48dbfb', asset: 'PU_HEALING',  weight: 16 },
+            CUTI:     { id: 'CUTI',     category: 'REGULAR', label: '🛌 Cuti ACC',        hp: 0,   mental: 35,  coinMult: 0,  color: '#1dd1a1', asset: 'PU_CUTI',     weight: 12 },
+            BANSOS:   { id: 'BANSOS',   category: 'REGULAR', label: '📦 BANSOS!',         hp: 0,   mental: 0,   coinMult: 0,  color: '#feca57', asset: 'PU_BANSOS',   weight: 8  },
+            AMPLOP:   { id: 'AMPLOP',   category: 'REGULAR', label: '✉️ Amplop Cair',     hp: 0,   mental: 0,   coinMult: 10, color: '#2ed573', asset: 'PU_AMPLOP',   weight: 15 },
+            LEMBUR:   { id: 'LEMBUR',   category: 'REGULAR', label: '💼 Lemburan',        hp: -15, mental: -15, coinMult: 25, color: '#ff9f43', asset: 'PU_LEMBUR',   weight: 13 },
+            GORENGAN: { id: 'GORENGAN', category: 'REGULAR', label: '☠️ Gorengan Limbah', hp: -15, mental: 0,   coinMult: 0,  color: '#576574', asset: 'PU_GORENGAN', weight: 10 },
+            FOMO:     { id: 'FOMO',     category: 'REGULAR', label: '📱 Scroll FOMO',     hp: 0,   mental: -20, coinMult: 0,  color: '#ee5253', asset: 'PU_FOMO',     weight: 10 },
+            KUOTA:    { id: 'KUOTA',    category: 'REGULAR', label: '🌐 Kuota Habis',     hp: 0,   mental: -5,  coinMult: -8, color: '#8395a7', asset: 'PU_KUOTA',    weight: 10 },
 
             DOA_ORTU:        { id: 'DOA_ORTU',        category: 'TAKDIR', once: true,  label: '🤲 TAKDIR: Doa Orang Tua',   color: '#ffffff', asset: 'PU_TAKDIR', weight: 5 },
             ORANG_DALAM:     { id: 'ORANG_DALAM',     category: 'TAKDIR', once: true,  label: '🤝 TAKDIR: Orang Dalam',     color: '#feca57', asset: 'PU_TAKDIR', weight: 6 },
